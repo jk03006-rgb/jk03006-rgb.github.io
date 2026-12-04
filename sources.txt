@@ -1,0 +1,3 @@
+# 영빈T의 자료실 화면 파일 (구글 드라이브 파일 ID)
+INDEX_ID=1FvRjOlYS_OP6lbZQXKHZKKQiUFMMAmRx
+OG_ID=17gwr2ksgyGR43YGK5AnNtybq1KN31ENl
