@@ -27,6 +27,10 @@ jobs:
           curl -fsSL -o site/og.png "https://drive.usercontent.google.com/download?id=${OG_ID}&export=download&confirm=t"
           grep -q "ybt-portal" site/index.html
           file site/og.png | grep -q PNG
+          if [ -n "${ASSETS_ID:-}" ]; then
+            curl -fsSL -o assets.zip "https://drive.usercontent.google.com/download?id=${ASSETS_ID}&export=download&confirm=t"
+            unzip -o assets.zip -d site
+          fi
           touch site/.nojekyll
           ls -la site
       - uses: actions/upload-pages-artifact@v3
