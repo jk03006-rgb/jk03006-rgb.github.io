@@ -391,6 +391,7 @@ function terms(){
 }
 const SID_RE=/(?<!\d)[1-3](?:0[1-9]|1[0-9])(?:0[1-9]|[1-3][0-9]|40)(?!\d)/g;
 const SKIP=/[\s\u0000-\u001f··]/;
+function maskName(name){let n=String(name||'');terms().forEach(t=>{if(t.s.length>=2)n=n.split(t.s).join(t.code||'가림')});return n.replace(SID_RE,'가림')}
 
 /* ---------- shared page store ---------- */
 function makeStore(){return{doc:null,name:'',pages:[],urls:[]}}
@@ -408,15 +409,17 @@ async function renderMasked(st,i,scale,rot,boxes){
 const toJpeg=c=>new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.86));
 async function exportPdf(st,suffix,rot){
   const out=await PDFLib.PDFDocument.create();
+  if(!st.pages.length){msg(alertTarget||$('#repMsg'),'먼저 "가리기 시작"을 눌러 가린 뒤 저장해 주세요.',false);return false}
+  if(st===S&&!Object.values(tpl).some(a=>a&&a.length)&&!S.pages.some(p=>p.manual&&p.manual.length)){msg($('#scanMsg'),'아직 가릴 칸을 지정하지 않았습니다. 첫 학생의 쪽을 눌러 이름 칸을 끌어서 지정한 뒤 저장해 주세요.',false);return false}
   if(st.pages.some(p=>!p.blob)){msg(alertTarget||$('#scanMsg'),'아직 가리는 중인 쪽이 있습니다. 진행 막대가 끝난 뒤 다시 저장해 주세요.',false);return false}
   for(let i=0;i<st.pages.length;i++){const pg=st.pages[i];
     const {vp}=await pageView(st,i,1,rot);const img=await out.embedJpg(await pg.blob.arrayBuffer());
     const page=out.addPage([vp.width,vp.height]);page.drawImage(img,{x:0,y:0,width:vp.width,height:vp.height});}
-  const bytes=await out.save();return saveFile(st.name.replace(/\.pdf$/i,'')+suffix+'.pdf',new Blob([bytes],{type:'application/pdf'}));
+  const bytes=await out.save();return saveFile(maskName(st.name.replace(/\.pdf$/i,''))+suffix+'.pdf',new Blob([bytes],{type:'application/pdf'}));
 }
 
 /* ---------- report ---------- */
-$('#repFile').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;alertTarget=$('#repMsg');
+$('#repFile').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;alertTarget=$('#repMsg');$('#repRun').disabled=true;$('#repPdf').disabled=true;$('#repTxt').disabled=true;R.pages=[];msg($('#repMsg'),'파일을 불러오는 중입니다…',true);
   try{let data,name;R.src=[];
     if(fs.length===1){data=new Uint8Array(await fs[0].arrayBuffer());name=fs[0].name}
     else{msg($('#repMsg'),fs.length+'개 파일을 합치는 중입니다…',true);
@@ -453,7 +456,7 @@ function itemBox(it,c0,c1,vp){
 }
 function anonText(t,T){let out=t;T.forEach(x=>{const re=new RegExp([...x.s.replace(/\s/g,'')].map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[\\s\\u0001·]*'),'g');out=out.replace(re,x.code||'○○○')});if($('#sidRegex').checked)out=out.replace(SID_RE,m=>{const r=roster.find(r=>r.sid===m);return r?r.code:'○○○○○'});return out.replace(/\u0001/g,' ')}
 $('#repRun').onclick=async()=>{
-  const T=terms();const sc=+$('#repQ').value;const n=R.doc.numPages;const prog=$('#repProg');prog.hidden=false;prog.max=n;$('#repRun').disabled=true;
+  const T=terms();const sc=+$('#repQ').value;const n=R.doc.numPages;const prog=$('#repProg');prog.hidden=false;prog.max=n;$('#repRun').disabled=true;$('#repPdf').disabled=true;$('#repTxt').disabled=true;
   R.urls.forEach(u=>URL.revokeObjectURL(u));R.urls=[];R.pages=[];let found=0;
   for(let i=0;i<n;i++){const {p,vp}=await pageView(R,i,sc,0);const tc=await p.getTextContent();const r=findBoxes(tc,vp,T,$('#sidRegex').checked);
     R.pages[i]={auto:r.boxes,manual:[],text:anonText(r.text,T),raw:r.text};found+=r.boxes.length;
@@ -464,7 +467,7 @@ $('#repRun').onclick=async()=>{
   $('#repStat').textContent=n+'쪽 · '+found+'곳 가림';
 };
 function leftover(st){const T=terms();const bad=[];st.pages.forEach((pg,i)=>{if(T.some(t=>t.s.length>=2&&pg.text.replace(/[\s\u0001]/g,'').includes(t.s)))bad.push(i)});return bad}
-$('#repTxt').onclick=()=>{const t=R.pages.map((p,i)=>'===== '+srcOf(i)+' =====\n'+p.text).join('\n');saveFile(R.name.replace(/\.pdf$/i,'')+'_코드.txt',new Blob([t],{type:'text/plain'}))};
+$('#repTxt').onclick=()=>{const t=R.pages.map((p,i)=>'===== '+srcOf(i)+' =====\n'+p.text).join('\n');saveFile(maskName(R.name.replace(/\.pdf$/i,''))+'_코드.txt',new Blob([t],{type:'text/plain'}))};
 $('#repPdf').onclick=async()=>{alertTarget=$('#repMsg');$('#repPdf').disabled=true;await exportPdf(R,'_가림',0);$('#repPdf').disabled=false};
 
 /* ---------- scan ---------- */
@@ -479,7 +482,7 @@ const orderList=()=>$('#order').value.split(/\n/).map(x=>x.trim()).filter(Boolea
 function scanBoxes(i){const per=Math.max(1,+$('#per').value||1);const k=i%per;const list=(tpl[k]||[]).map(b=>({...b}));
   if(k===0&&list.length){const code=orderList()[Math.floor(i/per)]||'';list[0].label=code}
   return list.concat((S.pages[i]&&S.pages[i].manual||[]))}
-$('#scanFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;alertTarget=$('#scanMsg');
+$('#scanFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;alertTarget=$('#scanMsg');$('#scanPdf').disabled=true;
   try{S.doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;S.name=f.name;S.pages=[];
     $('#scanTitle').textContent=f.name;$('#scanRun').disabled=false;await rerunScan();
   }catch(err){msg($('#scanMsg'),'PDF를 열지 못했습니다: '+err.message,false)}};
