@@ -116,13 +116,21 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
       <div class="file"><input type="file" id="mapFile" accept=".csv"></div>
     </div>
     <div class="box">
-      <h2>QR 이름표 (다음 평가부터)</h2>
-      <p>학생마다 QR 이름표를 인쇄해 답안지 첫 쪽 빈 곳에 붙이면, 스캔 순서가 뒤섞여도 자동으로 학생을 맞춥니다. QR에는 학번만 들어 있고, 가릴 때 이름표 전체를 검게 덮습니다.</p>
-      <label class="f" for="qrCopies">학생당 장수</label>
-      <input type="number" id="qrCopies" min="1" max="10" value="1">
-      <div class="row" style="margin-top:10px"><button class="btn sec" id="qrMake">QR 이름표 PDF 저장</button></div>
+      <h2>학생별 평가지 만들기 (선택)</h2>
+      <p>번호순으로 걷기 어려울 때 쓰는 방법입니다. 빈 수행평가지 PDF를 넣으면 학생마다 <b>이름과 QR이 인쇄된 평가지</b>를 반 전체 분량으로 만들어 줍니다. 나눠 주고 걷은 뒤 순서에 상관없이 스캔하면, QR을 읽어 학생을 자동으로 맞추고 이름 부분을 가립니다.</p>
+      <label class="f" for="sheetFile">빈 수행평가지 PDF</label>
+      <div class="file"><input type="file" id="sheetFile" accept=".pdf"></div>
+      <label class="f" for="sheetPos">이름표 위치 (첫 쪽)</label>
+      <select id="sheetPos"><option value="tr">오른쪽 위</option><option value="tl">왼쪽 위</option><option value="br">오른쪽 아래</option><option value="bl">왼쪽 아래</option></select>
+      <canvas id="sheetPrev" style="display:block;width:100%;max-width:260px;margin-top:10px;border:1px solid var(--line);border-radius:6px;background:#fff" hidden></canvas>
+      <div class="row" style="margin-top:10px"><button class="btn sec" id="sheetMake" disabled>학생별 평가지 PDF 저장</button></div>
       <div class="msg" id="qrMsg"></div>
-      <small class="note">'실제 크기'로 인쇄해 점선을 따라 자르고, 구겨지거나 접히지 않게 붙여 주세요. 이름표 PDF에는 실명이 들어 있으니 출력 후 지워 주세요.</small>
+      <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;font-weight:600">이미 인쇄한 평가지에 붙일 이름표 스티커만 출력</summary>
+        <label class="f" for="qrCopies" style="font-weight:500">학생당 장수</label>
+        <input type="number" id="qrCopies" min="1" max="10" value="1">
+        <div class="row" style="margin-top:8px"><button class="btn sec" id="qrMake">이름표 스티커 PDF 저장</button></div>
+      </details>
+      <small class="note">미리보기에서 이름표가 문제나 답 쓰는 칸을 가리지 않는 위치를 고르세요. 만든 PDF에는 실명이 들어 있으니 인쇄 후 지워 주세요. 이 경우 학생이 이름을 따로 쓰지 않게 안내하면 가릴 칸을 지정할 필요가 없습니다.</small>
     </div>
     <div class="box">
       <h2>추가로 가릴 말</h2>
@@ -12983,12 +12991,39 @@ async function renderOrderCheck(){
     rows.push(`<div class="oc-row${dup?' bad':''}"><span class="oc-n">학생 ${g+1}<br>${g*per+1}쪽</span>${src?`<img alt="학생 ${g+1}의 이름 칸" src="${src}">`:'<span></span>'}<select data-g="${g}" aria-label="학생 ${g+1}의 코드"><option value="">코드 고르기</option>${roster.map(r=>`<option value="${esc(r.code)}"${r.code===c?' selected':''}>${esc(r.code)} · ${esc(r.name)}${r.ban?' ('+esc(r.ban)+'반 '+esc(r.no)+'번)':''}</option>`).join('')}</select>${tag}</div>`);
   }
   const qrN=(S.qrHit||[]).filter(Boolean).length,dupN=Object.values(cnt).filter(v=>v>1).length,empty=Array.from({length:groups},(_,g)=>ord[g]).filter(c=>!c).length;
-  box.innerHTML=`<div class="oc"><h3>학생 순서 확인</h3><p>왼쪽 이름 사진을 보고 오른쪽 코드가 같은 학생인지 확인하세요. 틀린 줄만 바꾸면 그 학생 쪽이 바로 다시 가려집니다. 이 사진은 선생님 화면에만 보이고 파일에는 들어가지 않습니다.</p><div class="oc-sum"><span>학생 ${groups}명</span>${qrN?`<span style="color:var(--ok)">QR로 확인 ${qrN}명</span>`:''}<span>눈으로 확인 ${groups-qrN}명</span>${dupN?`<span style="color:var(--bad)">코드 중복 ${dupN}개</span>`:''}${empty?`<span style="color:var(--bad)">코드 없음 ${empty}명</span>`:''}</div><div class="oc-list">${rows.join('')}</div></div>`;
+  box.innerHTML=`<div class="oc"><h3>학생 순서 확인</h3><p>왼쪽 이름 사진을 보고 오른쪽 코드가 같은 학생인지 확인하세요. 틀린 줄만 바꾸면 그 학생 쪽이 바로 다시 가려집니다. 번호순으로 걷어서 스캔했다면 대부분 이미 맞아 있어요. 이 사진은 선생님 화면에만 보이고 파일에는 들어가지 않습니다.</p><div class="oc-sum"><span>학생 ${groups}명</span>${qrN?`<span style="color:var(--ok)">QR로 확인 ${qrN}명</span>`:''}<span>눈으로 확인 ${groups-qrN}명</span>${dupN?`<span style="color:var(--bad)">코드 중복 ${dupN}개</span>`:''}${empty?`<span style="color:var(--bad)">코드 없음 ${empty}명</span>`:''}</div><div class="oc-list">${rows.join('')}</div></div>`;
   box.querySelectorAll('select[data-g]').forEach(sel=>sel.onchange=async()=>{const g=+sel.dataset.g;const o=orderList();while(o.length<groups)o.push('');o[g]=sel.value;
     const lines=$('#order').value.split(/\n/);const full=Array.from({length:groups},(_,k)=>k===g?sel.value:(o[k]||''));$('#order').value=full.join('\n');
     for(let k=0;k<per&&g*per+k<n;k++)await refreshPage(S,g*per+k,'scan');await renderOrderCheck();});
 }
 $('#scanRun').onclick=rerunScan;
+let sheetBytes=null,sheetName='';
+function labelCanvas(r,Qpx){const lw=Math.round(Qpx*4.75),lh=Math.round(Qpx*1.42);const c=document.createElement('canvas');c.width=lw;c.height=lh;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,lw,lh);x.strokeStyle='#9a9a9a';x.lineWidth=Math.max(1,Qpx/60);x.strokeRect(x.lineWidth/2,x.lineWidth/2,lw-x.lineWidth,lh-x.lineWidth);
+  const qx=Math.round(Qpx*.24),qy=Math.round((lh-Qpx)/2);const q=qrcode(0,'M');q.addData(QR_PREFIX+(r.sid||r.code));q.make();const nm=q.getModuleCount(),cell=Qpx/nm;x.fillStyle='#000';
+  for(let a=0;a<nm;a++)for(let b=0;b<nm;b++)if(q.isDark(a,b))x.fillRect(Math.floor(qx+b*cell),Math.floor(qy+a*cell),Math.ceil(cell),Math.ceil(cell));
+  const F='"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif',tx=qx+Math.round(Qpx*1.22),mw=Math.round(Qpx*3.05);x.textBaseline='top';x.fillStyle='#000';
+  x.font=`700 ${Math.round(Qpx*.34)}px ${F}`;x.fillText(r.name,tx,qy+Math.round(Qpx*.04),mw);
+  x.font=`400 ${Math.round(Qpx*.22)}px ${F}`;x.fillText([r.gr&&r.gr+'학년',r.ban&&r.ban+'반',r.no&&r.no+'번'].filter(Boolean).join(' ')||r.code,tx,qy+Math.round(Qpx*.48),mw);
+  x.fillStyle='#555';x.font=`400 ${Math.round(Qpx*.15)}px ${F}`;x.fillText('이 이름표를 가리거나 접지 마세요',tx,qy+Math.round(Qpx*.8),mw);return c}
+function labelRect(pw,ph,pos){const Q=18/25.4*72,lw=Q*4.75,lh=Q*1.42,m=9/25.4*72;const x=pos[1]==='l'?m:pw-m-lw;const yTop=pos[0]==='t'?m:ph-m-lh;return{x,yTop,w:lw,h:lh,Q}}
+async function drawSheetPreview(){const cv=$('#sheetPrev');if(!sheetBytes){cv.hidden=true;return}
+  try{const doc=await pdfjsLib.getDocument({data:sheetBytes.slice()}).promise;const p=await doc.getPage(1);const vp=p.getViewport({scale:.5});cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+    const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);await p.render({canvasContext:x,viewport:vp}).promise;
+    const r=labelRect(vp.width/.5,vp.height/.5,$('#sheetPos').value);const sample=roster[0]||{name:'홍길동',gr:'1',ban:'1',no:'1',code:'S01'};
+    x.drawImage(labelCanvas(sample,200),r.x*.5,r.yTop*.5,r.w*.5,r.h*.5);x.strokeStyle='#c8321e';x.lineWidth=2;x.strokeRect(r.x*.5,r.yTop*.5,r.w*.5,r.h*.5);cv.hidden=false;}catch(e){cv.hidden=true}}
+$('#sheetFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;alertTarget=$('#qrMsg');try{sheetBytes=new Uint8Array(await f.arrayBuffer());sheetName=f.name;await drawSheetPreview();
+  $('#sheetMake').disabled=false;msg($('#qrMsg'),roster.length?'미리보기에서 이름표 위치를 확인하고 "학생별 평가지 PDF 저장"을 누르세요.':'명단을 먼저 불러오세요.',!!roster.length)}catch(err){msg($('#qrMsg'),'PDF를 열지 못했습니다: '+err.message,false)}};
+$('#sheetPos').onchange=drawSheetPreview;
+$('#sheetMake').onclick=async()=>{alertTarget=$('#qrMsg');if(!roster.length){msg($('#qrMsg'),'먼저 명단을 불러오세요.',false);return}if(!sheetBytes)return;
+  $('#sheetMake').disabled=true;try{msg($('#qrMsg'),roster.length+'명분 평가지를 만드는 중입니다…',true);
+  const src=await PDFLib.PDFDocument.load(sheetBytes,{ignoreEncryption:true}),out=await PDFLib.PDFDocument.create(),idx=src.getPageIndices(),pos=$('#sheetPos').value;
+  for(const r of roster){const pages=await out.copyPages(src,idx);pages.forEach(pg=>out.addPage(pg));const first=pages[0];const {width:pw,height:ph}=first.getSize();const L=labelRect(pw,ph,pos);
+    const png=await new Promise(res=>labelCanvas(r,Math.round(L.Q/72*300)).toBlob(res,'image/png'));const img=await out.embedPng(await png.arrayBuffer());
+    first.drawImage(img,{x:L.x,y:ph-L.yTop-L.h,width:L.w,height:L.h});}
+  const bytes=await out.save();const ok=await saveFile('학생별_평가지.pdf',new Blob([bytes],{type:'application/pdf'}));
+  if(ok)msg($('#qrMsg'),roster.length+'명분 평가지('+idx.length+'쪽씩)를 저장했습니다. 인쇄해서 이름을 보고 나눠 주세요.',true);
+  }catch(err){msg($('#qrMsg'),'평가지를 만들지 못했습니다: '+err.message,false)}finally{$('#sheetMake').disabled=false}};
 $('#qrMake').onclick=async()=>{alertTarget=$('#qrMsg');if(!roster.length){msg($('#qrMsg'),'먼저 명단을 불러오세요.',false);return}
   if(!window.qrcode){msg($('#qrMsg'),'QR을 만들 수 없습니다.',false);return}
   $('#qrMake').disabled=true;try{
@@ -13211,7 +13246,7 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 /* ---------- 사용 순서 ---------- */
 const ROUTE=[
  {n:'1',go:'roster',where:'이 도구',h:'명단 넣기',one:'나이스 업로드 엑셀을 넣고 대응표를 저장해요.'},
- {n:'2',go:'report',where:'이 도구',h:'PDF 가리기',one:'답안 PDF의 이름·학번을 코드로 가려 저장해요.'},
+ {n:'2',go:'report',where:'이 도구',h:'PDF 가리기',one:'답안 PDF의 이름·학번을 코드로 가려 저장해요. 손글씨 답안지는 번호순으로 걷어서 스캔하세요.'},
  {n:'3',go:'prompt',where:'AI에서',h:'AI로 문장 받기',one:'가린 PDF와 프롬프트를 AI에 넣고 "코드: 문장"을 받아요.',o:1},
  {n:'4',go:'fill',where:'이 도구',h:'실명 넣기',one:'AI 결과를 나이스 엑셀의 실명 칸에 자동으로 넣어요.'},
  {n:'5',go:'nice',where:'나이스에서',h:'나이스 업로드',one:'받은 엑셀을 나이스에 올리고 몇 명만 확인해요.',o:1}
@@ -13233,7 +13268,7 @@ const guide=`
 </div>
 <details class="g-more"><summary>단계별 자세한 설명 펼치기</summary><ol>
 <li><b>명단 넣기</b>: 나이스에서 생기부 일괄 입력용 엑셀(.xlsx, .cell)을 내려받아 넣으면 학생마다 S01, S02… 코드가 붙어요. 여러 반은 한 반씩 차례로 넣으면 코드가 이어 붙어요.</li>
-<li><b>PDF 가리기</b>: 평가 플랫폼 리포트처럼 글자가 선택되는 PDF는 자동으로 찾아 가리고, 손글씨 스캔은 첫 학생의 이름 칸을 한 번 그리면 모든 학생에게 똑같이 적용돼요. 손글씨는 글자를 읽을 수 없어서 <b>학생 순서 확인</b> 화면에서 이름 사진과 코드를 눈으로 맞춰요. ①번 탭의 <b>QR 이름표</b>를 답안지에 붙이면 이 과정이 자동으로 됩니다.</li>
+<li><b>PDF 가리기</b>: 평가 플랫폼 리포트처럼 글자가 선택되는 PDF는 자동으로 찾아 가리고, 손글씨 스캔은 첫 학생의 이름 칸을 한 번 그리면 모든 학생에게 똑같이 적용돼요. 손글씨는 글자를 읽을 수 없어서 <b>학생 순서 확인</b> 화면에서 이름 사진과 코드를 눈으로 맞춰요. 답안지를 <b>번호순으로 걷어서</b> 스캔하면 대부분 처음부터 맞아 있어요. 번호순으로 걷기 어렵다면 ①번 탭의 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 나눠 주면 자동으로 맞춰집니다.</li>
 <li><b>AI로 문장 받기</b>: ③번 탭에서 항목·과목·역량을 고르면 기재요령 규칙이 들어간 프롬프트가 완성돼요. 가린 PDF와 함께 AI에 붙여 넣으세요.</li>
 <li><b>실명 넣기</b>: 빈 나이스 엑셀과 AI 결과를 넣고 "맞춰 보기"를 누르면 학생별 문장과 바이트 수가 보여요.</li>
 <li><b>나이스 업로드</b>: 받은 엑셀을 그대로 올리고, 몇 명만 열어 이름과 문장이 맞는지 확인하세요.</li>
@@ -13328,15 +13363,15 @@ const CARDS={
 roster:{h:'① 명단 넣기',goal:'학생마다 코드(S01, S02…)를 붙이고, 코드와 실명을 잇는 대응표를 만들어 둡니다.',why:'AI에는 실명 대신 코드만 보내고, ④단계에서 이 대응표로 다시 실명을 찾기 위해서예요. 그래서 대응표는 AI에 올리지 말고 내 컴퓨터에만 둡니다.',
  do:[['1','나이스에서 받은 생기부 업로드 엑셀을 <b>명단 불러오기</b>에 넣어요.'],['2','<b>대응표 저장</b>을 눌러 내 컴퓨터에 저장해요.']],
  get:'대응표 파일(.csv). ④단계에서 실명으로 되돌릴 때 다시 써요.',next:'다음: ② PDF 가리기',go:'report',
- more:['다음 평가부터는 <b>QR 이름표 PDF 저장</b>으로 이름표를 출력해 답안지에 붙이면, 손글씨 스캔도 순서와 상관없이 자동으로 맞춰져요.','여러 반이면 한 반씩 차례로 넣으면 코드가 이어 붙어요.','학교 이름처럼 명단 밖에서 더 가릴 말은 <b>추가로 가릴 말</b>에 한 줄씩 적어요.','대응표는 AI에 올리거나 메신저로 보내지 마세요.']},
+ more:['손글씨 답안지는 <b>번호순으로 걷어서</b> 스캔하면 가장 편해요. 그게 어렵다면 아래 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 만들 수 있어요.','여러 반이면 한 반씩 차례로 넣으면 코드가 이어 붙어요.','학교 이름처럼 명단 밖에서 더 가릴 말은 <b>추가로 가릴 말</b>에 한 줄씩 적어요.','대응표는 AI에 올리거나 메신저로 보내지 마세요.']},
 report:{kind:1,h:'② PDF 가리기 · 글자로 된 PDF',goal:'평가 리포트 PDF에서 이름과 학번을 자동으로 찾아 검은 상자와 코드로 바꿉니다.',
  do:[['1','<b>평가 리포트 넣기</b>에 PDF를 넣어요. 여러 개를 한꺼번에 골라도 돼요.'],['2','<b>가리기 시작</b>을 누르고, 오른쪽 미리보기를 끝까지 확인해요.'],['3','<b>가린 PDF 저장</b>을 눌러요.']],
  get:'가린 PDF. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
  more:['미리보기에서 빠진 곳은 끌어서 상자를 더 그리고, 잘못 가린 상자는 눌러서 지워요.','본문에 학생이 쓴 친구 별명 등은 자동으로 안 잡힐 수 있어요.','<b>코드로 바꾼 텍스트 저장</b>도 있어요. AI가 PDF를 잘 못 읽으면 이 텍스트를 대신 올리세요.']},
-scan:{kind:1,h:'② PDF 가리기 · 손글씨 스캔 PDF',goal:'스캔한 답안지에서 이름·학번 칸의 위치를 한 번 정해 모든 학생에게 똑같이 가립니다.',
+scan:{kind:1,h:'② PDF 가리기 · 손글씨 스캔 PDF',goal:'스캔한 답안지에서 이름·학번 칸의 위치를 한 번 정해 모든 학생에게 똑같이 가립니다.',why:'<b>추천</b> 답안지를 <b>번호순으로 걷어서</b> 스캔하세요. 그러면 학생 순서가 처음부터 명단과 같아서, 학생 순서 확인은 훑어보기만 하면 됩니다.',
  do:[['1','<b>답안지 스캔 넣기</b>에 PDF를 넣고 <b>학생 한 명당 쪽수</b>를 맞춰요.'],['2','오른쪽 첫 학생의 쪽을 눌러 이름 칸을 <b>끌어서</b> 지정해요.'],['3','오른쪽 <b>학생 순서 확인</b>에서 이름 사진과 코드가 맞는지 보고, 틀린 줄만 바꿔요.'],['4','<b>가린 PDF 저장</b>을 눌러요.']],
  get:'가린 답안 PDF. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
- more:['<b>QR 이름표</b>(①번 탭에서 출력)를 붙인 답안지는 스캔 순서가 섞여도 자동으로 맞춰져요. 학생이 이름을 직접 쓰는 칸이 있으면 그 칸도 함께 지정하세요.','모둠원·평가자 이름 칸도 함께 지정할 수 있어요.','옆으로 누운 스캔은 <b>페이지 돌리기</b>를 골라요.','<b>칸 위치 저장(.json)</b>을 해 두면 같은 양식은 다음에 바로 불러올 수 있어요.']},
+ more:['번호순으로 걷기 어렵다면 ①번 탭의 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 나눠 주세요. 걷은 순서가 섞여도 자동으로 맞춰져요.','모둠원·평가자 이름 칸도 함께 지정할 수 있어요.','옆으로 누운 스캔은 <b>페이지 돌리기</b>를 골라요.','<b>칸 위치 저장(.json)</b>을 해 두면 같은 양식은 다음에 바로 불러올 수 있어요.']},
 prompt:{h:'③ AI 프롬프트',goal:'가린 PDF와 함께 AI에 붙여 넣을 프롬프트를 만들고, AI에게서 "코드: 문장" 목록을 받습니다.',
  do:[['1','항목(교과세특·자율·동아리·진로·행특)을 골라요.'],['2','과목, 활동, 역량을 채워요.'],['3','<b>프롬프트 복사</b> 후, AI 창에 가린 PDF를 첨부하고 붙여 넣어요.']],
  get:'한 줄에 한 명씩 "코드: 문장" 목록. ④단계에 그대로 붙여 넣어요.',next:'다음: ④ 실명 넣기',go:'fill',
@@ -13353,7 +13388,7 @@ Object.entries(CARDS).forEach(([id,c])=>{
  const sec=$('t-'+id);if(!sec)return;
  const kind=c.kind?`<div class="s-kind"><button type="button" data-k="report"><span>글자로 된 PDF</span><small>평가 플랫폼 리포트 등</small></button><button type="button" data-k="scan"><span>손글씨 스캔 PDF</span><small>종이 답안지를 스캔한 파일</small></button></div>`:'';
  const card=document.createElement('div');card.className='s-card';
- card.innerHTML=`${kind}<div><h2>${c.h}</h2><p class="s-goal">${c.goal}</p>${c.why?`<p class="s-why"><b>왜 필요한가요?</b> ${c.why}</p>`:''}<ol class="s-do">${c.do.map(([n,t])=>`<li>${nb(n)}<span>${t}</span></li>`).join('')}</ol></div><div class="s-side"><div class="s-get"><b>이 단계에서 얻는 것</b>${c.get}</div><button type="button" class="s-next" data-go="${c.go}">${c.next} →</button></div>${c.more.length?`<details><summary>자세히 보기</summary><ul>${c.more.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`;
+ card.innerHTML=`${kind}<div><h2>${c.h}</h2><p class="s-goal">${c.goal}</p>${c.why?`<p class="s-why">${c.why.indexOf('<b>추천</b>')===0?c.why:'<b>왜 필요한가요?</b> '+c.why}</p>`:''}<ol class="s-do">${c.do.map(([n,t])=>`<li>${nb(n)}<span>${t}</span></li>`).join('')}</ol></div><div class="s-side"><div class="s-get"><b>이 단계에서 얻는 것</b>${c.get}</div><button type="button" class="s-next" data-go="${c.go}">${c.next} →</button></div>${c.more.length?`<details><summary>자세히 보기</summary><ul>${c.more.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`;
  card.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
  card.querySelectorAll('.s-kind button').forEach(b=>b.addEventListener('click',()=>{pdfKind=b.dataset.k;show(pdfKind)}));
  sec.insertAdjacentElement('afterbegin',card);
