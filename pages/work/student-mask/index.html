@@ -133,8 +133,8 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
   <div class="side">
     <div class="box">
       <h2>평가 리포트 넣기</h2>
-      <p>글자가 들어 있는 PDF입니다. 명단의 이름과 학번이 나오는 곳을 모두 찾아 검은 상자로 가리고 코드를 적습니다.</p>
-      <div class="file"><input type="file" id="repFile" accept=".pdf"></div>
+      <p>글자가 들어 있는 PDF입니다. 명단의 이름과 학번이 나오는 곳을 모두 찾아 검은 상자로 가리고 코드를 적습니다. <b>여러 파일을 한꺼번에 골라도 됩니다</b>(Ctrl 또는 Shift를 누른 채 선택). 고른 순서대로 한 파일로 합쳐서 가립니다.</p>
+      <div class="file"><input type="file" id="repFile" accept=".pdf" multiple></div>
       <label class="f" for="repQ">화질</label>
       <select id="repQ"><option value="1.6">보통 (파일 작음)</option><option value="2" selected>선명</option><option value="2.6">아주 선명</option></select>
       <div class="row" style="margin-top:12px"><button class="btn" id="repRun" disabled>가리기 시작</button></div>
@@ -394,7 +394,7 @@ const SKIP=/[\s\u0000-\u001f··]/;
 
 /* ---------- shared page store ---------- */
 function makeStore(){return{doc:null,name:'',pages:[],urls:[]}}
-const R=makeStore(),S=makeStore();let repDoc=null;
+const R=makeStore(),S=makeStore();R.src=[];let repDoc=null;
 async function pageView(st,i,scale,rot){const p=await st.doc.getPage(i+1);return{p,vp:p.getViewport({scale,rotation:((p.rotate||0)+(rot||0))%360})}}
 function drawBoxes(ctx,W,H,boxes){
   boxes.forEach(b=>{if(b.off)return;const x=b.x*W,y=b.y*H,w=b.w*W,h=b.h*H;ctx.fillStyle='#000';ctx.fillRect(x,y,w,h);
@@ -416,11 +416,21 @@ async function exportPdf(st,suffix,rot){
 }
 
 /* ---------- report ---------- */
-$('#repFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;alertTarget=$('#repMsg');
-  try{R.doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;R.name=f.name;repDoc=R.doc;R.pages=[];
-    $('#repTitle').textContent=f.name;$('#repStat').textContent=R.doc.numPages+'쪽';$('#repGrid').innerHTML='';
-    $('#repRun').disabled=!roster.length;msg($('#repMsg'),roster.length?'"가리기 시작"을 누르세요.':'1단계에서 명단을 먼저 불러오세요.',!!roster.length);
+$('#repFile').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;alertTarget=$('#repMsg');
+  try{let data,name;R.src=[];
+    if(fs.length===1){data=new Uint8Array(await fs[0].arrayBuffer());name=fs[0].name}
+    else{msg($('#repMsg'),fs.length+'개 파일을 합치는 중입니다…',true);
+      const out=await PDFLib.PDFDocument.create();let start=0;
+      for(const f of fs){const src=await PDFLib.PDFDocument.load(await f.arrayBuffer(),{ignoreEncryption:true});
+        const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(pg=>out.addPage(pg));
+        R.src.push({name:f.name,start,count:pages.length});start+=pages.length}
+      data=await out.save();name='평가리포트_'+fs.length+'개파일.pdf'}
+    R.doc=await pdfjsLib.getDocument({data}).promise;R.name=name;repDoc=R.doc;R.pages=[];
+    $('#repTitle').textContent=fs.length>1?fs.length+'개 파일 합침 ('+fs.map(f=>f.name).join(', ')+')':name;
+    $('#repStat').textContent=R.doc.numPages+'쪽';$('#repGrid').innerHTML='';
+    $('#repRun').disabled=!roster.length;msg($('#repMsg'),(fs.length>1?fs.length+'개 파일, 모두 '+R.doc.numPages+'쪽을 불러왔습니다. ':'')+(roster.length?'"가리기 시작"을 누르세요.':'1단계에서 명단을 먼저 불러오세요.'),!!roster.length);
   }catch(err){msg($('#repMsg'),'PDF를 열지 못했습니다: '+err.message,false)}};
+function srcOf(i){const k=(R.src||[]).findIndex(x=>i>=x.start&&i<x.start+x.count);return k>=0?'파일 '+(k+1)+' · '+(i-R.src[k].start+1)+'쪽':(i+1)+'쪽'}
 function findBoxes(tc,vp,T,useSid){
   const items=tc.items.filter(it=>typeof it.str==='string');const chars=[];
   items.forEach((it,ii)=>{for(let ci=0;ci<it.str.length;ci++){const ch=it.str[ci];if(!SKIP.test(ch))chars.push({ch,ii,ci})}});
@@ -454,7 +464,7 @@ $('#repRun').onclick=async()=>{
   $('#repStat').textContent=n+'쪽 · '+found+'곳 가림';
 };
 function leftover(st){const T=terms();const bad=[];st.pages.forEach((pg,i)=>{if(T.some(t=>t.s.length>=2&&pg.text.replace(/[\s\u0001]/g,'').includes(t.s)))bad.push(i)});return bad}
-$('#repTxt').onclick=()=>{const t=R.pages.map((p,i)=>'===== '+(i+1)+'쪽 =====\n'+p.text).join('\n');saveFile(R.name.replace(/\.pdf$/i,'')+'_코드.txt',new Blob([t],{type:'text/plain'}))};
+$('#repTxt').onclick=()=>{const t=R.pages.map((p,i)=>'===== '+srcOf(i)+' =====\n'+p.text).join('\n');saveFile(R.name.replace(/\.pdf$/i,'')+'_코드.txt',new Blob([t],{type:'text/plain'}))};
 $('#repPdf').onclick=async()=>{alertTarget=$('#repMsg');$('#repPdf').disabled=true;await exportPdf(R,'_가림',0);$('#repPdf').disabled=false};
 
 /* ---------- scan ---------- */
@@ -805,7 +815,7 @@ roster:{h:'① 명단 넣기',goal:'학생마다 코드(S01, S02…)를 붙이�
  get:'대응표 파일(.csv). ④단계에서 실명으로 되돌릴 때 다시 써요.',next:'다음: ② PDF 가리기',go:'report',
  more:['여러 반이면 한 반씩 차례로 넣으면 코드가 이어 붙어요.','학교 이름처럼 명단 밖에서 더 가릴 말은 <b>추가로 가릴 말</b>에 한 줄씩 적어요.','대응표는 AI에 올리거나 메신저로 보내지 마세요.']},
 report:{kind:1,h:'② PDF 가리기 · 글자로 된 PDF',goal:'평가 리포트 PDF에서 이름과 학번을 자동으로 찾아 검은 상자와 코드로 바꿉니다.',
- do:[['1','<b>평가 리포트 넣기</b>에 PDF를 넣어요.'],['2','<b>가리기 시작</b>을 누르고, 오른쪽 미리보기를 끝까지 확인해요.'],['3','<b>가린 PDF 저장</b>을 눌러요.']],
+ do:[['1','<b>평가 리포트 넣기</b>에 PDF를 넣어요. 여러 개를 한꺼번에 골라도 돼요.'],['2','<b>가리기 시작</b>을 누르고, 오른쪽 미리보기를 끝까지 확인해요.'],['3','<b>가린 PDF 저장</b>을 눌러요.']],
  get:'가린 PDF. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
  more:['미리보기에서 빠진 곳은 끌어서 상자를 더 그리고, 잘못 가린 상자는 눌러서 지워요.','본문에 학생이 쓴 친구 별명 등은 자동으로 안 잡힐 수 있어요.','<b>코드로 바꾼 텍스트 저장</b>도 있어요. AI가 PDF를 잘 못 읽으면 이 텍스트를 대신 올리세요.']},
 scan:{kind:1,h:'② PDF 가리기 · 손글씨 스캔 PDF',goal:'스캔한 답안지에서 이름·학번 칸의 위치를 한 번 정해 모든 학생에게 똑같이 가립니다.',
