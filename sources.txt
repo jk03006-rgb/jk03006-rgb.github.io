@@ -2,5 +2,5 @@
 INDEX_ID=1BHsa7Fgeb--JNtJVzWybjmDiM1zUic58
 OG_ID=1cuqrPPSLJYSPgdbQuZbR1Ss9iiWIo5D1
 ASSETS_ID=1pi7h2ZlvFrSyTvaSQERF1YXg3NWx6aYB
-# 수업 자료 공방 화면(개인 드라이브 _화면_Index.html) → /gongbang/  (2026-12-09 무료 모델 자동 전환·화면 겹침 수정)
+# 수업 자료 공방 화면(개인 드라이브 _화면_Index.html) → /gongbang/  (2026-12-09 실제 생성 검증 반영)
 GONGBANG_ID=13rO3dnwaKelkauiKsjldoPBCuprAiSgO
