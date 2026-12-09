@@ -1,4 +1,4 @@
-# 영빈T의 자료실 화면 파일 (구글 드라이브 파일 ID)
-INDEX_ID=1UuI7k2Tug8e6ZbV3bNmmQN-LxnY0wLKj
-OG_ID=1QKgrBaXn7WnVFm2qtWsMrSkq_UDpiAXR
-ASSETS_ID=1g_0mwKSsVYvGHWD4bDHUVTC34_Be9tpE
+# 영빈T의 자료실 화면 파일 (구글 드라이브 파일 ID · 개인 계정 jk03006@gmail.com)
+INDEX_ID=1BHsa7Fgeb--JNtJVzWybjmDiM1zUic58
+OG_ID=1cuqrPPSLJYSPgdbQuZbR1Ss9iiWIo5D1
+ASSETS_ID=1pi7h2ZlvFrSyTvaSQERF1YXg3NWx6aYB
