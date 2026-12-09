@@ -36,6 +36,7 @@ jobs:
             curl -fsSL -o site/gongbang/index.html "https://drive.usercontent.google.com/download?id=${GONGBANG_ID}&export=download&confirm=t"
             grep -q "수업 자료 공방" site/gongbang/index.html
           fi
+          if [ -d pages ]; then cp -r pages/. site/; fi
           touch site/.nojekyll
           ls -la site
       - uses: actions/upload-pages-artifact@v3
