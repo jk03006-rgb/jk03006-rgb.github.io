@@ -12863,7 +12863,12 @@ async function renderMasked(st,i,scale,rot,boxes){
   await p.render({canvasContext:ctx,viewport:vp}).promise;drawBoxes(ctx,c.width,c.height,boxes);return c;
 }
 function canvasBlob(c,type,q){const u=c.toDataURL(type,q);const i=u.indexOf(',');const bin=atob(u.slice(i+1));const a=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)a[k]=bin.charCodeAt(k);return new Blob([a],{type})}
-const withLock=fn=>(navigator.locks&&navigator.locks.request)?navigator.locks.request('smask-work-'+Date.now()+Math.random(),()=>fn()):fn();
+let busyN=0;
+function busyBar(on){let b=document.getElementById('busyBar');if(!b){b=document.createElement('div');b.id='busyBar';b.setAttribute('role','status');
+  b.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:50;background:#b45309;color:#fff;font-weight:700;font-size:16px;line-height:1.5;padding:12px max(16px,4vw) calc(12px + env(safe-area-inset-bottom,0px));text-align:center';
+  b.textContent='PDF를 처리하는 중입니다. 끝날 때까지 이 창(탭)을 닫지 마세요. 다른 탭이나 프로그램은 보셔도 됩니다.';document.body.appendChild(b)}b.hidden=!on}
+window.addEventListener('beforeunload',e=>{if(busyN>0){e.preventDefault();e.returnValue='';return ''}});
+const withLock=async fn=>{busyN++;busyBar(true);try{return await((navigator.locks&&navigator.locks.request)?navigator.locks.request('smask-work-'+Date.now()+Math.random(),()=>fn()):fn())}finally{busyN--;if(busyN<=0){busyN=0;busyBar(false)}}};
 const toJpeg=c=>Promise.resolve(canvasBlob(c,'image/jpeg',.86));
 async function exportPdf(st,suffix,rot){return withLock(()=>exportPdfInner(st,suffix,rot))}
 async function exportPdfInner(st,suffix,rot){
@@ -13351,7 +13356,7 @@ const ROUTE=[
 const guide=`
 <section class="tab gtab" id="t-guide" hidden>
 <h2 class="g-h">처음이세요? 이렇게 다섯 단계예요</h2>
-<p class="g-sub" style="margin:0 0 8px">PDF를 처리하는 동안 이 창을 닫지만 않으면 다른 탭이나 프로그램을 보고 있어도 됩니다.</p><p class="g-lead">학생 이름을 <b>코드로 가려 AI에 맡기고</b>, AI가 쓴 문장을 <b>나이스 파일에 실명으로 되돌려</b> 올립니다. 위쪽 탭을 <b>①부터 차례로</b> 누르면 되고, 각 탭 맨 위 초록 상자에 그 단계에서 할 일이 나와 있어요.</p>
+<p style="margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--badbg);color:var(--bad);font-size:15px;font-weight:700;line-height:1.55">PDF를 처리하는 동안에는 이 창(탭)을 닫지 마세요. 파일을 밖으로 보내지 않고 이 창 안에서만 처리하기 때문에, 창을 닫으면 처리가 멈춥니다. 창을 열어 둔 채 다른 탭이나 프로그램을 보는 것은 괜찮아요.</p><p class="g-lead">학생 이름을 <b>코드로 가려 AI에 맡기고</b>, AI가 쓴 문장을 <b>나이스 파일에 실명으로 되돌려</b> 올립니다. 위쪽 탭을 <b>①부터 차례로</b> 누르면 되고, 각 탭 맨 위 초록 상자에 그 단계에서 할 일이 나와 있어요.</p>
 <div class="g-why"><h3>왜 이름을 코드로 바꾸고 대응표를 만드나요?</h3>
 <p>학생 이름과 학번은 개인정보라서, 그대로 AI에 올리면 학교 밖 서버로 전송됩니다. 그래서 <b>AI에는 이름 대신 S01 같은 코드만</b> 보내고, 어떤 코드가 누구인지 적은 <b>대응표는 선생님 컴퓨터에만</b> 둡니다. AI는 누가 누구인지 모른 채 문장을 쓰고, 그 문장을 나이스에 넣을 때 대응표로 다시 실명을 찾아 줍니다.</p>
 <div class="g-flow" aria-label="실명이 코드로 바뀌었다가 다시 실명으로 돌아오는 흐름"><span>김가람</span><i>→ 가리기 →</i><span class="k">S01</span><i>→ AI가 문장 작성 →</i><span class="k">S01: 문장</span><i>→ 대응표로 되돌리기 →</i><span>김가람: 문장</span></div>
@@ -13464,11 +13469,11 @@ roster:{h:'① 명단 넣기',goal:'학생마다 코드(S01, S02…)를 붙이�
 report:{kind:1,h:'② PDF 가리기 · 글자로 된 PDF',goal:'평가 리포트 PDF에서 이름과 학번을 자동으로 찾아 검은 상자와 코드로 바꿉니다.',
  do:[['1','<b>평가 리포트 넣기</b>에 PDF를 넣어요. 여러 개를 한꺼번에 골라도 돼요.'],['2','<b>가리기 시작</b>을 누르고, 오른쪽 미리보기를 끝까지 확인해요.'],['3','<b>가린 PDF 저장</b>을 눌러요.']],
  get:'가린 PDF. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
- more:['미리보기에서 빠진 곳은 쪽을 눌러 끌어서 상자를 더 그리고, 잘못 가린 상자는 눌러서 지워요. <b>모든 쪽 같은 자리</b>를 고르고 그리면 모든 쪽에 한 번에 적용돼요.','사진처럼 저장된 리포트는 글자를 읽을 수 없어 자동으로 못 찾아요. 이럴 땐 안내에 나오는 <b>손글씨 스캔 방식으로 열기</b>를 누르면 이름 칸 위치 지정과 학생 순서 확인으로 가릴 수 있어요.','본문에 학생이 쓴 친구 별명 등은 자동으로 안 잡힐 수 있어요.','<b>코드로 바꾼 텍스트 저장</b>도 있어요. AI가 PDF를 잘 못 읽으면 이 텍스트를 대신 올리세요.']},
+ more:['처리하는 동안에는 이 창(탭)을 닫지 마세요. 다른 탭을 보는 건 괜찮아요.','미리보기에서 빠진 곳은 쪽을 눌러 끌어서 상자를 더 그리고, 잘못 가린 상자는 눌러서 지워요. <b>모든 쪽 같은 자리</b>를 고르고 그리면 모든 쪽에 한 번에 적용돼요.','사진처럼 저장된 리포트는 글자를 읽을 수 없어 자동으로 못 찾아요. 이럴 땐 안내에 나오는 <b>손글씨 스캔 방식으로 열기</b>를 누르면 이름 칸 위치 지정과 학생 순서 확인으로 가릴 수 있어요.','본문에 학생이 쓴 친구 별명 등은 자동으로 안 잡힐 수 있어요.','<b>코드로 바꾼 텍스트 저장</b>도 있어요. AI가 PDF를 잘 못 읽으면 이 텍스트를 대신 올리세요.']},
 scan:{kind:1,h:'② PDF 가리기 · 손글씨 스캔 PDF',goal:'스캔한 답안지에서 이름·학번 칸의 위치를 한 번 정해 모든 학생에게 똑같이 가립니다.',why:'<b>추천</b> 답안지를 <b>번호순으로 걷어서</b> 스캔하세요. 그러면 학생 순서가 처음부터 명단과 같아서, 학생 순서 확인은 훑어보기만 하면 됩니다.',
  do:[['1','<b>답안지 스캔 넣기</b>에 PDF를 넣고 <b>학생 한 명당 쪽수</b>를 맞춰요. 학생마다 다르면 <b>학생마다 쪽수가 달라요</b>를 체크해요.'],['2','오른쪽 첫 학생의 쪽을 눌러 이름 칸을 <b>끌어서</b> 지정해요.'],['3','오른쪽 <b>학생 순서 확인</b>에서 이름 사진과 코드가 맞는지 보고, 틀린 줄만 바꿔요.'],['4','주황 점선 <b>확인 필요</b> 쪽이 있으면 넘겨보며 확인한 뒤 <b>가린 PDF 저장</b>을 눌러요.']],
  get:'가린 답안 PDF. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
- more:['번호순으로 걷기 어렵다면 ①번 탭의 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 나눠 주세요. 걷은 순서가 섞여도 자동으로 맞춰져요.','모둠원·평가자 이름 칸도 함께 지정할 수 있어요.','옆으로 누운 스캔은 <b>페이지 돌리기</b>를 골라요.','<b>칸 위치 저장(.json)</b>을 해 두면 같은 양식은 다음에 바로 불러올 수 있어요.']},
+ more:['처리하는 동안에는 이 창(탭)을 닫지 마세요. 다른 탭을 보는 건 괜찮아요.','번호순으로 걷기 어렵다면 ①번 탭의 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 나눠 주세요. 걷은 순서가 섞여도 자동으로 맞춰져요.','모둠원·평가자 이름 칸도 함께 지정할 수 있어요.','옆으로 누운 스캔은 <b>페이지 돌리기</b>를 골라요.','<b>칸 위치 저장(.json)</b>을 해 두면 같은 양식은 다음에 바로 불러올 수 있어요.']},
 prompt:{h:'③ AI 프롬프트',goal:'가린 PDF와 함께 AI에 붙여 넣을 프롬프트를 만들고, AI에게서 "코드: 문장" 목록을 받습니다.',
  do:[['1','항목(교과세특·자율·동아리·진로·행특)을 골라요.'],['2','과목, 활동, 역량을 채워요.'],['3','<b>프롬프트 복사</b> 후, AI 창에 가린 PDF를 첨부하고 붙여 넣어요.']],
  get:'한 줄에 한 명씩 "코드: 문장" 목록. ④단계에 그대로 붙여 넣어요.',next:'다음: ④ 실명 넣기',go:'fill',
