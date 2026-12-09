@@ -37,6 +37,11 @@ jobs:
             grep -q "수업 자료 공방" site/gongbang/index.html
           fi
           if [ -d pages ]; then cp -r pages/. site/; fi
+          if [ -f url_map.txt ]; then
+            grep -v '^#' url_map.txt | while read -r OLD NEW; do
+              [ -n "$OLD" ] && grep -rlE "$OLD" site --include=*.html | xargs -r sed -i -E "s#${OLD}[A-Za-z0-9_-]*#${NEW}#g"
+            done
+          fi
           touch site/.nojekyll
           ls -la site
       - uses: actions/upload-pages-artifact@v3

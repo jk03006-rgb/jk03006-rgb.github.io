@@ -1,0 +1,3 @@
+# 학교 계정 → 개인 계정 웹앱 이전 (2026-12-09). 옛 배포 ID 앞부분  새 배포 ID
+AKfycbyHrMc11 AKfycbxX6fWid3zWymBpDeoF6rQmHfWmJnEPhtWBaSkQhwUO9QEVMJ82Euggl2vS9kNqfZ41Sw
+AKfycbwpSK AKfycby1TuS_hfiEkDu8CoNlRoW7WyXkVobtC6aNzoMGZE4KwKBbxpnPdBf7cT6bipdU5YxEYg
