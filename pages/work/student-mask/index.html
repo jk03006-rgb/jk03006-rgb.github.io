@@ -628,6 +628,15 @@ nav[role=tablist] .arrow{align-self:center;color:var(--mute);font-size:15px}
 .g-h{font-size:clamp(26px,3.2vw,34px);letter-spacing:-.02em;margin:6px 0 4px;line-height:1.2}
 .g-lead{font-size:17px;color:var(--mute);margin:0 0 6px;max-width:64ch;line-height:1.6}
 .g-lead b{color:var(--ink)}
+.g-why{margin:18px 0 0;border:2px solid var(--ink);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.g-why h3{margin:0 0 6px;font-size:19px}
+.g-why p{margin:0 0 12px;font-size:16px;line-height:1.65}
+.g-flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.g-flow span{padding:8px 12px;border-radius:8px;background:var(--panel)}
+.g-flow span.k{background:var(--ink);color:var(--bg)}
+.g-flow i{font-style:normal;color:var(--mute)}
+.s-why{margin:0 0 14px;font-size:15px;line-height:1.6;color:var(--ink);background:var(--bg);border-radius:8px;padding:8px 12px}
+.s-why b{color:var(--ok)}
 .g-route{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .g-route li{border:2px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
 .g-route li.o{border-style:dashed}
@@ -686,6 +695,10 @@ const guide=`
 <section class="tab gtab" id="t-guide" hidden>
 <h2 class="g-h">처음이세요? 이렇게 다섯 단계예요</h2>
 <p class="g-lead">학생 이름을 <b>코드로 가려 AI에 맡기고</b>, AI가 쓴 문장을 <b>나이스 파일에 실명으로 되돌려</b> 올립니다. 위쪽 탭을 <b>①부터 차례로</b> 누르면 되고, 각 탭 맨 위 초록 상자에 그 단계에서 할 일이 나와 있어요.</p>
+<div class="g-why"><h3>왜 이름을 코드로 바꾸고 대응표를 만드나요?</h3>
+<p>학생 이름과 학번은 개인정보라서, 그대로 AI에 올리면 학교 밖 서버로 전송됩니다. 그래서 <b>AI에는 이름 대신 S01 같은 코드만</b> 보내고, 어떤 코드가 누구인지 적은 <b>대응표는 선생님 컴퓨터에만</b> 둡니다. AI는 누가 누구인지 모른 채 문장을 쓰고, 그 문장을 나이스에 넣을 때 대응표로 다시 실명을 찾아 줍니다.</p>
+<div class="g-flow" aria-label="실명이 코드로 바뀌었다가 다시 실명으로 돌아오는 흐름"><span>김가람</span><i>→ 가리기 →</i><span class="k">S01</span><i>→ AI가 문장 작성 →</i><span class="k">S01: 문장</span><i>→ 대응표로 되돌리기 →</i><span>김가람: 문장</span></div>
+<p class="g-sub" style="margin:10px 0 0">예시 이름은 가상의 학생입니다.</p></div>
 <ol class="g-route">${ROUTE.map(r=>`<li class="${r.o?'o':''}"><span class="g-num">${r.n}</span><span class="g-where">${r.where}</span><h3>${r.h}</h3><p class="g-one">${r.one}</p><button type="button" class="g-go" data-go="${r.go}">${r.n}단계로 가기</button></li>`).join('')}</ol>
 <button type="button" class="g-start" data-go="roster">① 명단 넣기부터 시작하기 →</button>
 <div class="g-safe">
@@ -787,7 +800,7 @@ badge('#t-fill .side .box:nth-child(1) h2','1');badge('#t-fill .side .box:nth-ch
 /* ---------- 단계 카드 ---------- */
 const nb=n=>`<span class="nb">${n}</span>`;
 const CARDS={
-roster:{h:'① 명단 넣기',goal:'학생마다 코드(S01, S02…)를 붙이고, 코드와 실명을 잇는 대응표를 만들어 둡니다.',
+roster:{h:'① 명단 넣기',goal:'학생마다 코드(S01, S02…)를 붙이고, 코드와 실명을 잇는 대응표를 만들어 둡니다.',why:'AI에는 실명 대신 코드만 보내고, ④단계에서 이 대응표로 다시 실명을 찾기 위해서예요. 그래서 대응표는 AI에 올리지 말고 내 컴퓨터에만 둡니다.',
  do:[['1','나이스에서 받은 생기부 업로드 엑셀을 <b>명단 불러오기</b>에 넣어요.'],['2','<b>대응표 저장</b>을 눌러 내 컴퓨터에 저장해요.']],
  get:'대응표 파일(.csv). ④단계에서 실명으로 되돌릴 때 다시 써요.',next:'다음: ② PDF 가리기',go:'report',
  more:['여러 반이면 한 반씩 차례로 넣으면 코드가 이어 붙어요.','학교 이름처럼 명단 밖에서 더 가릴 말은 <b>추가로 가릴 말</b>에 한 줄씩 적어요.','대응표는 AI에 올리거나 메신저로 보내지 마세요.']},
@@ -815,7 +828,7 @@ Object.entries(CARDS).forEach(([id,c])=>{
  const sec=$('t-'+id);if(!sec)return;
  const kind=c.kind?`<div class="s-kind"><button type="button" data-k="report"><span>글자로 된 PDF</span><small>평가 플랫폼 리포트 등</small></button><button type="button" data-k="scan"><span>손글씨 스캔 PDF</span><small>종이 답안지를 스캔한 파일</small></button></div>`:'';
  const card=document.createElement('div');card.className='s-card';
- card.innerHTML=`${kind}<div><h2>${c.h}</h2><p class="s-goal">${c.goal}</p><ol class="s-do">${c.do.map(([n,t])=>`<li>${nb(n)}<span>${t}</span></li>`).join('')}</ol></div><div class="s-side"><div class="s-get"><b>이 단계에서 얻는 것</b>${c.get}</div><button type="button" class="s-next" data-go="${c.go}">${c.next} →</button></div>${c.more.length?`<details><summary>자세히 보기</summary><ul>${c.more.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`;
+ card.innerHTML=`${kind}<div><h2>${c.h}</h2><p class="s-goal">${c.goal}</p>${c.why?`<p class="s-why"><b>왜 필요한가요?</b> ${c.why}</p>`:''}<ol class="s-do">${c.do.map(([n,t])=>`<li>${nb(n)}<span>${t}</span></li>`).join('')}</ol></div><div class="s-side"><div class="s-get"><b>이 단계에서 얻는 것</b>${c.get}</div><button type="button" class="s-next" data-go="${c.go}">${c.next} →</button></div>${c.more.length?`<details><summary>자세히 보기</summary><ul>${c.more.map(x=>`<li>${x}</li>`).join('')}</ul></details>`:''}`;
  card.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
  card.querySelectorAll('.s-kind button').forEach(b=>b.addEventListener('click',()=>{pdfKind=b.dataset.k;show(pdfKind)}));
  sec.insertAdjacentElement('afterbegin',card);
