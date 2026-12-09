@@ -180,6 +180,8 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
       <div class="file"><input type="file" id="scanFile" accept=".pdf"></div>
       <label class="f" for="per">학생 한 명당 쪽수</label>
       <input type="number" id="per" min="1" max="20" value="4">
+      <label class="chk"><input type="checkbox" id="varPer"> 학생마다 쪽수가 달라요</label>
+      <small class="note" id="varNote" hidden>첫 학생의 이름 칸을 지정하면, 이름이 적힌 쪽을 찾아 학생이 바뀌는 곳을 자동으로 나눕니다. 틀린 곳은 쪽을 크게 열어 "이 쪽부터 새 학생"으로 고치세요.</small>
       <label class="f" for="rot">페이지 돌리기</label>
       <select id="rot"><option value="0">그대로</option><option value="90">시계 방향 90°</option><option value="180">180°</option><option value="270">반시계 방향 90°</option></select>
       <label class="f" for="scanQ">화질</label>
@@ -219,11 +221,13 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
 .oc-row{display:grid;grid-template-columns:60px minmax(0,1.6fr) minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:6px 8px}
 .oc-row.bad{border-color:var(--bad);background:var(--badbg)}
 .oc-n{font-size:14px;font-weight:700;color:var(--mute)}
+.oc-view{display:block;padding:0;border:0;background:none;cursor:zoom-in;text-align:left;width:100%}
+.oc-view:hover img{outline:2px solid var(--ok)}
 .oc-row img{display:block;width:100%;height:auto;max-height:120px;object-fit:contain;object-position:left center;border:1px solid var(--line);border-radius:4px;background:#fff}
 .oc-row select{font-size:15px}
 .oc-tag{font-size:13px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
 .oc-tag.qr{background:var(--okbg);color:var(--ok)}
-.oc-tag.me{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.oc-tag.me{background:none;color:var(--mute);font-weight:600;padding:3px 0}
 .oc-tag.dup{background:var(--bad);color:#fff}
 @media(max-width:700px){.oc-row{grid-template-columns:52px minmax(0,1fr);}.oc-row select,.oc-row .oc-tag{grid-column:1/-1}}
 </style>
@@ -259,6 +263,7 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
 <dialog id="ed">
   <div class="ed-top">
     <b id="edTitle">페이지</b>
+    <label class="chk" id="edStartWrap" hidden style="margin:0;font-weight:700"><input type="checkbox" id="edStart"> 이 쪽부터 새 학생</label>
     <div class="seg" id="edModeWrap"><label><input type="radio" name="edMode" value="tpl" checked> 모든 학생 같은 쪽</label><label><input type="radio" name="edMode" value="page"> 이 페이지만</label></div>
     <div class="row"><button class="btn sec" id="edPrev">이전</button><button class="btn sec" id="edNext">다음</button><button class="btn" id="edClose">닫기</button></div>
   </div>
@@ -12855,7 +12860,7 @@ const toJpeg=c=>new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.86));
 async function exportPdf(st,suffix,rot){
   const out=await PDFLib.PDFDocument.create();
   if(!st.pages.length){msg(alertTarget||$('#repMsg'),'먼저 "가리기 시작"을 눌러 가린 뒤 저장해 주세요.',false);return false}
-  if(st===S){const n=S.doc.numPages,per=Math.max(1,+$('#per').value||1),groups=Math.ceil(n/per),o=$('#order').value.split(/\n/).map(x=>x.trim());const seen={};let bad=0;for(let g=0;g<groups;g++){const c=o[g]||'';if(!c||seen[c])bad++;seen[c]=1}
+  if(st===S){const n=S.doc.numPages,groups=scanStarts().length,o=$('#order').value.split(/\n/).map(x=>x.trim());const seen={};let bad=0;for(let g=0;g<groups;g++){const c=o[g]||'';if(!c||seen[c])bad++;seen[c]=1}
     if(bad){msg($('#scanMsg'),'학생 순서 확인에 코드가 비었거나 겹친 줄이 '+bad+'곳 있습니다. 빨간 줄을 고친 뒤 저장해 주세요.',false);return false}}
   if(st===S&&!Object.values(tpl).some(a=>a&&a.length)&&(S.det||[]).some(d=>d&&d.qr)&&!S.qrOk){S.qrOk=true;msg($('#scanMsg'),'QR 이름표만 가렸고, 학생이 이름을 직접 쓴 칸은 아직 지정하지 않았습니다. 답안지에 이름 칸이 있다면 첫 학생 쪽을 눌러 그 칸도 지정하세요. 이름 칸이 없는 양식이면 저장을 한 번 더 누르세요.',false);return false}
   if(st===S&&!Object.values(tpl).some(a=>a&&a.length)&&!S.pages.some(p=>p.manual&&p.manual.length)&&!(S.det||[]).some(d=>d&&d.qr)){msg($('#scanMsg'),'아직 가릴 칸을 지정하지 않았습니다. 첫 학생의 쪽을 눌러 이름 칸을 끌어서 지정한 뒤 저장해 주세요.',false);return false}
@@ -12925,22 +12930,29 @@ $('#repPdf').onclick=async()=>{alertTarget=$('#repMsg');$('#repPdf').disabled=tr
 
 /* ---------- scan ---------- */
 let tpl={};let scanRot=0;
-try{const s=JSON.parse(localStorage.getItem('mask-template')||'null');if(s&&s.boxes){tpl=s.boxes;$('#per').value=s.per||4;$('#rot').value=s.rot||0}}catch(e){}
-function saveTplLocal(){try{localStorage.setItem('mask-template',JSON.stringify({per:+$('#per').value,rot:+$('#rot').value,boxes:tpl}))}catch(e){}updTplInfo()}
-function updTplInfo(){const n=Object.values(tpl).reduce((a,b)=>a+b.length,0);$('#tplInfo').textContent=n?`지정된 칸 ${n}개 (학생당 ${$('#per').value}쪽 기준)`:'지정된 칸 없음';$('#tplSave').disabled=!n}
+try{const s=JSON.parse(localStorage.getItem('mask-template')||'null');if(s&&s.boxes){tpl=s.boxes;$('#per').value=s.per||4;$('#rot').value=s.rot||0;$('#varPer').checked=!!s.vary}}catch(e){}
+$('#varNote').hidden=!$('#varPer').checked;
+function saveTplLocal(){try{localStorage.setItem('mask-template',JSON.stringify({per:+$('#per').value,rot:+$('#rot').value,vary:isVar(),boxes:tpl}))}catch(e){}updTplInfo()}
+function updTplInfo(){const n=Object.values(tpl).reduce((a,b)=>a+b.length,0);$('#tplInfo').textContent=n?`지정된 칸 ${n}개 (${isVar()?'학생마다 쪽수 다름':'학생당 '+$('#per').value+'쪽 기준'})`:'지정된 칸 없음';$('#tplSave').disabled=!n}
 updTplInfo();
 function fillOrderDefault(){if(!$('#order').value.trim())$('#order').value=roster.map(r=>r.code).join('\n')}
 $('#orderFill').onclick=()=>{$('#order').value=roster.map(r=>r.code).join('\n');if(S.doc)rerunScan()};
 const orderList=()=>$('#order').value.split(/\n/).map(x=>x.trim()).filter(Boolean);
-function scanBoxes(i){const per=Math.max(1,+$('#per').value||1);const k=i%per;const list=(tpl[k]||[]).map(b=>({...b}));
-  if(k===0&&list.length){const code=orderList()[Math.floor(i/per)]||'';list[0].label=code}
+const isVar=()=>$('#varPer').checked;
+function scanStarts(){const n=S.doc?S.doc.numPages:0;if(isVar()&&S.starts&&S.starts.length)return S.starts;const per=Math.max(1,+$('#per').value||1),a=[];for(let i=0;i<n;i+=per)a.push(i);return a.length?a:[0]}
+function grpOf(i){const st=scanStarts();let g=0;for(let k=0;k<st.length;k++){if(st[k]<=i)g=k;else break}return g}
+function kOf(i){return i-scanStarts()[grpOf(i)]}
+function grpRange(g){const st=scanStarts(),n=S.doc?S.doc.numPages:0;return[st[g],g+1<st.length?st[g+1]:n]}
+function scanBoxes(i){const k=kOf(i);const list=(tpl[k]||[]).map(b=>({...b}));
+  if(k===0&&list.length){const code=orderList()[grpOf(i)]||'';list[0].label=code}
   const d=S.det&&S.det[i];if(d&&d.qr&&d.rot===(+$('#rot').value)){const c=qrToCode(d.qr.data);list.push({...d.qr.box,label:typeof c==='string'?c:'',qr:true})}
   return list.concat((S.pages[i]&&S.pages[i].manual||[]))}
 $('#scanFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;alertTarget=$('#scanMsg');$('#scanPdf').disabled=true;
-  try{S.doc=await pdfDoc({data:new Uint8Array(await f.arrayBuffer())}).promise;S.name=f.name;S.pages=[];S.det=[];if(roster.length)$('#order').value=roster.map(r=>r.code).join('\n');
+  try{S.doc=await pdfDoc({data:new Uint8Array(await f.arrayBuffer())}).promise;S.name=f.name;S.pages=[];S.det=[];S.starts=null;S.startOverride={};if(roster.length)$('#order').value=roster.map(r=>r.code).join('\n');
     $('#scanTitle').textContent=f.name;$('#scanRun').disabled=false;await rerunScan();
   }catch(err){msg($('#scanMsg'),'PDF를 열지 못했습니다: '+err.message,false)}};
 ['per','rot','scanQ'].forEach(id=>$('#'+id).onchange=()=>{saveTplLocal();if(S.doc)rerunScan()});
+$('#varPer').onchange=()=>{$('#varNote').hidden=!isVar();$('#per').disabled=isVar();S.starts=null;saveTplLocal();if(S.doc)rerunScan()};$('#per').disabled=isVar();
 $('#order').onchange=()=>{if(S.doc)rerunScan()};
 const QR_PREFIX='SMASK:';
 function qrToCode(v){if(!v||v.indexOf(QR_PREFIX)!==0)return null;const k=v.slice(QR_PREFIX.length);const r=roster.find(r=>r.sid&&r.sid===k)||roster.find(r=>r.code===k);return r?r.code:{unknown:k}}
@@ -12959,9 +12971,26 @@ async function detectPage(i,rot){
   const thumb=await new Promise(res=>t.toBlob(res,'image/jpeg',.82));
   return S.det[i]={rot,qr,thumb};
 }
+async function inkIn(d,b){if(!d||!d.thumb||!b)return 0;const bm=await createImageBitmap(d.thumb);const W=bm.width,H=bm.height;
+  const x=Math.round((b.x+b.w*.1)*W),y=Math.round((b.y+b.h*.15)*H),w=Math.max(1,Math.round(b.w*.8*W)),h=Math.max(1,Math.round(b.h*.7*H));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d',{willReadFrequently:true});t.drawImage(bm,x,y,w,h,0,0,w,h);bm.close&&bm.close();
+  const px=t.getImageData(0,0,w,h).data;let dark=0;for(let k=0;k<px.length;k+=4)if(px[k]+px[k+1]+px[k+2]<390)dark++;return dark/(w*h)}
+async function computeStarts(n){
+  if(!isVar()){S.starts=null;return}
+  const ov=S.startOverride||{};let st=[];
+  const qrPages=[];for(let i=0;i<n;i++)if(S.det[i]&&S.det[i].qr)qrPages.push(i);
+  const nb=(tpl[0]||[])[0];
+  if(qrPages.length){st=[0,...qrPages]}
+  else if(nb){const ink=[];for(let i=0;i<n;i++)ink[i]=await inkIn(S.det[i],nb);const ref=ink[0];for(let i=0;i<n;i++)if(i===0||(ink[i]>=Math.max(.006,ref*.45)))st.push(i)}
+  else st=[0];
+  Object.entries(ov).forEach(([i,v])=>{i=+i;if(i===0)return;if(v&&!st.includes(i))st.push(i);if(!v)st=st.filter(x=>x!==i)});
+  S.starts=[...new Set(st)].sort((a,b)=>a-b);
+}
+function padOrder(groups){const o=$('#order').value.split(/\n/).map(x=>x.trim());while(o.length&&!o[o.length-1])o.pop();if(o.length>=groups){$('#order').value=o.slice(0,Math.max(groups,o.length)).join('\n');return}
+  const used=new Set(o.filter(Boolean));roster.forEach(r=>{if(o.length<groups&&!used.has(r.code)){o.push(r.code);used.add(r.code)}});$('#order').value=o.join('\n')}
 function applyQrOrder(n,per){
-  const groups=Math.ceil(n/per);const cur=orderList();S.qrHit=[];S.qrBad=[];
-  const fromQr=[];for(let g=0;g<groups;g++){for(let k=0;k<per&&g*per+k<n;k++){const d=S.det[g*per+k];if(d&&d.qr){const c=qrToCode(d.qr.data);if(typeof c==='string'){fromQr[g]=c;S.qrHit[g]=true}else if(c)S.qrBad[g]=c.unknown;break}}}
+  const groups=scanStarts().length;const cur=orderList();S.qrHit=[];S.qrBad=[];
+  const fromQr=[];for(let g=0;g<groups;g++){const [a,z]=grpRange(g);for(let i=a;i<z;i++){const d=S.det[i];if(d&&d.qr){const c=qrToCode(d.qr.data);if(typeof c==='string'){fromQr[g]=c;S.qrHit[g]=true}else if(c)S.qrBad[g]=c.unknown;break}}}
   if(!S.qrHit.some(Boolean))return;
   const used=new Set(fromQr.filter(Boolean));const pool=(cur.length?cur:roster.map(r=>r.code)).concat(roster.map(r=>r.code)).filter((c,i,a)=>a.indexOf(c)===i&&!used.has(c));
   const ord=[];for(let g=0;g<groups;g++){if(fromQr[g])ord[g]=fromQr[g];else{const keep=cur[g]&&!used.has(cur[g])?cur[g]:pool.find(c=>!used.has(c))||'';ord[g]=keep;if(keep)used.add(keep)}}
@@ -12970,13 +12999,15 @@ function applyQrOrder(n,per){
 async function rerunScan(){
   S.qrOk=false;const n=S.doc.numPages,per=Math.max(1,+$('#per').value||1),rot=+$('#rot').value,prog=$('#scanProg');prog.hidden=false;prog.max=2*n;prog.value=0;$('#scanRun').disabled=true;$('#scanPdf').disabled=true;
   for(let i=0;i<n;i++){await detectPage(i,rot);prog.value=i+1}
+  await computeStarts(n);if(roster.length)padOrder(scanStarts().length);
   applyQrOrder(n,per);
   S.urls.forEach(u=>URL.revokeObjectURL(u));S.urls=[];S.pages=Array.from({length:n},(_,i)=>({manual:(S.pages[i]&&S.pages[i].manual)||[]}));
   for(let i=0;i<n;i++){await refreshPage(S,i,'scan');prog.value=n+i+1}
   prog.hidden=true;$('#scanRun').disabled=false;$('#scanPdf').disabled=false;
-  const groups=Math.ceil(n/per),codes=orderList().length,qrN=(S.qrHit||[]).filter(Boolean).length,hasBox=Object.values(tpl).some(a=>a&&a.length)||qrN>0;
-  $('#scanStat').textContent=`${n}쪽 · 학생 ${groups}명분`+(qrN?` · QR ${qrN}명 인식`:'');
-  msg($('#scanMsg'),n%per?`전체 ${n}쪽이 학생당 ${per}쪽으로 나누어떨어지지 않습니다. 쪽수를 확인하세요.`:(codes&&codes!==groups?`학생 ${groups}명분인데 순서 목록에는 코드가 ${codes}개입니다.`:(hasBox?(qrN?`QR 이름표로 ${qrN}명을 자동으로 맞췄습니다. 학생 순서 확인에서 나머지를 확인하세요.`:'칸 위치를 모든 학생에게 적용했습니다. 학생 순서 확인에서 이름과 코드가 맞는지 보세요.'):'첫 학생의 각 쪽을 눌러 가릴 칸을 지정하세요.')),!(n%per)&&!(codes&&codes!==groups)&&hasBox);
+  const groups=scanStarts().length,codes=orderList().length,qrN=(S.qrHit||[]).filter(Boolean).length,hasBox=Object.values(tpl).some(a=>a&&a.length)||qrN>0;
+  $('#scanStat').textContent=`${n}쪽 · 학생 ${groups}명분`+(isVar()?' (쪽수 다름)':'')+(qrN?` · QR ${qrN}명 인식`:'');
+  msg($('#scanMsg'),(!isVar()&&n%per)?`전체 ${n}쪽이 학생당 ${per}쪽으로 나누어떨어지지 않습니다. 쪽수를 확인하세요.`:(codes&&codes!==groups?`학생 ${groups}명분인데 순서 목록에는 코드가 ${codes}개입니다.`:(hasBox?(qrN?`QR 이름표로 ${qrN}명을 자동으로 맞췄습니다. 학생 순서 확인에서 나머지를 확인하세요.`:'칸 위치를 모든 학생에게 적용했습니다. 학생 순서 확인에서 이름과 코드가 맞는지 보세요.'):'첫 학생의 각 쪽을 눌러 가릴 칸을 지정하세요.')),!(!isVar()&&n%per)&&!(codes&&codes!==groups)&&hasBox);
+  if(isVar()&&!(tpl[0]||[]).length&&!qrN)msg($('#scanMsg'),'학생마다 쪽수가 다른 경우: 첫 쪽을 눌러 이름 칸을 지정하면 학생이 바뀌는 쪽을 자동으로 찾습니다.',false);
   await renderOrderCheck();
 }
 async function cropThumb(d,b){
@@ -12988,23 +13019,24 @@ async function cropThumb(d,b){
 async function renderOrderCheck(){
   const box=$('#ordChk');if(!S.doc){box.innerHTML='';return}
   if(!roster.length){box.innerHTML='<div class="oc"><h3>학생 순서 확인</h3><p>①번 탭에서 명단을 먼저 불러오면 학생마다 이름 사진과 코드를 맞춰 볼 수 있어요.</p></div>';return}
-  const n=S.doc.numPages,per=Math.max(1,+$('#per').value||1),groups=Math.ceil(n/per),ord=orderList();
+  const n=S.doc.numPages,groups=scanStarts().length,ord=orderList();
   const ks=Object.keys(tpl).map(Number).filter(k=>tpl[k]&&tpl[k].length).sort((a,b)=>a-b);
   const cnt={};for(let g=0;g<groups;g++){const c=ord[g]||'';if(c)cnt[c]=(cnt[c]||0)+1}
   const rows=[];
   for(let g=0;g<groups;g++){
-    let pi=g*per,b=null,qrPage=-1;for(let k=0;k<per&&g*per+k<n;k++){const d=S.det[g*per+k];if(d&&d.qr){qrPage=g*per+k;break}}
-    if(ks.length){pi=g*per+ks[0];b=tpl[ks[0]][0]}else if(qrPage>=0){pi=qrPage;b=S.det[qrPage].qr.box}else b={x:0,y:0,w:1,h:.22};
-    if(pi>=n)pi=g*per;
+    const [ga,gz]=grpRange(g);let pi=ga,b=null,qrPage=-1;for(let i=ga;i<gz;i++){const d=S.det[i];if(d&&d.qr){qrPage=i;break}}
+    if(ks.length){pi=ga+ks[0];b=tpl[ks[0]][0]}else if(qrPage>=0){pi=qrPage;b=S.det[qrPage].qr.box}else b={x:0,y:0,w:1,h:.22};
+    if(pi>=gz)pi=ga;
     const src=await cropThumb(S.det[pi],b);const c=ord[g]||'';const dup=c&&cnt[c]>1;
-    const tag=dup?'<span class="oc-tag dup">코드 중복</span>':(S.qrHit&&S.qrHit[g]?'<span class="oc-tag qr">QR로 확인</span>':(S.qrBad&&S.qrBad[g]?'<span class="oc-tag dup">명단에 없는 QR</span>':'<span class="oc-tag me">눈으로 확인</span>'));
-    rows.push(`<div class="oc-row${dup?' bad':''}"><span class="oc-n">학생 ${g+1}<br>${g*per+1}쪽</span>${src?`<img alt="학생 ${g+1}의 이름 칸" src="${src}">`:'<span></span>'}<select data-g="${g}" aria-label="학생 ${g+1}의 코드"><option value="">코드 고르기</option>${roster.map(r=>`<option value="${esc(r.code)}"${r.code===c?' selected':''}>${esc(r.code)} · ${esc(r.name)}${r.ban?' ('+esc(r.ban)+'반 '+esc(r.no)+'번)':''}</option>`).join('')}</select>${tag}</div>`);
+    const tag=dup?'<span class="oc-tag dup">코드 중복</span>':(S.qrHit&&S.qrHit[g]?'<span class="oc-tag qr">QR로 확인</span>':(S.qrBad&&S.qrBad[g]?'<span class="oc-tag dup">명단에 없는 QR</span>':'<span class="oc-tag me">직접 확인</span>'));
+    rows.push(`<div class="oc-row${dup?' bad':''}"><span class="oc-n">학생 ${g+1}<br>${gz-ga>1?(ga+1)+'~'+gz+'쪽':(ga+1)+'쪽'}</span>${src?`<button type="button" class="oc-view" data-p="${pi}" title="크게 보기"><img alt="학생 ${g+1}의 이름 칸. 누르면 크게 보기" src="${src}"></button>`:'<span></span>'}<select data-g="${g}" aria-label="학생 ${g+1}의 코드"><option value="">코드 고르기</option>${roster.map(r=>`<option value="${esc(r.code)}"${r.code===c?' selected':''}>${esc(r.code)} · ${esc(r.name)}${r.ban?' ('+esc(r.ban)+'반 '+esc(r.no)+'번)':''}</option>`).join('')}</select>${tag}</div>`);
   }
   const qrN=(S.qrHit||[]).filter(Boolean).length,dupN=Object.values(cnt).filter(v=>v>1).length,empty=Array.from({length:groups},(_,g)=>ord[g]).filter(c=>!c).length;
-  box.innerHTML=`<div class="oc"><h3>학생 순서 확인</h3><p>왼쪽 이름 사진을 보고 오른쪽 코드가 같은 학생인지 확인하세요. 틀린 줄만 바꾸면 그 학생 쪽이 바로 다시 가려집니다. 번호순으로 걷어서 스캔했다면 대부분 이미 맞아 있어요. 이 사진은 선생님 화면에만 보이고 파일에는 들어가지 않습니다.</p><div class="oc-sum"><span>학생 ${groups}명</span>${qrN?`<span style="color:var(--ok)">QR로 확인 ${qrN}명</span>`:''}<span>눈으로 확인 ${groups-qrN}명</span>${dupN?`<span style="color:var(--bad)">코드 중복 ${dupN}개</span>`:''}${empty?`<span style="color:var(--bad)">코드 없음 ${empty}명</span>`:''}</div><div class="oc-list">${rows.join('')}</div></div>`;
+  box.innerHTML=`<div class="oc"><h3>학생 순서 확인</h3><p>왼쪽 이름 사진을 보고 오른쪽 코드가 같은 학생인지 확인하세요. 틀린 줄만 바꾸면 그 학생 쪽이 바로 다시 가려집니다. 번호순으로 걷어서 스캔했다면 대부분 이미 맞아 있어요. <b>사진을 누르면 그 학생의 답안지를 크게 볼 수 있어요.</b> 이 사진은 선생님 화면에만 보이고 파일에는 들어가지 않습니다.</p><div class="oc-sum"><span>학생 ${groups}명</span>${qrN?`<span style="color:var(--ok)">QR로 확인 ${qrN}명</span>`:''}<span>직접 확인 ${groups-qrN}명</span>${dupN?`<span style="color:var(--bad)">코드 중복 ${dupN}개</span>`:''}${empty?`<span style="color:var(--bad)">코드 없음 ${empty}명</span>`:''}</div><div class="oc-list">${rows.join('')}</div></div>`;
+  box.querySelectorAll('.oc-view').forEach(b=>b.onclick=()=>openEditor('scan',+b.dataset.p));
   box.querySelectorAll('select[data-g]').forEach(sel=>sel.onchange=async()=>{const g=+sel.dataset.g;const o=orderList();while(o.length<groups)o.push('');o[g]=sel.value;
     const lines=$('#order').value.split(/\n/);const full=Array.from({length:groups},(_,k)=>k===g?sel.value:(o[k]||''));$('#order').value=full.join('\n');
-    for(let k=0;k<per&&g*per+k<n;k++)await refreshPage(S,g*per+k,'scan');await renderOrderCheck();});
+    const [a,z]=grpRange(g);for(let i=a;i<z;i++)await refreshPage(S,i,'scan');await renderOrderCheck();});
 }
 $('#scanRun').onclick=rerunScan;
 let sheetBytes=null,sheetName='';
@@ -13070,7 +13102,7 @@ async function refreshPage(st,i,kind){
   card.querySelector('img').src=st.urls[i];card.querySelector('b').textContent=(i+1)+'쪽';
   let note='';
   if(isRep){note=boxes.filter(b=>!b.off).length+'곳';const T=terms();card.classList.toggle('warn',T.some(t=>st.pages[i].text.replace(/[\s\u0001]/g,'').includes(t.s)))}
-  else{const per=Math.max(1,+$('#per').value||1);if(i%per===0){note=orderList()[Math.floor(i/per)]||'';card.classList.add('start')}else card.classList.remove('start')}
+  else{const g=grpOf(i);if(scanStarts()[g]===i){note=orderList()[g]||'';card.classList.add('start')}else card.classList.remove('start')}
   card.querySelector('span').textContent=note;
 }
 
@@ -13081,12 +13113,12 @@ async function openEditor(kind,i){
   const isRep=kind==='rep';const rot=isRep?0:+$('#rot').value;
   const {p,vp}=await pageView(E.st,i,1.6,rot);cv.width=ov.width=Math.ceil(vp.width);cv.height=ov.height=Math.ceil(vp.height);
   const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);await p.render({canvasContext:ctx,viewport:vp}).promise;
-  const per=Math.max(1,+$('#per').value||1);
-  $('#edTitle').textContent=isRep?`${i+1}쪽`:`${i+1}쪽 · 학생 ${Math.floor(i/per)+1}의 ${i%per+1}번째 쪽`;
+  $('#edTitle').textContent=isRep?`${i+1}쪽`:`${i+1}쪽 · 학생 ${grpOf(i)+1}의 ${kOf(i)+1}번째 쪽`+(orderList()[grpOf(i)]?` (${orderList()[grpOf(i)]})`:'');
+  $('#edStartWrap').hidden=isRep||!isVar();$('#edStart').checked=!isRep&&scanStarts().includes(i);$('#edStart').disabled=i===0;
   drawOv();if(!ed.open)ed.showModal();
 }
 function edBoxes(){const pg=E.st.pages[E.i];if(E.kind==='rep')return[...pg.auto.map((b,j)=>({b,src:'auto',j})),...pg.manual.map((b,j)=>({b,src:'man',j}))];
-  const per=Math.max(1,+$('#per').value||1),k=E.i%per;return[...(tpl[k]||[]).map((b,j)=>({b,src:'tpl',j,k})),...pg.manual.map((b,j)=>({b,src:'man',j}))]}
+  const k=kOf(E.i);return[...(tpl[k]||[]).map((b,j)=>({b,src:'tpl',j,k})),...pg.manual.map((b,j)=>({b,src:'man',j}))]}
 function drawOv(tmp){const c=ov.getContext('2d');const W=ov.width,H=ov.height;c.clearRect(0,0,W,H);
   edBoxes().forEach(({b,src})=>{const col=src==='auto'?'#000':(src==='tpl'||b.all)?'#0a8f5a':'#c8321e';c.globalAlpha=b.off?.25:.82;c.fillStyle=col;c.fillRect(b.x*W,b.y*H,b.w*W,b.h*H);c.globalAlpha=1;c.lineWidth=2;c.strokeStyle=col;c.strokeRect(b.x*W,b.y*H,b.w*W,b.h*H);if(b.label){c.fillStyle='#fff';c.font='700 14px sans-serif';c.fillText(b.label,b.x*W+4,b.y*H+15)}});
   if(tmp){c.setLineDash([6,4]);c.strokeStyle='#c8321e';c.lineWidth=2;c.strokeRect(tmp.x*W,tmp.y*H,tmp.w*W,tmp.h*H);c.setLineDash([])}}
@@ -13100,13 +13132,15 @@ ov.onpointerup=async e=>{if(!drag)return;const r=drag.r;const a=drag.a;drag=null
     if(hit){if(hit.src==='auto')hit.b.off=!hit.b.off;else if(hit.src==='man'){const id=hit.b.all;if(id&&E.kind==='rep'){E.st.pages.forEach(p=>{p.manual=p.manual.filter(m=>m.all!==id)});E.dirtyRep=true}else pg.manual.splice(hit.j,1)}else{tpl[hit.k].splice(hit.j,1);saveTplLocal()}}else{drawOv();return}}
   else{const mode=document.querySelector('input[name=edMode]:checked').value;
     if(E.kind==='rep'&&mode==='tpl'){const id='a'+Date.now()+Math.random().toString(36).slice(2,6);E.st.pages.forEach(p=>p.manual.push({...r,all:id}));E.dirtyRep=true}
-    else if(mode==='tpl'){const per=Math.max(1,+$('#per').value||1),k=E.i%per;(tpl[k]=tpl[k]||[]).push(r);saveTplLocal()}else pg.manual.push(r)}
+    else if(mode==='tpl'){const k=kOf(E.i);(tpl[k]=tpl[k]||[]).push(r);saveTplLocal()}else pg.manual.push(r)}
   drawOv();
   if(E.kind==='scan'&&(r&&document.querySelector('input[name=edMode]:checked').value==='tpl'||!r)){E.dirtyAll=true}
   await refreshPage(E.st,E.i,E.kind);
 };
 async function refreshAllRep(){if(!E||!E.dirtyRep)return;E.dirtyRep=false;const prog=$('#repProg');prog.hidden=false;prog.max=R.pages.length;for(let k=0;k<R.pages.length;k++){await refreshPage(R,k,'rep');prog.value=k+1}prog.hidden=true;msg($('#repMsg'),'그린 칸을 모든 쪽('+R.pages.length+'쪽)에 적용했습니다. 미리보기를 확인한 뒤 저장하세요.',true)}
 $('#edClose').onclick=async()=>{ed.close();if(E&&E.dirtyAll){E.dirtyAll=false;await rerunScan()}await refreshAllRep()};
+$('#edStart').onchange=async()=>{if(!E||E.kind!=='scan')return;S.startOverride=S.startOverride||{};S.startOverride[E.i]=$('#edStart').checked;E.dirtyAll=true;
+  await computeStarts(S.doc.numPages);if(roster.length)padOrder(scanStarts().length);$('#edTitle').textContent=`${E.i+1}쪽 · 학생 ${grpOf(E.i)+1}의 ${kOf(E.i)+1}번째 쪽`;drawOv()};
 $('#edPrev').onclick=()=>{if(E.i>0)openEditor(E.kind,E.i-1)};
 $('#edNext').onclick=()=>{if(E.i<E.st.pages.length-1)openEditor(E.kind,E.i+1)};
 ed.addEventListener('close',async()=>{if(E&&E.dirtyAll){E.dirtyAll=false;await rerunScan()}await refreshAllRep()});
@@ -13382,7 +13416,7 @@ report:{kind:1,h:'② PDF 가리기 · 글자로 된 PDF',goal:'평가 리포트
  get:'가린 PDF. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
  more:['미리보기에서 빠진 곳은 쪽을 눌러 끌어서 상자를 더 그리고, 잘못 가린 상자는 눌러서 지워요. <b>모든 쪽 같은 자리</b>를 고르고 그리면 모든 쪽에 한 번에 적용돼요.','사진처럼 저장된 리포트는 글자를 읽을 수 없어 자동으로 못 찾아요. 이럴 땐 안내에 나오는 <b>손글씨 스캔 방식으로 열기</b>를 누르면 이름 칸 위치 지정과 학생 순서 확인으로 가릴 수 있어요.','본문에 학생이 쓴 친구 별명 등은 자동으로 안 잡힐 수 있어요.','<b>코드로 바꾼 텍스트 저장</b>도 있어요. AI가 PDF를 잘 못 읽으면 이 텍스트를 대신 올리세요.']},
 scan:{kind:1,h:'② PDF 가리기 · 손글씨 스캔 PDF',goal:'스캔한 답안지에서 이름·학번 칸의 위치를 한 번 정해 모든 학생에게 똑같이 가립니다.',why:'<b>추천</b> 답안지를 <b>번호순으로 걷어서</b> 스캔하세요. 그러면 학생 순서가 처음부터 명단과 같아서, 학생 순서 확인은 훑어보기만 하면 됩니다.',
- do:[['1','<b>답안지 스캔 넣기</b>에 PDF를 넣고 <b>학생 한 명당 쪽수</b>를 맞춰요.'],['2','오른쪽 첫 학생의 쪽을 눌러 이름 칸을 <b>끌어서</b> 지정해요.'],['3','오른쪽 <b>학생 순서 확인</b>에서 이름 사진과 코드가 맞는지 보고, 틀린 줄만 바꿔요.'],['4','<b>가린 PDF 저장</b>을 눌러요.']],
+ do:[['1','<b>답안지 스캔 넣기</b>에 PDF를 넣고 <b>학생 한 명당 쪽수</b>를 맞춰요. 학생마다 다르면 <b>학생마다 쪽수가 달라요</b>를 체크해요.'],['2','오른쪽 첫 학생의 쪽을 눌러 이름 칸을 <b>끌어서</b> 지정해요.'],['3','오른쪽 <b>학생 순서 확인</b>에서 이름 사진과 코드가 맞는지 보고, 틀린 줄만 바꿔요.'],['4','<b>가린 PDF 저장</b>을 눌러요.']],
  get:'가린 답안 PDF. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
  more:['번호순으로 걷기 어렵다면 ①번 탭의 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 나눠 주세요. 걷은 순서가 섞여도 자동으로 맞춰져요.','모둠원·평가자 이름 칸도 함께 지정할 수 있어요.','옆으로 누운 스캔은 <b>페이지 돌리기</b>를 골라요.','<b>칸 위치 저장(.json)</b>을 해 두면 같은 양식은 다음에 바로 불러올 수 있어요.']},
 prompt:{h:'③ AI 프롬프트',goal:'가린 PDF와 함께 AI에 붙여 넣을 프롬프트를 만들고, AI에게서 "코드: 문장" 목록을 받습니다.',
