@@ -408,7 +408,8 @@ async function renderMasked(st,i,scale,rot,boxes){
 const toJpeg=c=>new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.86));
 async function exportPdf(st,suffix,rot){
   const out=await PDFLib.PDFDocument.create();
-  for(let i=0;i<st.pages.length;i++){const pg=st.pages[i];if(!pg.blob)continue;
+  if(st.pages.some(p=>!p.blob)){msg(alertTarget||$('#scanMsg'),'아직 가리는 중인 쪽이 있습니다. 진행 막대가 끝난 뒤 다시 저장해 주세요.',false);return false}
+  for(let i=0;i<st.pages.length;i++){const pg=st.pages[i];
     const {vp}=await pageView(st,i,1,rot);const img=await out.embedJpg(await pg.blob.arrayBuffer());
     const page=out.addPage([vp.width,vp.height]);page.drawImage(img,{x:0,y:0,width:vp.width,height:vp.height});}
   const bytes=await out.save();return saveFile(st.name.replace(/\.pdf$/i,'')+suffix+'.pdf',new Blob([bytes],{type:'application/pdf'}));
@@ -475,7 +476,7 @@ $('#scanFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;alertTa
 ['per','rot','scanQ'].forEach(id=>$('#'+id).onchange=()=>{saveTplLocal();if(S.doc)rerunScan()});
 $('#order').onchange=()=>{if(S.doc)rerunScan()};
 async function rerunScan(){
-  const n=S.doc.numPages,per=Math.max(1,+$('#per').value||1),prog=$('#scanProg');prog.hidden=false;prog.max=n;$('#scanRun').disabled=true;
+  const n=S.doc.numPages,per=Math.max(1,+$('#per').value||1),prog=$('#scanProg');prog.hidden=false;prog.max=n;$('#scanRun').disabled=true;$('#scanPdf').disabled=true;
   S.urls.forEach(u=>URL.revokeObjectURL(u));S.urls=[];S.pages=Array.from({length:n},(_,i)=>({manual:(S.pages[i]&&S.pages[i].manual)||[]}));
   for(let i=0;i<n;i++){await refreshPage(S,i,'scan');prog.value=i+1}
   prog.hidden=true;$('#scanRun').disabled=false;$('#scanPdf').disabled=false;
