@@ -81,6 +81,19 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 .seg label{display:flex;align-items:center;gap:6px;padding:8px 10px;font-size:14px;cursor:pointer}
 .seg input{accent-color:var(--ink)}
 small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
+/* soft card look: tinted page, white rounded cards, gentle shadows */
+:root{--page:light-dark(#f3f5f2,#0e100f);--card:light-dark(#ffffff,#181b1a);--shadow:0 1px 2px rgba(15,30,22,.05),0 8px 24px rgba(15,30,22,.06)}
+body{background:var(--page)}
+header{border-bottom:0;padding-bottom:18px}
+.box{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:16px;padding:18px;box-shadow:var(--shadow)}
+nav button{background:var(--card);border-color:transparent;box-shadow:0 1px 2px rgba(15,30,22,.06),0 2px 8px rgba(15,30,22,.05)}
+nav button[aria-selected=true]{box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.btn{border-radius:12px}
+input[type=text],input[type=number],select,textarea{border-radius:10px;background:var(--card)}
+.bar{border-bottom:0;padding-bottom:4px}
+.pg{border-radius:10px;box-shadow:0 1px 3px rgba(15,30,22,.08)}
+.empty{background:var(--card);border-radius:16px}
+dialog{border-radius:16px}
 </style>
 
 <div class="wrap">
@@ -13475,6 +13488,40 @@ nav[role=tablist] .arrow{align-self:center;color:var(--mute);font-size:15px}
 .n-steps{display:grid;gap:12px;max-width:820px}
 .n-steps div{display:flex;gap:10px;align-items:flex-start;font-size:17px;line-height:1.6;padding:14px 16px;border-radius:10px;background:var(--panel)}
 @media(max-width:1100px){.g-route{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}}
+.g-cols .pm-card,.pm-card{border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 14px;background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(16,40,28,.05)}
+.pm-card[hidden]{display:none}
+.g-cols .pm-h,.pm-h{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;margin:0 0 12px;padding:0;float:left;width:100%}
+.pm-h+*{clear:both}
+.pm-opt>.pm-h{float:none}
+.pm-no{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ok);color:#fff;font-size:14px;font-weight:800}
+.pm-q{margin:12px 0 6px;font-weight:700;font-size:14px;color:var(--ink)}
+.pm-q:first-of-type{margin-top:0}
+.pm-kinds span{border-width:1.5px}
+.pm-groups,.pm-subs{display:flex;flex-wrap:wrap;gap:6px}
+.pm-groups button,.pm-subs button{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 13px;min-height:36px;cursor:pointer}
+.pm-groups button{font-size:15px;font-weight:700;padding:7px 15px;min-height:40px;background:var(--bg)}
+.pm-groups button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pm-subs{margin-bottom:8px;max-height:170px;overflow:auto;padding:2px}
+.pm-subs button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.pm-groups button:focus-visible,.pm-subs button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.pm-crow+.pm-crow{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}
+.pm-opt>summary{list-style:none;cursor:pointer;margin:0}
+.pm-opt>summary::-webkit-details-marker{display:none}
+.pm-opt[open]>summary{margin-bottom:8px}
+.pm-opt .pm-no{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.g-out{border-radius:16px;border-width:1.5px;box-shadow:0 10px 30px rgba(16,40,28,.08)}
+.pm-copy{font-size:16px;padding:12px 22px}
+.s-card{border:1.5px solid color-mix(in srgb,var(--ok) 40%,transparent);border-radius:20px;box-shadow:var(--shadow)}
+.oc{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+.g-why{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
+.g-route li{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
+.g-route li.o{border:1.5px dashed color-mix(in srgb,var(--bad) 40%,var(--line))}
+.g-go,.g-start{border-radius:12px}
+.g-safe p{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.g-out,.g-cols .pm-card,.pm-card{background:var(--card)}
+.n-steps div{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.s-kind button{border-radius:14px}
+.s-why{border-radius:12px}
 @media(max-width:860px){.s-card{grid-template-columns:minmax(0,1fr)}.g-cols{grid-template-columns:minmax(0,1fr)}.g-out{position:static}#pmOut{min-height:340px}.g-safe{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.g-row2{grid-template-columns:minmax(0,1fr)}nav[role=tablist] .arrow{display:none}nav[role=tablist] button{font-size:15px;padding:9px 14px}}
 `;
@@ -13515,20 +13562,23 @@ const prompt=`
 <section class="tab gtab" id="t-prompt" hidden>
 <div class="g-cols">
 <form id="pmForm" autocomplete="off">
-<fieldset><legend><span class="nb">1</span>어떤 항목인가요?</legend><div class="g-seg" id="pmKinds"></div></fieldset>
-<fieldset id="pmSubjBox"><label class="g-lab" for="pmSubject"><span class="nb">2</span>과목명</label>
-<div class="g-row2"><input type="text" id="pmSubject" placeholder="통합과학2"><select id="pmPreset" aria-label="교과 역량 불러오기"></select></div>
-<p class="g-sub" style="margin:6px 0 0">오른쪽에서 교과를 고르면 그 교과의 역량이 아래에 나타나요.</p></fieldset>
-<fieldset><label class="g-lab" for="pmAct"><span class="nb">2</span><span id="pmActLabel">수업·평가 활동</span><span class="g-sub">교육계획서 명칭 그대로</span></label>
-<input type="text" id="pmAct" placeholder="대기 안정도를 분석하여 구름 형태 추론하기">
-<textarea id="pmDetail" style="margin-top:8px" placeholder="활동 내용과 평가 요소를 짧게 적어 주세요."></textarea></fieldset>
-<fieldset><legend><span class="nb">2</span>드러낼 역량<span class="g-sub">여러 개 골라도 돼요</span></legend><div class="g-chips" id="pmChips"></div>
-<input type="text" id="pmExtra" style="margin-top:8px" placeholder="직접 추가: 쉼표로 구분 (예: 데이터 해석력, 자기주도성)"></fieldset>
-<details style="margin-bottom:16px"><summary style="cursor:pointer;font-weight:700;font-size:15px">분량과 세부 옵션 (필요할 때만)</summary>
+<fieldset class="pm-card"><legend class="pm-h"><span class="pm-no">1</span>어떤 항목인가요?</legend><div class="g-seg pm-kinds" id="pmKinds"></div></fieldset>
+<fieldset class="pm-card" id="pmSubjBox"><legend class="pm-h"><span class="pm-no">2</span>어떤 과목인가요?</legend>
+<p class="pm-q">교과</p><div class="pm-groups" id="pmGroups" role="group" aria-label="교과"></div>
+<select id="pmPreset" hidden aria-hidden="true"></select>
+<p class="pm-q">과목 <span class="g-sub">골라도 되고 직접 써도 돼요</span></p><div class="pm-subs" id="pmSubs" role="group" aria-label="과목"></div>
+<input type="text" id="pmSubject" placeholder="과목명 (예: 통합과학2)" aria-label="과목명"></fieldset>
+<fieldset class="pm-card"><legend class="pm-h"><span class="pm-no" id="pmActNo">3</span><span id="pmActLabel">수업·평가 활동</span></legend>
+<input type="text" id="pmAct" placeholder="활동 이름 (교육계획서 명칭 그대로)" aria-label="활동 이름">
+<textarea id="pmDetail" style="margin-top:8px" placeholder="무엇을 했는지, 무엇을 평가했는지 한두 줄로 적어 주세요." aria-label="활동 내용"></textarea></fieldset>
+<fieldset class="pm-card"><legend class="pm-h"><span class="pm-no" id="pmCompNo">4</span>드러낼 역량 <span class="g-sub">여러 개 골라도 돼요</span></legend>
+<div id="pmChips"></div>
+<input type="text" id="pmExtra" style="margin-top:10px" placeholder="직접 추가: 쉼표로 구분 (예: 데이터 해석력, 자기주도성)" aria-label="역량 직접 추가"></fieldset>
+<details class="pm-card pm-opt"><summary class="pm-h"><span class="pm-no">+</span>분량·세부 옵션 <span class="g-sub">필요할 때만</span></summary>
 <div class="g-row2" style="margin:12px 0"><label><span class="g-lab" style="font-weight:500;font-size:15px">최대 바이트</span><input type="number" id="pmBytes" min="100" max="3000" step="10"></label>
-<label><span class="g-lab" style="font-weight:500;font-size:15px">코드 예시 (①번 탭 코드 모양)</span><input type="text" id="pmCode"></label></div>
+<label><span class="g-lab" style="font-weight:500;font-size:15px">코드 예시</span><input type="text" id="pmCode"></label></div>
 <label class="g-check" id="pmCareerRow"><input type="checkbox" id="pmCareer">학생 자료에 있는 진로 관심과 한 문장 정도 연결</label>
-<label class="g-check" id="pmScoreRow"><input type="checkbox" id="pmScore" checked>평가 점수에 맞춰 서술 수준 조절 (감점 부분은 칭찬하지 않음)</label>
+<label class="g-check" id="pmScoreRow"><input type="checkbox" id="pmScore" checked>평가 점수에 맞춰 서술 수준 조절</label>
 <label class="g-check"><input type="checkbox" id="pmNonum">아라비아 숫자·영문 쓰지 않기</label>
 <label class="g-check"><input type="checkbox" id="pmTrial" checked>먼저 2~3명만 써서 보여 주고, 확인 후 전체 작성</label>
 <label class="g-lab" for="pmMore" style="margin-top:6px">더 하고 싶은 말<span class="g-sub">선택</span></label>
@@ -13536,9 +13586,9 @@ const prompt=`
 </details>
 </form>
 <div class="g-out" aria-live="polite">
-<div class="g-outhead"><b>완성된 프롬프트</b><span>고쳐 써도 됩니다</span></div>
+<div class="g-outhead"><b>완성된 프롬프트</b><span>왼쪽을 고르면 바로 바뀌어요</span></div>
 <textarea id="pmOut" aria-label="완성된 프롬프트"></textarea>
-<div class="g-btns"><button type="button" class="btn ok" id="pmCopy"><span class="nb">3</span>프롬프트 복사</button><button type="button" class="btn sec" id="pmReset">처음으로</button><span id="pmMsg"></span></div>
+<div class="g-btns"><button type="button" class="btn ok pm-copy" id="pmCopy">프롬프트 복사</button><button type="button" class="btn sec" id="pmReset">처음으로</button><span id="pmMsg"></span></div>
 </div>
 </div>
 <details class="g-more" style="margin-top:20px"><summary>자동으로 들어가는 공통 규칙 보기</summary><ul>
@@ -13643,20 +13693,47 @@ const KINDS=[
 {id:'beh',name:'행동특성 및 종합의견',bytes:900,act:'학생을 보여 주는 장면',comps:['성실성','배려와 나눔','리더십','학업태도','자기관리','공동체 기여'],
  shape:'1년의 기록을 종합해 학생을 총체적으로 보여 줍니다. 첫 문장은 이 학생의 대표 특성을 구체적 행동과 함께 쓰고, 대표 특성 2~3개와 그 근거 장면에 집중합니다. 평가 단어에는 모두 근거 장면을 붙입니다. 부정적인 내용은 변화 가능성과 함께 쓰고, 다른 항목에 쓸 수 없는 내용은 여기에도 쓰지 않습니다.'}
 ];
-const PRESETS={'과학':['과학적 사고력','과학적 탐구 능력','과학적 문제 해결력','과학적 의사소통 능력','과학적 참여와 평생 학습 능력'],
-'수학':['문제해결','추론','의사소통','연결','정보처리'],
-'국어':['비판적·창의적 사고 역량','디지털·미디어 역량','의사소통 역량','공동체·대인 관계 역량','문화 향유 역량','자기 성찰·계발 역량'],
-'영어':['영어 의사소통 역량','자기관리 역량','공동체 역량'],
-'정보':['컴퓨팅 사고력','디지털 문화 소양','인공지능 소양']};
+const CORE=['자기관리 역량','지식정보처리 역량','창의적 사고 역량','심미적 감성 역량','협력적 소통 역량','공동체 역량'];
+const CURR={
+'국어':{doc:1,subs:['공통국어1','공통국어2','화법과 언어','독서와 작문','문학','주제 탐구 독서','문학과 영상','직무 의사소통','독서 토론과 글쓰기','매체 의사소통','언어생활 탐구'],comps:['비판적·창의적 사고 역량','디지털·미디어 역량','의사소통 역량','공동체·대인 관계 역량','문화 향유 역량','자기 성찰·계발 역량']},
+'수학':{doc:1,subs:['공통수학1','공통수학2','기본수학1','기본수학2','대수','미적분Ⅰ','확률과 통계','기하','미적분Ⅱ','경제 수학','인공지능 수학','직무 수학','수학과 문화','실용 통계','수학과제 탐구'],comps:['문제해결','추론','의사소통','연결','정보처리']},
+'영어':{subs:['공통영어1','공통영어2','기본영어1','기본영어2','영어Ⅰ','영어Ⅱ','영어 독해와 작문','영미 문학 읽기','영어 발표와 토론','심화 영어','심화 영어 독해와 작문','직무 영어','실생활 영어 회화','미디어 영어','세계 문화와 영어'],comps:['영어 의사소통 역량','자기관리 역량','공동체 역량','디지털 리터러시']},
+'사회':{doc:1,subs:['통합사회1','통합사회2','세계시민과 지리','사회와 문화','한국지리 탐구','도시의 미래 탐구','여행지리','사회문제 탐구','금융과 경제생활','기후변화와 지속가능한 세계','정치','법과 사회','경제','국제 관계의 이해'],comps:['창의적 사고력','비판적 사고력','문제 해결력 및 의사 결정력','의사소통 및 협업 능력','정보 활용 능력']},
+'역사':{subs:['한국사1','한국사2','세계사','동아시아 역사 기행','역사로 탐구하는 현대 세계'],comps:['역사적 사고력','역사 자료 분석과 해석','역사적 판단력','역사 정보 활용과 소통','정체성과 상호 존중']},
+'도덕·윤리':{doc:1,subs:['현대사회와 윤리','윤리와 사상','인문학과 윤리','윤리문제 탐구'],comps:['윤리적 민감성','도덕적 추론 능력','윤리적 탐구와 성찰','윤리적 문제 해결 능력','도덕적 실천 의지']},
+'과학':{subs:['통합과학1','통합과학2','과학탐구실험1','과학탐구실험2','물리학','화학','생명과학','지구과학','역학과 에너지','전자기와 양자','물질과 에너지','화학 반응의 세계','세포와 물질대사','생물의 유전','지구시스템과학','행성우주과학','과학의 역사와 문화','기후변화와 환경생태','융합과학 탐구'],comps:['과학적 소양','과학적 사고력','과학적 탐구 능력','과학적 문제 해결력','과학적 의사소통 능력','과학적 참여와 평생 학습 능력']},
+'기술·가정':{doc:1,subs:['기술·가정','로봇과 공학세계','생활과학 탐구','창의 공학 설계','지식 재산 일반','생애 설계와 자립','아동발달과 부모'],comps:['실천적 문제해결 능력','비판적 사고 능력','정서적 공감 능력','공학적 사고력','공학적 문제해결 능력']},
+'정보':{subs:['정보','인공지능 기초','데이터 과학','소프트웨어와 생활'],comps:['컴퓨팅 사고력','디지털 문화 소양','인공지능 소양']},
+'체육':{subs:['체육1','체육2','운동과 건강','스포츠 문화','스포츠 과학','스포츠 생활1','스포츠 생활2'],comps:['움직임 수행 능력','건강 관리 능력','신체활동 문화 향유','창의적 신체 표현','더불어 사는 공동체 의식']},
+'음악':{doc:1,subs:['음악','음악 연주와 창작','음악 감상과 비평','음악과 미디어'],comps:['음악적 감성','창의성','자기주도성','문화적 소통','민주적 공동체 의식']},
+'미술':{doc:1,subs:['미술','미술 창작','미술 감상과 비평','미술과 매체'],comps:['심미적 감성','창의·융합적 사고','시각적 소통 능력','정체성','공동체성']},
+'연극':{subs:['연극'],comps:['연극적 표현력','공감 능력','협업 능력','창의적 사고','비평적 감상 능력']},
+'제2외국어':{subs:['중국어','일본어','독일어','프랑스어','스페인어','러시아어','아랍어','베트남어','중국어 회화','일본어 회화','중국 문화','일본 문화','심화 중국어','심화 일본어'],comps:['의사소통 능력','문화 이해 능력','세계시민 의식','자기주도 학습 능력']},
+'한문':{subs:['한문','한문 고전 읽기','언어생활과 한자'],comps:['한자 어휘 활용 능력','한문 독해 능력','인문 소양','문화 이해 능력']},
+'교양':{subs:['진로와 직업','생태와 환경','인간과 철학','논리와 사고','인간과 심리','교육의 이해','삶과 종교','보건','인간과 경제활동','논술'],comps:['비판적 사고력','자기 이해와 성찰','진로 설계 능력','생태 감수성','논리적 표현력']}
+};
+const PRESETS=Object.fromEntries(Object.entries(CURR).map(([k,v])=>[k,v.comps]));
 let kind='subj';
 const K=()=>KINDS.find(k=>k.id===kind);
 const defCode=()=>((($('prefix')||{}).value||'S').trim()||'S')+'01';
 $('pmCode').value=defCode();
 $('pmKinds').innerHTML=KINDS.map(k=>`<label><input type="radio" name="pmKind" value="${k.id}"${k.id===kind?' checked':''}><span>${k.name}</span></label>`).join('');
-$('pmPreset').innerHTML='<option value="">교과 역량 불러오기</option>'+Object.keys(PRESETS).map(p=>`<option>${p}</option>`).join('');
+$('pmPreset').innerHTML='<option value=""></option>'+Object.keys(CURR).map(p=>`<option>${p}</option>`).join('');
+$('pmGroups').innerHTML=Object.keys(CURR).map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join('');
+function drawGroups(){const g=$('pmPreset').value,cur=$('pmSubject').value.trim();$('pmGroups').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===g?'true':'false'));
+ const subs=(CURR[g]||{}).subs||[];$('pmSubs').innerHTML=subs.length?subs.map(x=>`<button type="button" data-s="${esc(x)}" aria-pressed="${x===cur}">${esc(x)}</button>`).join(''):'<span class="g-sub">위에서 교과를 먼저 골라 주세요.</span>'}
+$('pmGroups').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;$('pmPreset').value=b.dataset.g;if(!((CURR[b.dataset.g]||{}).subs||[]).includes($('pmSubject').value.trim()))$('pmSubject').value='';$('pmPreset').dispatchEvent(new Event('change'))});
+$('pmSubs').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;$('pmSubject').value=b.dataset.s;drawGroups();build()});
+$('pmSubject').addEventListener('input',()=>{const v=$('pmSubject').value.trim();const g=Object.keys(CURR).find(k=>CURR[k].subs.includes(v));if(g&&g!==$('pmPreset').value){$('pmPreset').value=g;$('pmPreset').dispatchEvent(new Event('change'))}else drawGroups()});
 function chips(keep){
- const list=[...new Set(K().comps.concat(kind==='subj'?PRESETS[$('pmPreset').value]||[]:[]))];
- $('pmChips').innerHTML=list.map(c=>`<label><input type="checkbox" value="${esc(c)}"${keep&&keep.includes(c)?' checked':''}><span>${esc(c)}</span></label>`).join('');
+ const g=$('pmPreset').value,c=CURR[g],row=(title,note,list)=>list.length?`<div class="pm-crow"><p class="pm-q">${title}${note?` <span class="g-sub">${note}</span>`:''}</p><div class="g-chips">${list.map(x=>`<label><input type="checkbox" value="${esc(x)}"${keep&&keep.includes(x)?' checked':''}><span>${esc(x)}</span></label>`).join('')}</div></div>`:'';
+ const seen=new Set(),uniq=a=>a.filter(x=>!seen.has(x)&&seen.add(x));
+ let h='';
+ if(kind==='subj'&&c)h+=row(esc(g)+' 교과 역량',c.doc?'교육과정 문서에 나온 표현':'교과 성격·목표를 바탕으로 한 예시',uniq(c.comps));
+ h+=row(kind==='subj'?'평가 관점':'자주 쓰는 관점','',uniq(K().comps));
+ h+=row('총론 핵심 역량','2022 개정 교육과정',uniq(CORE));
+ $('pmChips').innerHTML=h;
+ if($('pmGroups'))drawGroups();
 }
 function setKind(id){
  kind=id;const k=K();
@@ -13665,7 +13742,7 @@ function setKind(id){
  $('pmScoreRow').hidden=id!=='subj';
  $('pmActLabel').textContent=k.act;
  $('pmBytes').value=k.bytes;
- chips([]);build();
+ chips([]);if(typeof setNos==='function')setNos();build();
 }
 const nextCode=c=>c.replace(/\d+$/,m=>String(+m+1).padStart(m.length,'0'));
 function build(){
@@ -13711,6 +13788,8 @@ function load(){try{const d=JSON.parse(localStorage.getItem('smask-prompt')||'nu
  F.forEach(i=>{if(d.f&&d.f[i]!=null)$(i).value=d.f[i]});$('pmPreset').value=d.preset||'';chips([]);build();return true}catch(e){return false}}
 $('pmKinds').addEventListener('change',e=>{if(e.target.name==='pmKind')setKind(e.target.value)});
 $('pmPreset').addEventListener('change',()=>{chips([...$('pmChips').querySelectorAll('input:checked')].map(i=>i.value));build()});
+const setNos=()=>{const s=kind==='subj';$('pmActNo').textContent=s?'3':'2';$('pmCompNo').textContent=s?'4':'3'};
+$('pmKinds').addEventListener('change',setNos);
 $('pmForm').addEventListener('input',e=>{if(e.target.id!=='pmPreset')build()});
 $('pmForm').addEventListener('change',e=>{if(e.target.type==='checkbox')build()});
 $('pmForm').addEventListener('submit',e=>e.preventDefault());
