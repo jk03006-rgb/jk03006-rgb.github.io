@@ -2,9 +2,25 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>1-9 성장 기록장</title>
 <style>html,body{margin:0;height:100%;background:#F5F2EC}body{display:flex;flex-direction:column;font:14px "Malgun Gothic",sans-serif}
-.bar{display:flex;gap:8px;align-items:center;justify-content:flex-end;padding:6px 12px;background:#23262B;color:#fff;font-size:13px}
-.bar a{color:#F6C177;font-weight:700}iframe{flex:1;width:100%;border:0;background:#fff}</style></head>
+.bar{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:6px 12px;background:#23262B;color:#fff;font-size:13px}
+.bar button{font:inherit;color:#23262B;background:#F6C177;border:0;border-radius:6px;padding:3px 10px;font-weight:700;cursor:pointer}
+.warn{display:none;padding:10px 14px;background:#FCE8D6;color:#7A3B0C;font-size:13px;line-height:1.5}
+.warn.on{display:block}iframe{flex:1;width:100%;border:0;background:#fff}</style></head>
 <body>
-<div class="bar">화면이 안 나오면 → <a href="https://script.google.com/macros/s/AKfycbw1afUw0eFJkIR97IROtr5FFUos71fiotz6lLtbYBY6FNWYe3keBzgwXPuTxZjhcLDa/exec" target="_blank" rel="noopener">새 창으로 열기</a></div>
-<iframe title="1-9 성장 기록장" credentialless allow="clipboard-write; fullscreen" src="https://script.google.com/macros/s/AKfycbw1afUw0eFJkIR97IROtr5FFUos71fiotz6lLtbYBY6FNWYe3keBzgwXPuTxZjhcLDa/exec"></iframe>
+<div class="bar">화면이 안 나오면 → <button type="button" id="reload">다시 불러오기</button></div>
+<div class="warn" id="warn">이 브라우저에서는 구글 계정 로그인 상태 때문에 화면이 안 열릴 수 있어요. <b>크롬·엣지·웨일</b>로 이 주소를 열거나, <b>시크릿 창</b>에서 열어 주세요.</div>
+<iframe id="app" title="1-9 성장 기록장" credentialless allow="clipboard-write; fullscreen"></iframe>
+<script>
+/* 구글 계정이 여러 개 로그인된 브라우저에서 앱스스크립트 주소를 직접 열면 /u/1/ 로 넘어가 '페이지를 찾을 수 없음'이 떠요.
+   credentialless 액자 안에서는 구글 로그인 정보 없이 열리므로, 로그인 상태와 상관없이 같은 화면이 나와요. */
+(function(){
+  var APP='https://script.google.com/macros/s/AKfycbw1afUw0eFJkIR97IROtr5FFUos71fiotz6lLtbYBY6FNWYe3keBzgwXPuTxZjhcLDa/exec';
+  var f=document.getElementById('app');
+  var ok=('credentialless' in HTMLIFrameElement.prototype);
+  if(!ok) document.getElementById('warn').classList.add('on');
+  function load(){f.src=APP+'?t='+Date.now();}
+  load();
+  document.getElementById('reload').addEventListener('click',load);
+})();
+</script>
 </body></html>
