@@ -192,8 +192,8 @@ dialog{border-radius:16px}
   <div class="side">
     <div class="box">
       <h2>답안지 스캔 넣기</h2>
-      <p>스캔한 PDF를 넣으세요. 학생별 파일을 여러 개 넣어도 돼요.</p>
-      <div class="file"><input type="file" id="scanFile" accept=".pdf" multiple></div>
+      <p>스캔한 PDF나 사진(JPG·PNG)을 넣으세요. 여러 개를 한꺼번에 넣어도 돼요.</p>
+      <div class="file"><input type="file" id="scanFile" accept=".pdf,image/jpeg,image/png,image/webp" multiple></div>
       <label class="f" for="per">학생 한 명당 쪽수</label>
       <input type="number" id="per" min="1" max="20" value="4">
       <label class="chk"><input type="checkbox" id="varPer"> 학생마다 쪽수가 달라요</label>
@@ -12999,12 +12999,20 @@ function scanBoxes(i){const k=kOf(i);const list=tplMatches(i).filter(m=>m.k===k)
   return list.concat(autoOf(i).filter(b=>!b.off).map(b=>({...b,label:''})),(S.pages[i]&&S.pages[i].manual||[]))}
 $('#scanFile').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const f=fs[0];alertTarget=$('#scanMsg');$('#scanPdf').disabled=true;
   try{let data,name=f.name;S.src=[];
-    if(fs.length===1)data=new Uint8Array(await f.arrayBuffer());
+    const isImg=x=>/^image\//.test(x.type)||/\.(jpe?g|png|webp)$/i.test(x.name),bad=fs.filter(x=>!isImg(x)&&!/\.pdf$/i.test(x.name)&&x.type!=='application/pdf');
+    if(bad.length){msg($('#scanMsg'),'PDF나 사진(JPG·PNG)만 넣을 수 있어요. 한글·워드 파일은 "PDF로 저장"한 뒤 넣어 주세요.',false);return}
+    if(fs.some(isImg)){msg($('#scanMsg'),'사진을 PDF로 바꾸는 중입니다…',true);const out=await PDFLib.PDFDocument.create();
+      for(const x of fs){if(isImg(x)){const bm=await createImageBitmap(x);const sc=Math.min(1,2480/Math.max(bm.width,bm.height));const c=document.createElement('canvas');c.width=Math.round(bm.width*sc);c.height=Math.round(bm.height*sc);
+          const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,c.width,c.height);t.drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();
+          const jpg=await (await fetch(c.toDataURL('image/jpeg',.9))).arrayBuffer();const im=await out.embedJpg(jpg);const k=595/Math.min(c.width,c.height);const pg=out.addPage([c.width*k,c.height*k]);pg.drawImage(im,{x:0,y:0,width:c.width*k,height:c.height*k});c.width=c.height=0}
+        else{const src=await PDFLib.PDFDocument.load(await x.arrayBuffer(),{ignoreEncryption:true});(await out.copyPages(src,src.getPageIndices())).forEach(pg=>out.addPage(pg))}}
+      data=await out.save();name=fs.length>1?'사진_'+fs.length+'장.pdf':f.name.replace(/\.[^.]+$/,'')+'.pdf'}
+    else if(fs.length===1)data=new Uint8Array(await f.arrayBuffer());
     else{msg($('#scanMsg'),fs.length+'개 파일을 합치는 중입니다…',true);const out=await PDFLib.PDFDocument.create();let start=0;
       for(const x of fs){const src=await PDFLib.PDFDocument.load(await x.arrayBuffer(),{ignoreEncryption:true});const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(pg=>out.addPage(pg));S.src.push({start,count:pages.length});start+=pages.length}
       data=await out.save();name='스캔_'+fs.length+'개파일.pdf';if(!isVar()){$('#varPer').checked=true;$('#varNote').hidden=false;$('#per').disabled=true}}
     S.doc=await pdfDoc({data}).promise;S.name=name;S.pages=[];S.det=[];S.starts=null;S.startOverride={};S.flagsRaw=[];S.flagDone={};S.ocr=[];S.ocrAuto=null;S.orderManual={};if(roster.length)$('#order').value=roster.map(r=>r.code).join('\n');
-    $('#scanTitle').textContent=fs.length>1?fs.length+'개 파일 (파일 1개 = 학생 1명)':maskName(f.name);$('#scanRun').disabled=false;await rerunScan();
+    $('#scanTitle').textContent=S.src.length>1?fs.length+'개 파일 (파일 1개 = 학생 1명)':fs.length>1?'사진 '+fs.length+'장 (사진 1장 = 1쪽)':maskName(f.name);$('#scanRun').disabled=false;await rerunScan();
   }catch(err){msg($('#scanMsg'),'PDF를 열지 못했습니다: '+err.message,false)}};
 ['per','rot','scanQ'].forEach(id=>$('#'+id).onchange=()=>{saveTplLocal();if(S.doc)rerunScan()});
 $('#scanOcr').onchange=()=>{saveTplLocal();if(S.doc)rerunScan()};
@@ -13150,8 +13158,12 @@ async function computeFlags(n){
     {let com=0,used=0;for(let q=0;q<N;q++){if(fd[q]>=.9)com++;if(fd[q]>=.3)used++}S.flagCons=S.flagCons||{};S.flagCons[list[0]]=used?com/used:0;if(!used||com/used<FLAG_CONS){S.flagHetero+=list.length;list.forEach(i=>S.flagsRaw[i]=[]);return}}
     const F=(r,c)=>freq[r*FG.c+c],FD=(r,c)=>fd[r*FG.c+c],zone=new Uint8Array(N);
     for(let r=0;r<FG.r;r++)for(let c=0;c<FG.c;c++){let L=false,Rr=false,U=false,Dn=false;for(let x=1;x<c;x++)if(FD(r,x)>=.9){L=true;break}for(let x=c+1;x<FG.c-1;x++)if(FD(r,x)>=.9){Rr=true;break}for(let y=1;y<r;y++)if(FD(y,c)>=.9){U=true;break}for(let y=r+1;y<FG.r-1;y++)if(FD(y,c)>=.9){Dn=true;break}if(L&&Rr&&U&&Dn)zone[r*FG.c+c]=1}
+
     list.forEach(i=>{const g=grids[i];if(!g){S.flagsRaw[i]=[];return}const odd=new Uint8Array(N);
-      for(let q=0;q<N;q++){if(g[q]<12||freq[q]>.2||zone[q])continue;const r=Math.floor(q/FG.c),c=q%FG.c;let near=false;
+      const tb=(tpl[kOf(list[0])]||[]),cx=q=>((q%FG.c)+.5)/FG.c,cy=q=>(Math.floor(q/FG.c)+.5)/FG.r;
+      const nearName=q=>tb.some(b=>{const x=cx(q),y=cy(q),inside=x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;return !inside&&x>=b.x-.06&&x<=b.x+b.w+.06&&y>=b.y-.07&&y<=b.y+b.h+.07});
+      for(let q=0;q<N;q++){if(g[q]>=12&&freq[q]<=.2&&nearName(q)&&!lineLike(g,q)){odd[q]=1;continue}
+        if(g[q]<12||freq[q]>.2||zone[q])continue;const r=Math.floor(q/FG.c),c=q%FG.c;let near=false;
         for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const rr=r+a,cc=c+b;if(rr>=0&&rr<FG.r&&cc>=0&&cc<FG.c&&F(rr,cc)>=.5)near=true}
         if((!near||g[q]>=40)&&!lineLike(g,q))odd[q]=1}
       const seen=new Uint8Array(N),boxes=[];
@@ -13512,7 +13524,7 @@ nav[role=tablist] .arrow{align-self:center;color:var(--mute);font-size:15px}
 .g-out{border-radius:16px;border-width:1.5px;box-shadow:0 10px 30px rgba(16,40,28,.08)}
 .pm-copy{font-size:16px;padding:12px 22px}
 .s-card{border:1.5px solid color-mix(in srgb,var(--ok) 40%,transparent);border-radius:20px;box-shadow:var(--shadow)}
-.oc{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
+#ordChk .oc{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow)}
 .g-why{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
 .g-route li{border:1px solid var(--line);border-radius:20px;background:var(--card);box-shadow:var(--shadow)}
 .g-route li.o{border:1.5px dashed color-mix(in srgb,var(--bad) 40%,var(--line))}
