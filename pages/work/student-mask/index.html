@@ -100,25 +100,28 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
   <div class="side">
     <div class="box">
       <h2>명단 불러오기</h2>
-      <p>나이스 세특 업로드 파일(.cell, .xlsx)을 넣으면 학생마다 코드를 붙입니다. 여러 반을 차례로 넣으면 코드가 이어서 붙습니다.</p>
+      <p>나이스 세특 업로드 파일(.cell, .xlsx)을 넣으세요.</p>
       <div class="file"><input type="file" id="rosterFile" accept=".cell,.xlsx" multiple></div>
-      <label class="f" for="prefix">코드 앞글자</label>
-      <input type="text" id="prefix" value="S" maxlength="4">
+      <details class="more"><summary>직접 입력 · 코드 설정</summary>
       <label class="f" for="manual">직접 입력 (한 줄에 한 명: 학번 이름)</label>
       <textarea id="manual" placeholder="20212 홍길동"></textarea>
+      <label class="f" for="prefix">코드 앞글자</label>
+      <input type="text" id="prefix" value="S" maxlength="4">
       <div class="row" style="margin-top:10px"><button class="btn sec" id="addManual">직접 입력 추가</button><button class="btn sec" id="clearRoster">명단 비우기</button></div>
+      </details>
       <div class="msg" id="rosterMsg"></div>
     </div>
     <div class="box">
       <h2>대응표</h2>
-      <p>코드와 실명을 짝지은 표입니다. 선생님 컴퓨터에만 저장해 두세요. 나중에 4단계에서 다시 불러와 실명으로 맞출 때 씁니다.</p>
+      <p>내 컴퓨터에만 저장해 두세요. ④단계에서 다시 써요.</p>
       <div class="row"><button class="btn" id="saveMap" disabled>대응표 저장 (.csv)</button></div>
-      <label class="f" for="mapFile">저장해 둔 대응표 불러오기</label>
+      <details class="more"><summary>저장해 둔 대응표 불러오기</summary>
       <div class="file"><input type="file" id="mapFile" accept=".csv"></div>
+      </details>
     </div>
-    <div class="box">
-      <h2>학생별 평가지 만들기 (선택)</h2>
-      <p>번호순으로 걷기 어려울 때 쓰는 방법입니다. 빈 수행평가지 PDF를 넣으면 학생마다 <b>이름과 QR이 인쇄된 평가지</b>를 반 전체 분량으로 만들어 줍니다. 나눠 주고 걷은 뒤 순서에 상관없이 스캔하면, QR을 읽어 학생을 자동으로 맞추고 이름 부분을 가립니다.</p>
+    <details class="box more-box"><summary><h2>더 보기</h2><span>학생별 평가지 · 추가로 가릴 말</span></summary>
+      <h3 class="mh">학생별 평가지 만들기</h3>
+      <p>번호순으로 걷기 어려울 때 써요. 빈 평가지 PDF에 학생마다 <b>이름과 QR</b>을 인쇄해 주고, 스캔하면 순서를 자동으로 맞춰요.</p>
       <label class="f" for="sheetFile">빈 수행평가지 PDF</label>
       <div class="file"><input type="file" id="sheetFile" accept=".pdf"></div>
       <label class="f" for="sheetPos">이름표 위치 (첫 쪽)</label>
@@ -131,14 +134,12 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
         <input type="number" id="qrCopies" min="1" max="10" value="1">
         <div class="row" style="margin-top:8px"><button class="btn sec" id="qrMake">이름표 스티커 PDF 저장</button></div>
       </details>
-      <small class="note">미리보기에서 이름표가 문제나 답 쓰는 칸을 가리지 않는 위치를 고르세요. 만든 PDF에는 실명이 들어 있으니 인쇄 후 지워 주세요. 이 경우 학생이 이름을 따로 쓰지 않게 안내하면 가릴 칸을 지정할 필요가 없습니다.</small>
-    </div>
-    <div class="box">
-      <h2>추가로 가릴 말</h2>
-      <p>학교 이름, 다른 반 학생 이름처럼 명단 밖에서 더 가릴 말을 한 줄에 하나씩 적습니다.</p>
+      <small class="note">만든 PDF에는 실명이 있으니 인쇄 후 지워 주세요.</small>
+      <h3 class="mh">추가로 가릴 말</h3>
+      <p>학교 이름처럼 명단 밖에서 더 가릴 말을 한 줄에 하나씩 적어요.</p>
       <textarea id="extra" placeholder="예) 학교 이름"></textarea>
-      <label class="chk"><input type="checkbox" id="sidRegex" checked> 다섯 자리 학번 모양(예: 2학년 2반 12번)은 명단에 없어도 가림</label>
-    </div>
+      <label class="chk"><input type="checkbox" id="sidRegex" checked> 다섯 자리 학번 모양은 명단에 없어도 가림</label>
+    </details>
   </div>
   <div class="main">
     <div class="bar"><h2>코드 대응 명단</h2><span class="stat" id="rosterStat">0명</span></div>
@@ -151,18 +152,19 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
   <div class="side">
     <div class="box">
       <h2>평가 리포트 넣기</h2>
-      <p>글자가 들어 있는 PDF입니다. 명단의 이름과 학번이 나오는 곳을 모두 찾아 검은 상자로 가리고 코드를 적습니다. <b>여러 파일을 한꺼번에 골라도 됩니다</b>(Ctrl 또는 Shift를 누른 채 선택). 고른 순서대로 한 파일로 합쳐서 가립니다.</p>
+      <p>리포트 PDF를 넣으세요. 여러 개를 한꺼번에 골라도 돼요.</p>
       <div class="file"><input type="file" id="repFile" accept=".pdf" multiple></div>
-      <label class="f" for="repQ">화질</label>
-      <select id="repQ"><option value="1.6">보통 (파일 작음)</option><option value="2" selected>선명</option><option value="2.6">아주 선명</option></select>
+      <details class="more"><summary>화질</summary>
+      <select id="repQ" aria-label="화질"><option value="1.6">보통 (파일 작음)</option><option value="2" selected>선명</option><option value="2.6">아주 선명</option></select>
+      </details>
       <div class="row" style="margin-top:12px"><button class="btn" id="repRun" disabled>가리기 시작</button></div>
       <div class="msg" id="repMsg"></div>
     </div>
     <div class="box">
       <h2>확인하고 내려받기</h2>
-      <p>페이지를 눌러 크게 보고, 빠진 곳은 끌어서 상자를 더 그립니다. 잘못 가린 상자는 누르면 지워집니다.</p>
+      <p>쪽을 눌러 크게 보고, 빠진 곳은 끌어서 가려요.</p>
       <div class="row"><button class="btn ok" id="repPdf" disabled>가린 PDF 저장</button><button class="btn sec" id="repTxt" disabled>코드로 바꾼 텍스트 저장</button></div>
-      <small class="note">텍스트 파일은 이름과 학번이 코드로 바뀐 리포트 내용입니다. 세특을 쓸 때 이 파일을 올리면 됩니다.</small>
+      <small class="note">텍스트 파일도 AI에 올려도 되는 가린 내용이에요.</small>
     </div>
   </div>
   <div class="main">
@@ -177,43 +179,59 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
   <div class="side">
     <div class="box">
       <h2>답안지 스캔 넣기</h2>
-      <p>손글씨는 글자로 찾을 수 없어서, 양식에서 이름이 적히는 칸의 위치로 가립니다.</p>
+      <p>스캔한 PDF를 넣으세요. 학생별 파일을 여러 개 넣어도 돼요.</p>
       <div class="file"><input type="file" id="scanFile" accept=".pdf" multiple></div>
       <label class="f" for="per">학생 한 명당 쪽수</label>
       <input type="number" id="per" min="1" max="20" value="4">
       <label class="chk"><input type="checkbox" id="varPer"> 학생마다 쪽수가 달라요</label>
-      <label class="chk"><input type="checkbox" id="scanOcr"> 컴퓨터로 친 글자도 읽기 <small>(이름·학번 자동 찾기, 몇 분 걸려요)</small></label>
+      <label class="chk"><input type="checkbox" id="scanOcr"> 컴퓨터로 친 글자도 읽기</label>
+      <small class="note" style="margin:-2px 0 0 26px">이름·학번을 자동으로 찾아요. 몇 분 걸려요.</small>
       <small class="note" id="varNote" hidden>학생이 바뀌는 쪽을 자동으로 찾아요. 틀리면 쪽을 열어 "이 쪽부터 새 학생"으로 고치세요.</small>
+      <details class="more"><summary>페이지 돌리기 · 화질</summary>
       <label class="f" for="rot">페이지 돌리기</label>
       <select id="rot"><option value="0">그대로</option><option value="90">시계 방향 90°</option><option value="180">180°</option><option value="270">반시계 방향 90°</option></select>
       <label class="f" for="scanQ">화질</label>
       <select id="scanQ"><option value="1.6">보통 (파일 작음)</option><option value="2" selected>선명</option><option value="2.6">아주 선명</option></select>
+      </details>
       <div class="msg" id="scanMsg"></div>
     </div>
     <div class="box">
       <h2>가릴 칸 정하기</h2>
-      <p>첫 학생의 각 쪽을 눌러, 이름·학번 칸과 모둠원·평가자 이름 칸을 끌어서 지정하세요. 모든 학생의 같은 쪽에 똑같이 적용됩니다.</p>
+      <p>첫 학생의 쪽을 눌러 이름 칸을 끌어서 그리면, 모든 학생에게 똑같이 적용돼요.</p>
+      <small class="note" id="tplInfo">지정된 칸 없음</small>
+      <details class="more"><summary>칸 위치 저장 · 불러오기</summary>
       <div class="row"><button class="btn sec" id="tplSave" disabled>칸 위치 저장 (.json)</button></div>
       <label class="f" for="tplFile">저장해 둔 칸 위치 불러오기</label>
       <div class="file"><input type="file" id="tplFile" accept=".json"></div>
-      <small class="note" id="tplInfo">지정된 칸 없음</small>
+      </details>
     </div>
-    <div class="box">
-      <h2>학생 순서</h2>
-      <p>스캔한 순서대로 코드를 한 줄에 하나씩 둡니다. 오른쪽 <b>학생 순서 확인</b>에서 고르면 여기도 바뀌고, QR 이름표가 있으면 자동으로 채워집니다.</p>
+    <details class="box more-box"><summary><h2>학생 순서</h2><span>오른쪽 학생 순서 확인에서 고치면 돼요</span></summary>
+      <p>스캔한 순서대로 코드를 한 줄에 하나씩 둡니다.</p>
       <textarea id="order"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn sec" id="orderFill">명단 순서로 채우기</button></div>
-    </div>
+    </details>
     <div class="box">
       <h2>내려받기</h2>
       <div class="row"><button class="btn" id="scanRun" disabled>전체 다시 가리기</button><button class="btn ok" id="scanPdf" disabled>가린 PDF 저장</button></div>
-      <small class="note">본문에 학생이 친구 이름을 적은 곳은 자동으로 잡히지 않습니다. 미리보기를 끝까지 훑어 주세요.</small>
+      <small class="note">손으로 쓴 이름은 정해 둔 칸 밖이면 못 찾아요. 미리보기를 끝까지 훑어 주세요.</small>
     </div>
   </div>
   <div class="main">
     <div class="bar"><h2 id="scanTitle">페이지 미리보기</h2><span class="stat" id="scanStat"></span></div>
     <progress id="scanProg" value="0" max="1" hidden></progress>
     <style>
+details.more{margin-top:10px}
+details.more>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);padding:2px 0}
+details.more[open]>summary{margin-bottom:4px}
+details.more-box>summary{cursor:pointer;list-style:none;display:block}
+details.more-box>summary::-webkit-details-marker{display:none}
+details.more-box>summary h2{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+details.more-box>summary h2::after{content:'펼치기 ▾';font-size:13px;font-weight:600;color:var(--mute)}
+details.more-box[open]>summary h2::after{content:'접기 ▴'}
+details.more-box>summary>span{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+details.more-box[open]>summary{margin-bottom:8px}
+.mh{font-size:16px;margin:16px 0 4px}
+details.more-box .mh:first-of-type{margin-top:4px}
 #ordChk:empty{display:none}
 .pg.flag{outline:3px dashed #d97706;outline-offset:2px}
 .pg.flag .cap span{color:#b45309;font-weight:700}
@@ -247,12 +265,12 @@ small.note{display:block;color:var(--mute);font-size:13px;margin-top:6px}
   <div class="side">
     <div class="box">
       <h2>나이스 업로드 파일</h2>
-      <p>비어 있는 세특 업로드 파일(.cell, .xlsx)을 넣습니다. 명단은 1단계에서 불러오거나 대응표를 불러와 두세요.</p>
+      <p>빈 세특 업로드 파일(.cell, .xlsx)을 넣으세요.</p>
       <div class="file"><input type="file" id="neisFile" accept=".cell,.xlsx"></div>
     </div>
     <div class="box">
       <h2>코드로 쓴 세특</h2>
-      <p>한 줄에 한 명씩 "코드, 탭 또는 쌍점, 세특" 순서로 붙여 넣거나, 같은 형식의 .txt·.csv 파일을 넣습니다.</p>
+      <p>AI가 준 "코드: 문장"을 그대로 붙여 넣으세요.</p>
       <textarea id="sets" placeholder="S01	단열선도 해석 과제에서 …&#10;S02: 강수 과정 탐구에서 …" style="min-height:160px"></textarea>
       <div class="file" style="margin-top:8px"><input type="file" id="setsFile" accept=".txt,.csv"></div>
       <div class="row" style="margin-top:12px"><button class="btn" id="fillRun">맞춰 보기</button><button class="btn ok" id="fillSave" disabled>실명 파일 저장</button></div>
@@ -13465,7 +13483,7 @@ const st=document.createElement('style');st.textContent=css;document.head.append
 /* ---------- 사용 순서 ---------- */
 const ROUTE=[
  {n:'1',go:'roster',where:'이 도구',h:'명단 넣기',one:'나이스 업로드 엑셀을 넣고 대응표를 저장해요.'},
- {n:'2',go:'report',where:'이 도구',h:'PDF 가리기',one:'답안 PDF의 이름·학번을 코드로 가려 저장해요. 손글씨 답안지는 번호순으로 걷어서 스캔하세요.'},
+ {n:'2',go:'report',where:'이 도구',h:'PDF 가리기',one:'답안 PDF의 이름·학번을 코드로 가려요.'},
  {n:'3',go:'prompt',where:'AI에서',h:'AI로 문장 받기',one:'가린 PDF와 프롬프트를 AI에 넣고 "코드: 문장"을 받아요.',o:1},
  {n:'4',go:'fill',where:'이 도구',h:'실명 넣기',one:'AI 결과를 나이스 엑셀의 실명 칸에 자동으로 넣어요.'},
  {n:'5',go:'nice',where:'나이스에서',h:'나이스 업로드',one:'받은 엑셀을 나이스에 올리고 몇 명만 확인해요.',o:1}
@@ -13473,17 +13491,16 @@ const ROUTE=[
 const guide=`
 <section class="tab gtab" id="t-guide" hidden>
 <h2 class="g-h">처음이세요? 이렇게 다섯 단계예요</h2>
-<p style="margin:0 0 12px;padding:10px 14px;border-radius:10px;background:var(--badbg);color:var(--bad);font-size:15px;font-weight:700;line-height:1.55">PDF를 처리하는 동안에는 이 창(탭)을 닫지 마세요. 파일을 밖으로 보내지 않고 이 창 안에서만 처리하기 때문에, 창을 닫으면 처리가 멈춥니다. 창을 열어 둔 채 다른 탭이나 프로그램을 보는 것은 괜찮아요.</p><p class="g-lead">학생 이름을 <b>코드로 가려 AI에 맡기고</b>, AI가 쓴 문장을 <b>나이스 파일에 실명으로 되돌려</b> 올립니다. 위쪽 탭을 <b>①부터 차례로</b> 누르면 되고, 각 탭 맨 위 초록 상자에 그 단계에서 할 일이 나와 있어요.</p>
+<p class="g-lead">학생 이름을 <b>코드로 가려 AI에 맡기고</b>, AI가 쓴 문장을 <b>실명으로 되돌려</b> 나이스에 올려요.</p>
 <div class="g-why"><h3>왜 이름을 코드로 바꾸고 대응표를 만드나요?</h3>
-<p>학생 이름과 학번은 개인정보라서, 그대로 AI에 올리면 학교 밖 서버로 전송됩니다. 그래서 <b>AI에는 이름 대신 S01 같은 코드만</b> 보내고, 어떤 코드가 누구인지 적은 <b>대응표는 선생님 컴퓨터에만</b> 둡니다. AI는 누가 누구인지 모른 채 문장을 쓰고, 그 문장을 나이스에 넣을 때 대응표로 다시 실명을 찾아 줍니다.</p>
-<div class="g-flow" aria-label="실명이 코드로 바뀌었다가 다시 실명으로 돌아오는 흐름"><span>김가람</span><i>→ 가리기 →</i><span class="k">S01</span><i>→ AI가 문장 작성 →</i><span class="k">S01: 문장</span><i>→ 대응표로 되돌리기 →</i><span>김가람: 문장</span></div>
-<p class="g-sub" style="margin:10px 0 0">예시 이름은 가상의 학생입니다.</p></div>
+<p>AI에 올린 파일은 학교 밖 서버로 가요. 그래서 <b>AI에는 S01 같은 코드만</b> 보내고, 누가 누구인지 적은 <b>대응표는 내 컴퓨터에만</b> 둬요.</p>
+<div class="g-flow" aria-label="실명이 코드로 바뀌었다가 다시 실명으로 돌아오는 흐름"><span>김가람</span><i>→ 가리기 →</i><span class="k">S01</span><i>→ AI가 문장 작성 →</i><span class="k">S01: 문장</span><i>→ 대응표로 되돌리기 →</i><span>김가람: 문장</span></div></div>
 <ol class="g-route">${ROUTE.map(r=>`<li class="${r.o?'o':''}"><span class="g-num">${r.n}</span><span class="g-where">${r.where}</span><h3>${r.h}</h3><p class="g-one">${r.one}</p><button type="button" class="g-go" data-go="${r.go}">${r.n}단계로 가기</button></li>`).join('')}</ol>
 <button type="button" class="g-start" data-go="roster">① 명단 넣기부터 시작하기 →</button>
 <div class="g-safe">
-<p><b>파일은 밖으로 안 나가요</b>넣은 파일은 선생님 브라우저 안에서만 처리되고 어디로도 전송되지 않습니다.</p>
-<p><b>AI에는 코드만 가요</b>AI에 올리는 건 가린 PDF뿐이고, 실명은 대응표에만 남습니다.</p>
-<p><b>대응표는 열쇠예요</b>대응표(.csv)는 AI에 올리거나 메신저로 보내지 말고 내 컴퓨터에만 두세요.</p>
+<p><b>파일은 밖으로 안 나가요</b>이 창 안에서만 처리해요. 처리 중에는 창을 닫지 마세요.</p>
+<p><b>AI에는 코드만 가요</b>실명은 대응표에만 남아요.</p>
+<p><b>대응표는 열쇠예요</b>AI나 메신저로 보내지 말고 내 컴퓨터에만 두세요.</p>
 </div>
 <details class="g-more"><summary>단계별 자세한 설명 펼치기</summary><ol>
 <li><b>명단 넣기</b>: 나이스에서 생기부 일괄 입력용 엑셀(.xlsx, .cell)을 내려받아 넣으면 학생마다 S01, S02… 코드가 붙어요. 여러 반은 한 반씩 차례로 넣으면 코드가 이어 붙어요.</li>
@@ -13536,9 +13553,7 @@ const prompt=`
 
 const nice=`<section class="tab gtab" id="t-nice" hidden>
 <div class="n-steps">
-<div><span class="nb">1</span><span>나이스의 생기부 일괄 입력(업로드) 화면에서, ④단계에서 저장한 <b>실명 파일</b>을 그대로 올립니다.</span></div>
-<div><span class="nb">2</span><span>올린 뒤 학생 몇 명을 열어 <b>이름과 문장이 맞게</b> 들어갔는지 확인합니다.</span></div>
-<div><span class="nb">!</span><span>오류 문구 없이 업로드가 안 되면, 받은 엑셀을 <b>한셀에서 열어 아무것도 고치지 말고 저장(Ctrl+S)</b>한 뒤 다시 올려 보세요. 이동반은 나이스에서 고른 과목·분반이 파일 명단과 같은지도 확인하세요.</span></div>
+<div><span class="nb">!</span><span>업로드가 안 되면 받은 엑셀을 <b>한셀에서 열어 그대로 저장(Ctrl+S)</b>한 뒤 다시 올려 보세요. 이동반은 과목·분반이 파일 명단과 같은지도 확인하세요.</span></div>
 </div></section>`;
 
 const anchor=Q('section.tab');
@@ -13579,7 +13594,7 @@ badge('#t-fill .side .box:nth-child(1) h2','1');badge('#t-fill .side .box:nth-ch
 /* ---------- 단계 카드 ---------- */
 const nb=n=>`<span class="nb">${n}</span>`;
 const CARDS={
-roster:{h:'① 명단 넣기',goal:'학생마다 코드(S01, S02…)를 붙이고, 코드와 실명을 잇는 대응표를 만들어 둡니다.',why:'AI에는 실명 대신 코드만 보내고, ④단계에서 이 대응표로 다시 실명을 찾기 위해서예요. 그래서 대응표는 AI에 올리지 말고 내 컴퓨터에만 둡니다.',
+roster:{h:'① 명단 넣기',goal:'학생마다 코드(S01, S02…)를 붙이고, 코드와 실명을 잇는 대응표를 만들어 둡니다.',why:'',
  do:[['1','나이스 업로드 엑셀을 <b>명단 불러오기</b>에 넣어요.'],['2','<b>대응표 저장</b>을 눌러 내 컴퓨터에 저장해요.']],
  get:'대응표 파일(.csv). ④단계에서 실명으로 되돌릴 때 다시 써요.',next:'다음: ② PDF 가리기',go:'report',
  more:['손글씨 답안지는 <b>번호순으로 걷어서</b> 스캔하면 가장 편해요. 그게 어렵다면 아래 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 만들 수 있어요.','여러 반이면 한 반씩 차례로 넣으면 코드가 이어 붙어요.','학교 이름처럼 명단 밖에서 더 가릴 말은 <b>추가로 가릴 말</b>에 한 줄씩 적어요.','대응표는 AI에 올리거나 메신저로 보내지 마세요.']},
