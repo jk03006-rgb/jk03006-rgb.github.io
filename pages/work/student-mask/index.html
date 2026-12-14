@@ -204,6 +204,8 @@ dialog{border-radius:16px}
       <label class="f" for="per">학생 한 명당 쪽수</label>
       <input type="number" id="per" min="1" max="20" value="4">
       <label class="chk"><input type="checkbox" id="varPer"> 학생마다 쪽수가 달라요</label>
+      <label class="chk"><input type="checkbox" id="scanFld" checked> 학번·이름 칸 자동으로 찾기 (손글씨)</label>
+      <small class="note" style="margin:-2px 0 0 26px">인쇄된 "학번·이름·성명·반·번" 글자 옆이나 아래에 손으로 쓴 칸을 찾아 가려요.</small>
       <label class="chk"><input type="checkbox" id="scanOcr"> 컴퓨터로 친 글자도 읽기</label>
       <small class="note" style="margin:-2px 0 0 26px">이름·학번을 자동으로 찾아요. 몇 분 걸려요.</small>
       <small class="note" id="varNote" hidden>학생이 바뀌는 쪽을 자동으로 찾아요. 틀리면 쪽을 열어 "이 쪽부터 새 학생"으로 고치세요.</small>
@@ -217,7 +219,7 @@ dialog{border-radius:16px}
     </div>
     <div class="box">
       <h2>가릴 칸 정하기</h2>
-      <p>첫 학생의 쪽을 눌러 이름 칸을 끌어서 그리면, 모든 학생에게 똑같이 적용돼요.</p>
+      <p>"학번·이름" 칸은 자동으로 찾아 가려요. 빠진 칸이 있으면 첫 학생의 쪽을 눌러 끌어서 그리세요. 모든 학생에게 똑같이 적용돼요.</p>
       <small class="note" id="tplInfo">지정된 칸 없음</small>
       <details class="more"><summary>칸 위치 저장 · 불러오기</summary>
       <div class="row"><button class="btn sec" id="tplSave" disabled>칸 위치 저장 (.json)</button></div>
@@ -233,7 +235,7 @@ dialog{border-radius:16px}
     <div class="box">
       <h2>내려받기</h2>
       <div class="row"><button class="btn" id="scanRun" disabled>전체 다시 가리기</button><button class="btn ok" id="scanPdf" disabled>가린 PDF 저장</button></div>
-      <small class="note">손으로 쓴 이름은 정해 둔 칸 밖이면 못 찾아요. 미리보기를 끝까지 훑어 주세요.</small>
+      <small class="note">학번·이름 칸 밖(본문 등)에 손으로 쓴 이름은 못 찾아요. 미리보기를 끝까지 훑어 주세요.</small>
     </div>
   </div>
   <div class="main">
@@ -12921,8 +12923,9 @@ async function exportPdfInner(st,suffix,rot){
   if(st===S){const n=S.doc.numPages,groups=scanStarts().length,o=$('#order').value.split(/\n/).map(x=>x.trim());const seen={};let bad=0;for(let g=0;g<groups;g++){const c=o[g]||'';if(!c||seen[c])bad++;seen[c]=1}
     if(bad){msg($('#scanMsg'),'학생 순서 확인에 코드가 비었거나 겹친 줄이 '+bad+'곳 있습니다. 빨간 줄을 고친 뒤 저장해 주세요.',false);return false}}
   if(st===S&&!S.flagOk){const fp=flaggedPages();if(fp.length){S.flagOk=true;msg($('#scanMsg'),'다른 학생들이 비워 둔 자리에 글씨가 있는 쪽이 '+fp.length+'개 있습니다(주황 점선). 학생 순서 확인의 "확인 필요 쪽 보기"로 이름이 아닌지 확인하세요. 확인했으면 저장을 한 번 더 누르세요.',false);return false}}
-  if(st===S&&!Object.values(tpl).some(a=>a&&a.length)&&(S.det||[]).some(d=>d&&d.qr)&&!S.qrOk){S.qrOk=true;msg($('#scanMsg'),'QR 이름표만 가렸고, 학생이 이름을 직접 쓴 칸은 아직 지정하지 않았습니다. 답안지에 이름 칸이 있다면 첫 학생 쪽을 눌러 그 칸도 지정하세요. 이름 칸이 없는 양식이면 저장을 한 번 더 누르세요.',false);return false}
-  if(st===S&&!Object.values(tpl).some(a=>a&&a.length)&&!S.pages.some(p=>p.manual&&p.manual.length)&&!(S.det||[]).some(d=>d&&d.qr)){msg($('#scanMsg'),'아직 가릴 칸을 지정하지 않았습니다. 첫 학생의 쪽을 눌러 이름 칸을 끌어서 지정한 뒤 저장해 주세요.',false);return false}
+  if(st===S&&!Object.values(tpl).some(a=>a&&a.length)&&!fldCount()&&(S.det||[]).some(d=>d&&d.qr)&&!S.qrOk){S.qrOk=true;msg($('#scanMsg'),'QR 이름표만 가렸고, 학생이 이름을 직접 쓴 칸은 아직 지정하지 않았습니다. 답안지에 이름 칸이 있다면 첫 학생 쪽을 눌러 그 칸도 지정하세요. 이름 칸이 없는 양식이면 저장을 한 번 더 누르세요.',false);return false}
+  if(st===S&&useFld()&&!S.fldOk&&fldCount()){const mg=fldMissingGroups();if(mg.length){S.fldOk=true;msg($('#scanMsg'),'학번·이름 칸을 찾지 못한 학생이 '+mg.length+'명 있습니다(학생 '+mg.slice(0,8).map(g=>g+1).join(', ')+(mg.length>8?' 등':'')+', 빨간 테두리). 그 학생 쪽을 열어 이름 칸을 끌어서 가리세요. 확인했으면 저장을 한 번 더 누르세요.',false);return false}}
+  if(st===S&&!Object.values(tpl).some(a=>a&&a.length)&&!S.pages.some(p=>p.manual&&p.manual.length)&&!(S.det||[]).some(d=>d&&d.qr)&&!fldCount()){msg($('#scanMsg'),'아직 가릴 칸을 지정하지 않았습니다. 첫 학생의 쪽을 눌러 이름 칸을 끌어서 지정한 뒤 저장해 주세요.',false);return false}
   if(st.pages.some(p=>!p.blob)){msg(alertTarget||$('#scanMsg'),'아직 가리는 중인 쪽이 있습니다. 진행 막대가 끝난 뒤 다시 저장해 주세요.',false);return false}
   for(let i=0;i<st.pages.length;i++){const pg=st.pages[i];
     const {vp}=await pageView(st,i,1,rot);const img=await out.embedJpg(await pg.blob.arrayBuffer());
@@ -12974,14 +12977,17 @@ async function repRunInner(){
   for(let i=0;i<n;i++){const {p,vp}=await pageView(R,i,sc,0);const tc=await p.getTextContent();const r=findBoxes(tc,vp,T,$('#sidRegex').checked);
     R.pages[i]={auto:r.boxes,manual:[],text:anonText(r.text,T),raw:r.text};found+=r.boxes.length;
     await refreshPage(R,i,'rep');prog.value=i+1;}
+  const imgPages=[];R.pages.forEach((p,i)=>{if(!p.raw||!p.raw.replace(/\s/g,''))imgPages.push(i)});let hand=0;
+  if(imgPages.length){prog.max=n+imgPages.length;msg($('#repMsg'),'글자가 없는(스캔한) '+imgPages.length+'쪽에서 손으로 쓴 학번·이름 칸을 찾는 중입니다…',true);
+    try{R.fld=[];await fieldPass(R,imgPages,0,()=>{prog.value++});for(const i of imgPages){const bs=(R.fld[i]&&R.fld[i].boxes)||[];R.pages[i].auto=R.pages[i].auto.concat(bs.map(b=>({...b,label:''})));hand+=bs.length;found+=bs.length;await refreshPage(R,i,'rep')}}catch(err){msg($('#repMsg'),err.message,false)}}
   prog.hidden=true;$('#repRun').disabled=false;$('#repPdf').disabled=false;$('#repTxt').disabled=false;
-  const left=leftover(R);const noText=R.pages.filter(p=>!p.raw||!p.raw.replace(/\s/g,'')).length;
-  if(noText===n){msg($('#repMsg'),'이 PDF는 사진처럼 저장된 파일이라 글자를 읽을 수 없어 이름을 자동으로 찾지 못합니다. 손글씨 스캔과 같은 방식(이름 칸 위치 지정 + 학생 순서 확인)으로 가리면 학생마다 코드가 붙습니다.',false);
+  const left=leftover(R);const noText=imgPages.length;
+  if(noText===n){msg($('#repMsg'),(hand?'스캔한 파일이라 손으로 쓴 학번·이름 칸 '+hand+'곳만 찾아 가렸습니다. 미리보기에서 빠진 곳을 확인하세요. ':'이 PDF는 사진처럼 저장된 파일이라 이름을 자동으로 찾지 못했습니다. ')+'학생마다 코드를 붙이려면 손글씨 스캔 방식으로 여세요.',false);
     const bt=document.createElement('button');bt.type='button';bt.className='btn ok';bt.style.marginTop='8px';bt.style.display='block';bt.textContent='손글씨 스캔 방식으로 열기';
     bt.onclick=()=>{try{const f=new File([R.data],R.name,{type:'application/pdf'});const dt=new DataTransfer();dt.items.add(f);const k=document.querySelector('#t-report .s-kind button[data-k=scan]');if(k)k.click();const inp=$('#scanFile');inp.files=dt.files;inp.dispatchEvent(new Event('change'))}catch(err){msg($('#repMsg'),'옮기지 못했습니다. ② 탭에서 "손글씨 스캔 PDF"를 고르고 같은 파일을 넣어 주세요.',false)}};
-    $('#repMsg').appendChild(bt);$('#repStat').textContent=n+'쪽 · 자동으로 찾을 글자 없음';return}
+    $('#repMsg').appendChild(bt);$('#repStat').textContent=n+'쪽 · '+(hand?hand+'곳 가림':'자동으로 찾을 글자 없음');return}
   if(!found){msg($('#repMsg'),'글자는 읽었지만 명단의 이름·학번을 찾지 못했습니다. ①번 탭의 명단이 이 리포트의 학생들과 같은지 확인하세요. 필요하면 한 쪽을 눌러 이름 칸을 끌어 그리고 "모든 쪽 같은 자리"로 적용하세요.',false);$('#repStat').textContent=n+'쪽 · 0곳 가림';return}
-  msg($('#repMsg'),found+'곳을 가렸습니다.'+(left.length?' 확인 필요: '+left.length+'쪽에 이름이 남았을 수 있어 빨간 테두리로 표시했습니다.':' 남은 이름은 찾지 못했습니다.'),!left.length);
+  msg($('#repMsg'),found+'곳을 가렸습니다.'+(noText?' 그중 스캔한 '+noText+'쪽에서 손글씨 학번·이름 칸 '+hand+'곳.':'')+(left.length?' 확인 필요: '+left.length+'쪽에 이름이 남았을 수 있어 빨간 테두리로 표시했습니다.':' 남은 이름은 찾지 못했습니다.'),!left.length);
   $('#repStat').textContent=n+'쪽 · '+found+'곳 가림';
 }
 function leftover(st){const T=terms();const bad=[];st.pages.forEach((pg,i)=>{if(T.some(t=>t.s.length>=2&&pg.text.replace(/[\s\u0001]/g,'').includes(t.s)))bad.push(i)});return bad}
@@ -13100,11 +13106,150 @@ async function routeRepFiles(all){
   else if(docs.length&&!pdfs.length&&!imgs.length&&roster.length)msg($('#repMsg'),'한글·워드 파일 '+docs.length+'개에서 이름과 학번을 코드로 바꿨어요. 오른쪽에서 확인하고 저장하세요.',true);
   return pdfs}
 
+/* ---------- 손글씨 학번·이름 칸 자동 찾기 ----------
+   인쇄된 "학번·이름·성명·학년·반·번" 글자를 읽어(이 브라우저 안에서만) 그 옆이나 아래에 손으로 쓴 칸을 가린다. */
+const FLD_SC=150/72;
+const LAB_STRONG={'학번':'sid','학번호':'sid','학년반번호':'sid','학년반번':'sid','반번호':'sid','이름':'name','성명':'name','성함':'name'};
+const LAB_FUZZY={'학빈':'sid','학벤':'sid','핵번':'sid','학변':'sid','이롬':'name','이릅':'name','이릉':'name','이듬':'name','이릎':'name','성멍':'name','성병':'name','싱명':'name','상명':'name','성맹':'name','섬명':'name'};
+const LAB_WEAK={'학년':'sid','반':'sid','번':'sid','번호':'sid','학과':'sid'};
+const LAB_TAIL=/^(이|가|은|는|을|를|의|과|와|도|에|에게|으로|로|만|란|이란|이나|나|이다|입니다|적기|쓰기|칸|과목)$/;
+const useFld=()=>{const e=$('#scanFld');return !e||e.checked};
+function fldLabels(words,W,H){
+  const hg=s=>String(s||'').replace(/[^가-힣]/g,'');
+  const ws=words.filter(w=>w.t&&/[가-힣]/.test(w.t)).sort((a,b)=>(a.y+a.h/2)-(b.y+b.h/2)||a.x-b.x);
+  const cand=[],used=new Set();
+  const look=(s,strict)=>LAB_STRONG[s]?['s',LAB_STRONG[s]]:LAB_FUZZY[s]?['f',LAB_FUZZY[s]]:LAB_WEAK[s]?['w',LAB_WEAK[s]]:null;
+  // 1) 두 글자가 떨어져 읽힌 경우 (학 번, 이 름, 성 명, 학 년, 번 호)
+  ws.forEach((a,ia)=>{if(used.has(ia)||hg(a.t).length!==1)return;
+    // 같은 줄에서 바로 오른쪽 낱말 하나만 본다
+    let ib=-1,bg=1e9;ws.forEach((b,j)=>{if(j===ia)return;const ov=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ov<Math.min(a.h,b.h)*.45)return;const g=b.x-(a.x+a.w);if(b.x+b.w/2>a.x+a.w/2&&g>-Math.max(a.h,b.h)*.3&&g<bg){bg=g;ib=j}});
+    if(ib<0||used.has(ib))return;const b=ws[ib];if(hg(b.t).length!==1)return;const hh=Math.max(a.h,b.h);if(bg>hh*2.6)return;
+    const s=hg(a.t)+hg(b.t),k=look(s);if(!k)return;
+    used.add(ia);used.add(ib);cand.push({pair:1,s,st:k[0],kind:k[1],c:Math.min(a.c,b.c),x0:a.x,y0:Math.min(a.y,b.y),x1:b.x+b.w,y1:Math.max(a.y+a.h,b.y+b.h)})});
+  // 2) 한 낱말 안의 이름표 (")반", "학번:", "이름김민준" 등)
+  ws.forEach((w,iw)=>{if(used.has(iw))return;const t=w.t,s=hg(t);if(!s)return;
+    let hit=null;
+    const k=look(s);if(k)hit={L:s,k};
+    else{for(const L of Object.keys(LAB_STRONG).concat(Object.keys(LAB_FUZZY)).sort((a,b)=>b.length-a.length)){if(s.startsWith(L)&&s.length>L.length){const tail=s.slice(L.length);if(!LAB_TAIL.test(tail)&&!/^(이|을|를|은|는|의|과|에)/.test(tail)){hit={L,k:look(L)};break}}}}
+    if(!hit)return;
+    // 낱말 속 이름표 글자의 위치(글자 수 비례)
+    const idx=[];for(let q=0;q<t.length;q++)if(/[가-힣]/.test(t[q]))idx.push(q);const a=idx[0],b=idx[hit.L.length-1];const n=Math.max(1,t.length);
+    const pre=t.slice(0,a).replace(/\s/g,'');if(pre&&/[가-힣]/.test(pre))return;
+    let x0=w.x+w.w*a/n,x1=w.x+w.w*(b+1)/n;const hh=Math.min(w.h,Math.max(12,(x1-x0)/hit.L.length*1.6)),exp=hit.L.length*hh*1.1;
+    // 낱말 상자에 손글씨가 붙어 읽힌 경우: 인쇄 글자 크기만큼으로 줄인다
+    if(x1-x0>exp*1.3){const tl=(t.slice(b+1).replace(/[\s:：.]/g,'')),hd=t.slice(0,a).replace(/[\s(（:：.]/g,'');if(hd&&!tl)x0=x1-exp*1.1;else x1=x0+exp*1.1}
+    cand.push({s:hit.L,st:hit.k[0],kind:hit.k[1],c:w.c,x0,y0:w.y,x1,y1:w.y+w.h})});
+  {const hs=cand.filter(c=>c.c>=60).map(c=>c.y1-c.y0).sort((a,b)=>a-b);if(hs.length){const mh=hs[hs.length>>1];cand.forEach(c=>{const exp=c.s.length*mh*1.15;if(!c.pair&&c.x1-c.x0>exp*1.35)c.x1=c.x0+exp})}}
+  // 믿을 만한 것만: 강한 이름표, 또는 그 근처(같은 머리말 줄)에 있는 약한 이름표
+  const strong=cand.filter(c=>c.st==='s'&&c.c>=35);
+  const near=(c,s,k)=>{const hh=Math.max(c.y1-c.y0,s.y1-s.y0);return Math.abs((s.y0+s.y1)/2-(c.y0+c.y1)/2)<hh*k&&Math.abs((s.x0+s.x1)/2-(c.x0+c.x1)/2)<W*.65};
+  const ok=c=>{if(c.st==='s')return c.c>=35||strong.some(s=>s!==c&&near(c,s,3.6));
+    if(c.c>=15&&strong.some(s=>near(c,s,2.2)))return true;if(c.c<60||(c.y0+c.y1)/2>H*.4)return false;const h=c.y1-c.y0,cy=(c.y0+c.y1)/2;
+    // 강한 이름표 없이 약한 것만 있으면: 같은 줄에 서로 다른 약한 이름표가 3개 이상(학년·반·번)일 때만
+    const mates=cand.filter(o=>o!==c&&o.st!=='s'&&o.c>=60&&o.s!==c.s&&Math.abs((o.y0+o.y1)/2-cy)<Math.max(h,o.y1-o.y0)*.9&&Math.abs(o.x0-c.x0)<W*.45);
+    return new Set(mates.map(o=>o.s)).size>=2};
+  const out=[];cand.filter(ok).forEach(c=>{if(c.y1-c.y0<6||c.y1-c.y0>H*.06)return;if(!out.some(o=>Math.min(o.x1,c.x1)-Math.max(o.x0,c.x0)>0&&Math.min(o.y1,c.y1)-Math.max(o.y0,c.y0)>0))out.push(c)});
+  return out}
+function lineMask(B,W,H,RLh,RLv){const L=new Uint8Array(W*H);
+  for(let y=0;y<H;y++){const o=y*W;let s=-1;for(let x=0;x<=W;x++){if(x<W&&B[o+x]){if(s<0)s=x}else if(s>=0){if(x-s>=RLh)for(let k=s;k<x;k++)L[o+k]|=1;s=-1}}}
+  for(let x=0;x<W;x++){let s=-1;for(let y=0;y<=H;y++){if(y<H&&B[y*W+x]){if(s<0)s=y}else if(s>=0){if(y-s>=RLv)for(let k=s;k<y;k++)L[k*W+x]|=2;s=-1}}}
+  return L}
+function fieldBoxes(B,W,H,words,L){
+  const labs=fldLabels(words,W,H);if(!labs.length)return{boxes:[],labs:[]};
+  const hs=labs.map(l=>l.y1-l.y0).sort((a,b)=>a-b),lhe=Math.max(20,Math.min(48,hs[hs.length>>1]));
+  const lab=new Uint8Array(W*H);labs.forEach(l=>{const x0=Math.max(0,Math.floor(l.x0)-2),x1=Math.min(W,Math.ceil(l.x1)+2),y0=Math.max(0,Math.floor(l.y0)-2),y1=Math.min(H,Math.ceil(l.y1)+2);for(let y=y0;y<y1;y++)lab.fill(1,y*W+x0,y*W+x1)});
+  const W1=W+1,SA=new Int32Array(W1*(H+1));
+  for(let y=0;y<H;y++){let row=0;const o=y*W;for(let x=0;x<W;x++){row+=(B[o+x]&&!L[o+x]&&!lab[o+x])?1:0;SA[(y+1)*W1+x+1]=SA[y*W1+x+1]+row}}
+  const cl=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));
+  const ink=(x0,y0,x1,y1)=>{x0=cl(x0,W);x1=cl(x1,W);y0=cl(y0,H);y1=cl(y1,H);if(x1<=x0||y1<=y0)return 0;return SA[y1*W1+x1]-SA[y0*W1+x1]-SA[y1*W1+x0]+SA[y0*W1+x0]};
+  const hLine=(x0,x1,y)=>{y=cl(y,H-1);x0=cl(x0,W);x1=cl(x1,W);let n=0;for(let x=x0;x<x1;x++)if((L[y*W+x]&1)||(y>0&&L[(y-1)*W+x]&1)||(y<H-1&&L[(y+1)*W+x]&1))n++;return x1>x0?n/(x1-x0):0};
+  const vLine=(x,y0,y1)=>{x=cl(x,W-1);y0=cl(y0,H);y1=cl(y1,H);let n=0;for(let y=y0;y<y1;y++)if((L[y*W+x]&2)||(x>0&&L[y*W+x-1]&2)||(x<W-1&&L[y*W+x+1]&2))n++;return y1>y0?n/(y1-y0):0};
+  const boxes=[];const push=(x0,y0,x1,y1,kind)=>{x0=Math.max(0,x0);y0=Math.max(0,y0);x1=Math.min(W,x1);y1=Math.min(H,y1);if(x1-x0<4||y1-y0<4)return;boxes.push({x:x0/W,y:y0/H,w:(x1-x0)/W,h:(y1-y0)/H,kind,fld:true})};
+  const isL=(x,y,bit)=>x>=0&&x<W&&y>=0&&y<H&&(L[y*W+x]&bit);
+  // 표 선의 길이(기울어진 스캔도 따라감)
+  const runX=(y,x,dir)=>{let yy=y,miss=0,last=x;for(let xx=x;xx>=0&&xx<W;xx+=dir){let f=-1;for(let d=0;d<=3&&f<0;d++){if(isL(xx,yy+d,1))f=yy+d;else if(isL(xx,yy-d,1))f=yy-d}if(f>=0){yy=f;miss=0;last=xx}else if(++miss>8)break}return last};
+  const rowsOf=[];labs.slice().sort((a,b)=>a.x0-b.x0).forEach(l=>{const cy=(l.y0+l.y1)/2,h=l.y1-l.y0;const r=rowsOf.find(r=>Math.abs(r.cy-cy)<Math.max(r.h,h)*.7);if(r){r.labs.push(l);r.cy=(r.cy*(r.labs.length-1)+cy)/r.labs.length}else rowsOf.push({cy,h,labs:[l]})});
+  rowsOf.forEach(R=>{
+    const ls=R.labs.sort((a,b)=>a.x0-b.x0),cy=R.cy,lh=Math.max(lhe*.8,Math.min(lhe*1.4,ls.map(l=>l.y1-l.y0).sort((a,b)=>a-b)[ls.length>>1]));
+    let ct=-1,cb=-1;ls.forEach(l=>{l.ct=l.cb=-1;for(let y=Math.round(l.y0)-1;y>l.y0-lh*1.5;y--)if(hLine(l.x0-lh*.3,l.x1+lh*.3,y)>.6){ct=Math.max(ct,y);l.ct=y;break}
+      for(let y=Math.round(l.y1)+1;y<l.y1+lh*1.5;y++)if(hLine(l.x0-lh*.3,l.x1+lh*.3,y)>.6){cb=cb<0?y:Math.min(cb,y);l.cb=y;break}});
+    let by0=cy-lh*1.3,by1=cy+lh*1.3;if(ct>=0)by0=Math.max(by0,ct+3);if(cb>=0)by1=Math.min(by1,cb-3);
+    const kindAt=x=>{let k=null;ls.forEach(l=>{if(l.x0<=x)k=l.kind});return k||ls[0].kind};
+    const vext=(xa,xb,top0,bot0)=>{let t=top0,b=bot0;const lim=lh*2.6,stp=Math.max(2,Math.round(lh*.35));
+      while(t>cy-lim&&ink(xa,t-stp,xb,t)>=2)t-=stp;while(b<cy+lim&&ink(xa,b,xb,b+stp)>=2)b+=stp;
+      return[Math.min(t,by0-lh*.15),Math.max(b,by1+lh*.15)]};
+    const hasInk=(x0,x1)=>{x0+=5;x1-=5;if(x1-x0<3)return false;let cols=0;for(let x=Math.round(x0);x<x1;x+=2)if(ink(x,by0,x+2,by1)>=2)cols++;return cols>=3&&ink(x0,by0,x1,by1)>=Math.max(12,lh*.6)};
+    const seg=(x0,x1,kind)=>{if(x1-x0<lh*.4)return;const [t,b]=vext(x0,x1,by0,by1);push(x0,t-lh*.25,x1,b+lh*.25,kind)};
+    const gaps=[];for(let k=0;k+1<ls.length;k++)gaps.push([ls[k].x1+lh*.12,ls[k+1].x0-lh*.12,ls[k].kind]);
+    const table=ct>=0||cb>=0;let headerEmpty=true;
+    if(table){// 표 줄: 표 왼쪽 끝 ~ 오른쪽 끝에서 이름표를 뺀 나머지
+      const ext=(l,dir)=>{const y=l.cb>=0?l.cb:l.ct>=0?l.ct:(cb>=0?cb:ct),x=Math.round((l.x0+l.x1)/2);let yy=-1;for(let d=0;d<=6&&yy<0;d++){if(isL(x,y+d,1))yy=y+d;else if(isL(x,y-d,1))yy=y-d}return yy<0?(dir>0?l.x1:l.x0):runX(yy,x,dir)};
+      const tx0=Math.min(ls[0].x0,ext(ls[0],-1)),tx1=Math.max(ls[ls.length-1].x1,ext(ls[ls.length-1],1));
+      // 표 줄에서는 강한 이름표(학번·이름·성명)만 남기고 나머지(학년·반·번 칸과 잘못 읽힌 글자)는 함께 가린다
+      const sp=ls.filter(l=>l.st==='s');const sep=sp.length?sp:[];
+      const all=[];let px=tx0+2,pk=(sep[0]||ls[0]).kind;sep.forEach(l=>{all.push([px,l.x0-lh*.12,pk]);px=l.x1+lh*.12;pk=l.kind});all.push([px,tx1-2,pk]);
+      all.forEach(([a,b,k])=>{if(hasInk(a,b)){headerEmpty=false;seg(a,b,k)}});
+      if(cb>=0&&ls.some(l=>l.st==='s')){// 머리 칸 아래 줄에 쓴 경우: 그 줄 전체
+        let yb=-1;for(let y=Math.round(cb+lh*.8);y<cb+Math.max(lh*5,120);y++)if(hLine(ls[0].x0-lh*.5,ls[ls.length-1].x1+lh*.5,y)>.6){yb=y;break}
+        const ye=yb>0?yb:cb+lh*2.6;
+        // 표가 아래로 이어질 때만(양쪽 테두리 세로선이 아래 줄까지 내려옴)
+        const edge=x=>{for(let d=-5;d<=5;d++)if(vLine(x+d,cb+4,ye-4)>.6)return true;return false};const ybx=()=>{const x=Math.round((ls[0].x0+ls[ls.length-1].x1)/2);let yy=-1;for(let d=0;d<=4&&yy<0;d++){if(isL(x,yb+d,1))yy=yb+d;else if(isL(x,yb-d,1))yy=yb-d}if(yy<0)return 0;return(runX(yy,x,1)-runX(yy,x,-1))/Math.max(1,tx1-tx0)};
+        const below=edge(tx0)&&edge(tx1)&&(yb<0||ybx()>.7);
+        if(below&&(yb>0||headerEmpty)&&ink(tx0,cb+2,tx1,ye-2)>=Math.max(15,lh)){let tt=cb,bb=ye;const stp=Math.max(2,Math.round(lh*.35));while(bb<ye+lh*1.2&&ink(tx0,bb,tx1,bb+stp)>=2)bb+=stp;while(tt>cb-lh*.6&&ink(tx0,tt-stp,tx1,tt)>=2)tt-=stp;
+          push(tx0,tt-lh*.15,tx1,bb+lh*.2,ls.some(l=>l.kind==='name')?'name':'sid')}
+        else if(headerEmpty)seg(ls[ls.length-1].x1+lh*.12,Math.min(tx1,ls[ls.length-1].x1+lh*7),ls[ls.length-1].kind)}
+    }else{// 밑줄·괄호 양식
+      gaps.forEach(([a,b,k])=>{if(hasInk(a,b))seg(a,b,k)});
+      const l=ls[ls.length-1],col=x=>ink(x,by0,x+3,by1)>=3;let first=-1,last=-1,gap=0;const x0r=l.x1+lh*.12,lim=Math.min(W-2,l.x1+W*.55);
+      for(let x=Math.round(x0r);x<lim;x++){if(col(x)){if(first<0){if(x>l.x1+lh*9)break;first=x}last=x;gap=0}else if(first>=0&&++gap>lh*3)break}
+      if(first>=0&&hasInk(first,last+3))seg(x0r,last+lh,l.kind);else seg(x0r,Math.min(lim,x0r+lh*7),l.kind);
+      const l0=ls[0];let f=-1,e=-1,g=0;const xs=l0.x0-lh*.12;for(let x=Math.round(xs);x>1;x--){if(col(x-3)){if(f<0){if(x<l0.x0-lh*2.4)break;f=x}e=x-3;g=0}else if(f>=0&&++g>lh*1.6)break}
+      if(f>=0&&hasInk(e,f))seg(Math.max(0,e-lh*.5),xs,l0.kind)}
+  });
+  return{boxes,labs:labs.map(l=>({s:l.s,x:l.x0/W,y:l.y0/H,w:(l.x1-l.x0)/W,h:(l.y1-l.y0)/H}))}}
+async function fieldPass(st,list,rot,onStep){
+  st.fld=st.fld||[];const todo=list.filter(i=>!(st.fld[i]&&st.fld[i].rot===rot));if(!todo.length)return;
+  await loadOcrLib();
+  const nw=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));const sch=Tesseract.createScheduler();
+  const ws=await Promise.all(Array.from({length:nw},()=>Tesseract.createWorker('kor',1,{workerPath:OCR_BASE+'worker.min.js',corePath:OCR_BASE+'core',langPath:OCR_BASE+'lang',gzip:true,logger:()=>{}})));
+  for(const w of ws)await w.setParameters({tessedit_pageseg_mode:'11'});ws.forEach(w=>sch.addWorker(w));
+  let next=0;
+  const one=async i=>{const {p,vp}=await pageView(st,i,FLD_SC,rot);const c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);
+    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);await p.render({canvasContext:ctx,viewport:vp}).promise;
+    const W=c.width,H=c.height,d=ctx.getImageData(0,0,W,H),q=d.data,g=new Uint8Array(W*H),hist=new Uint32Array(256);
+    for(let k=0,j=0;k<q.length;k+=4,j++){const v=(q[k]*3+q[k+1]*6+q[k+2])/10|0;g[j]=v;hist[v]++}
+    let acc=0,bg=255;for(let v=255;v>=0;v--){acc+=hist[v];if(acc>=W*H*.4){bg=v;break}}
+    const tInk=Math.min(190,bg*.8),tOcr=Math.min(170,bg-45),B=new Uint8Array(W*H);
+    for(let j=0;j<g.length;j++)B[j]=g[j]<tInk?1:0;
+    const L=lineMask(B,W,H,Math.round(W*.05),Math.round(H*.026));
+    for(let j=0,k=0;j<g.length;j++,k+=4){const v=(g[j]<tOcr&&!L[j])?0:255;q[k]=q[k+1]=q[k+2]=v}
+    ctx.putImageData(d,0,0);
+    const r=await sch.addJob('recognize',c,{},{blocks:true});const words=[];
+    (r.data.blocks||[]).forEach(b=>(b.paragraphs||[]).forEach(pp=>(pp.lines||[]).forEach(l=>(l.words||[]).forEach(x=>words.push({t:x.text,x:x.bbox.x0,y:x.bbox.y0,w:x.bbox.x1-x.bbox.x0,h:x.bbox.y1-x.bbox.y0,c:x.confidence})))));
+    const f=fieldBoxes(B,W,H,words,L);st.fld[i]={rot,boxes:f.boxes,labs:f.labs};c.width=c.height=0;onStep&&onStep()};
+  try{await Promise.all(Array.from({length:nw*2},async()=>{while(next<todo.length){const i=todo[next++];await one(i)}}))}finally{await sch.terminate()}
+}
+const fldOf=i=>useFld()&&S.fld&&S.fld[i]&&S.fld[i].rot===(+$('#rot').value)?S.fld[i].boxes:[];
+const fldCount=()=>{const n=S.doc?S.doc.numPages:0;let k=0;for(let i=0;i<n;i++)k+=fldOf(i).filter(b=>!b.off).length;return k};
+function fldMissingGroups(){if(!useFld()||!S.doc)return[];const g=scanStarts().length,out=[];for(let k=0;k<g;k++){const [a,z]=grpRange(k);let ok=false;for(let i=a;i<z&&!ok;i++)if(fldOf(i).some(b=>!b.off))ok=true;if(!ok)out.push(k)}return out}
+
+/* 이름표 글자를 못 읽은 쪽: 같은 양식(학생마다 같은 번째 쪽)의 다른 학생 쪽에서 찾은 칸을 위치를 맞춰 빌려 쓴다 */
+function fldBorrow(n){if(!useFld()||!S.fld)return;const rot=+$('#rot').value,byK={};
+  for(let i=0;i<n;i++){const f=S.fld[i];if(f&&f.rot===rot)f.boxes=f.boxes.filter(b=>!b.borrow);(byK[kOf(i)]=byK[kOf(i)]||[]).push(i)}
+  const ov=(a,b)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+  Object.values(byK).forEach(list=>{const cnt=i=>S.fld[i]&&S.fld[i].rot===rot?S.fld[i].boxes.length:0;const has=list.filter(i=>cnt(i)>0);if(has.length<2||has.length<list.length*.5)return;
+    const fr={};has.forEach(i=>{fr[cnt(i)]=(fr[cnt(i)]||0)+1});const mx=+Object.keys(fr).sort((a,b)=>fr[b]-fr[a]||b-a)[0],best=has.filter(i=>cnt(i)===mx);if(best.length<2)return;
+    list.forEach(i=>{const f=S.fld[i];if(!f||f.rot!==rot||cnt(i)>=mx)return;const oi=S.flagOff&&S.flagOff[i];
+      let j=best[0],bd=1e9;best.forEach(h=>{const d=Math.abs(h-i);if(d<bd){bd=d;j=h}});const oj=S.flagOff&&S.flagOff[j];
+      const dx=oi&&oj?(oi.off.x-oj.off.x)/oi.G.W:0,dy=oi&&oj?(oi.off.y-oj.off.y)/oi.G.H:0,mx2=.012,my=.008;
+      const add=S.fld[j].boxes.map(b=>({x:Math.max(0,b.x+dx-mx2),y:Math.max(0,b.y+dy-my),w:b.w+2*mx2,h:b.h+2*my,kind:b.kind,fld:true,borrow:true})).filter(b=>!f.boxes.some(o=>ov(o,b)>b.w*b.h*.85));
+      f.boxes=f.boxes.concat(add)})})}
+
 /* ---------- scan ---------- */
 let tpl={};let scanRot=0;
-try{const s=JSON.parse(localStorage.getItem('mask-template')||'null');if(s&&s.boxes){tpl=s.boxes;$('#per').value=s.per||4;$('#rot').value=s.rot||0;$('#varPer').checked=!!s.vary;$('#scanOcr').checked=!!s.ocr}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('mask-template')||'null');if(s&&s.boxes){tpl=s.boxes;$('#per').value=s.per||4;$('#rot').value=s.rot||0;$('#varPer').checked=!!s.vary;$('#scanOcr').checked=!!s.ocr;if($('#scanFld'))$('#scanFld').checked=s.fld!==false}}catch(e){}
 $('#varNote').hidden=!$('#varPer').checked;
-function saveTplLocal(){try{localStorage.setItem('mask-template',JSON.stringify({per:+$('#per').value,rot:+$('#rot').value,vary:isVar(),ocr:$('#scanOcr').checked,boxes:tpl}))}catch(e){}updTplInfo()}
+function saveTplLocal(){try{localStorage.setItem('mask-template',JSON.stringify({per:+$('#per').value,rot:+$('#rot').value,vary:isVar(),ocr:$('#scanOcr').checked,fld:useFld(),boxes:tpl}))}catch(e){}updTplInfo()}
 function updTplInfo(){const n=Object.values(tpl).reduce((a,b)=>a+b.length,0);$('#tplInfo').textContent=n?`지정된 칸 ${n}개 (${isVar()?'학생마다 쪽수 다름':'학생당 '+$('#per').value+'쪽 기준'})`:'지정된 칸 없음';$('#tplSave').disabled=!n}
 updTplInfo();
 function fillOrderDefault(){if(!$('#order').value.trim())$('#order').value=roster.map(r=>r.code).join('\n')}
@@ -13118,7 +13263,7 @@ function grpRange(g){const st=scanStarts(),n=S.doc?S.doc.numPages:0;return[st[g]
 function scanBoxes(i){const k=kOf(i);const list=tplMatches(i).filter(m=>m.k===k).map(m=>m.b).concat(tplMatches(i).filter(m=>m.k!==k).map(m=>m.b));
   if(k===0&&list.length){const code=orderList()[grpOf(i)]||'';list[0].label=code}
   const d=S.det&&S.det[i];if(d&&d.qr&&d.rot===(+$('#rot').value)){const c=qrToCode(d.qr.data);list.push({...d.qr.box,label:typeof c==='string'?c:'',qr:true})}
-  return list.concat(autoOf(i).filter(b=>!b.off).map(b=>({...b,label:''})),(S.pages[i]&&S.pages[i].manual||[]))}
+  const code=orderList()[grpOf(i)]||'';return list.concat(autoOf(i).filter(b=>!b.off).map(b=>({...b,label:b.fld&&b.kind==='name'?code:''})),(S.pages[i]&&S.pages[i].manual||[]))}
 $('#scanFile').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const f=fs[0];alertTarget=$('#scanMsg');$('#scanPdf').disabled=true;
   try{let data,name=f.name;S.src=[];
     const isImg=x=>/^image\//.test(x.type)||/\.(jpe?g|png|webp)$/i.test(x.name),bad=fs.filter(x=>!isImg(x)&&!/\.pdf$/i.test(x.name)&&x.type!=='application/pdf');
@@ -13133,11 +13278,12 @@ $('#scanFile').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)ret
     else{msg($('#scanMsg'),fs.length+'개 파일을 합치는 중입니다…',true);const out=await PDFLib.PDFDocument.create();let start=0;
       for(const x of fs){const src=await PDFLib.PDFDocument.load(await x.arrayBuffer(),{ignoreEncryption:true});const pages=await out.copyPages(src,src.getPageIndices());pages.forEach(pg=>out.addPage(pg));S.src.push({start,count:pages.length});start+=pages.length}
       data=await out.save();name='스캔_'+fs.length+'개파일.pdf';if(!isVar()){$('#varPer').checked=true;$('#varNote').hidden=false;$('#per').disabled=true}}
-    S.doc=await pdfDoc({data}).promise;S.name=name;S.pages=[];S.det=[];S.starts=null;S.startOverride={};S.flagsRaw=[];S.flagDone={};S.ocr=[];S.ocrAuto=null;S.orderManual={};if(roster.length)$('#order').value=roster.map(r=>r.code).join('\n');
+    S.doc=await pdfDoc({data}).promise;S.name=name;S.pages=[];S.det=[];S.starts=null;S.startOverride={};S.flagsRaw=[];S.flagDone={};S.ocr=[];S.ocrAuto=null;S.fld=[];S.fldOk=false;S.orderManual={};if(roster.length)$('#order').value=roster.map(r=>r.code).join('\n');
     $('#scanTitle').textContent=S.src.length>1?fs.length+'개 파일 (파일 1개 = 학생 1명)':fs.length>1?'사진 '+fs.length+'장 (사진 1장 = 1쪽)':maskName(f.name);$('#scanRun').disabled=false;await rerunScan();
   }catch(err){msg($('#scanMsg'),'PDF를 열지 못했습니다: '+err.message,false)}};
 ['per','rot','scanQ'].forEach(id=>$('#'+id).onchange=()=>{saveTplLocal();if(S.doc)rerunScan()});
 $('#scanOcr').onchange=()=>{saveTplLocal();if(S.doc)rerunScan()};
+$('#scanFld').onchange=()=>{saveTplLocal();if(S.doc)rerunScan()};
 $('#varPer').onchange=()=>{$('#varNote').hidden=!isVar();$('#per').disabled=isVar();S.starts=null;saveTplLocal();if(S.doc)rerunScan()};$('#per').disabled=isVar();
 $('#order').onchange=()=>{if(S.doc)rerunScan()};
 const QR_PREFIX='SMASK:';
@@ -13169,6 +13315,7 @@ async function computeStarts(n){
   S.startsBad=false;
   if(S.src&&S.src.length>1){st=S.src.map(x=>x.start)}
   else if(qrPages.length){st=[0,...qrPages]}
+  else if(!nb&&useFld()&&(()=>{const fp=[];for(let i=0;i<n;i++)if(fldOf(i).length)fp.push(i);return fp.length>=2&&fp.length<n})()){st=[0];for(let i=1;i<n;i++)if(fldOf(i).length)st.push(i)}
   else if(hasOcr(0)&&headOf(0).t){const h0=headOf(0).t;st=[0];for(let i=1;i<n;i++)if(hasOcr(i)&&bgSim(headOf(i).t,h0)>=HEAD_SIM)st.push(i)}
   else if(nb){const ink=[];for(let i=0;i<n;i++)ink[i]=await inkIn(S.det[i],nb);const ref=ink[0];
     const sig=[];for(let i=0;i<n;i++)sig[i]=await bandSig(S.det[i],nb,i?sig[0]:null);
@@ -13228,7 +13375,7 @@ function ocrFind(i){
   });
   return{boxes,who}}
 function ocrAll(n){if(S.ocrAuto&&S.ocrAuto.n===n)return;S.ocrAuto={n,boxes:[],who:[]};for(let i=0;i<n;i++){const f=ocrFind(i);S.ocrAuto.boxes[i]=f.boxes;S.ocrAuto.who[i]=f.who}}
-const autoOf=i=>useOcr()&&S.ocrAuto&&S.ocrAuto.boxes[i]||[];
+const autoOf=i=>(useOcr()&&S.ocrAuto&&S.ocrAuto.boxes[i]||[]).concat(fldOf(i));
 const clean=t=>String(t||'').replace(/[^가-힣]/g,'');
 function anchorsFor(i,b){const o=S.ocr&&S.ocr[i];if(!o)return[];return o.words.filter(w=>w.c>=60&&clean(w.t).length>=2&&w.y>=b.y-.03&&w.y<=b.y+b.h).map(w=>({t:clean(w.t),y:w.y})).slice(0,16)}
 function tplMatches(i){const k=kOf(i),out=[];
@@ -13317,18 +13464,19 @@ async function rerunScan(){return withLock(rerunScanInner)}
 async function rerunScanInner(){
   S.qrOk=false;const n=S.doc.numPages,per=Math.max(1,+$('#per').value||1),rot=+$('#rot').value,prog=$('#scanProg');prog.hidden=false;prog.max=2*n;prog.value=0;$('#scanRun').disabled=true;$('#scanPdf').disabled=true;
   for(let i=0;i<n;i++){await detectPage(i,rot);prog.value=i+1}
+  S.fldOk=false;if(useFld()){const todo=Array.from({length:n},(_,i)=>i).filter(i=>!(S.fld&&S.fld[i]&&S.fld[i].rot===rot));if(todo.length){prog.max+=todo.length;msg($('#scanMsg'),'학번·이름 칸을 찾는 중입니다… (처음에는 1~2분 걸려요)',true);try{await fieldPass(S,todo,rot,()=>{prog.value++})}catch(err){msg($('#scanMsg'),err.message,false)}}}
   if(useOcr()){const todo=Array.from({length:n},(_,i)=>i).filter(i=>!(S.ocr&&S.ocr[i]&&S.ocr[i].rot===rot&&S.ocr[i].hw)).length;if(todo){prog.max=2*n+2*todo;let d=0;msg($('#scanMsg'),'글자를 읽는 중입니다… (처음에는 1~2분 더 걸려요)',true);
     try{await ocrPages(Array.from({length:n},(_,i)=>i),rot,3,()=>{prog.value=n+(++d)},'full');await ocrPages(Array.from({length:n},(_,i)=>i),rot,11,()=>{prog.value=n+(++d)},'head')}catch(err){$('#scanOcr').checked=false;msg($('#scanMsg'),err.message,false)}}}
   await computeStarts(n);if(roster.length)padOrder(scanStarts().length);
   if(useOcr()){try{const fp=scanStarts();const left=fp.filter(i=>S.ocr&&S.ocr[i]&&!S.ocr[i].p3).length;if(left){prog.max+=left;msg($('#scanMsg'),'학생 첫 쪽의 글자를 한 번 더 읽는 중입니다…',true);await ocrPages(fp,rot,11,()=>{prog.value++},'merge')}}catch(err){msg($('#scanMsg'),err.message,false)}if(useOcr())ocrAll(n)}
   applyQrOrder(n,per);
-  await computeFlags(n);S.flagOk=false;
+  await computeFlags(n);S.flagOk=false;fldBorrow(n);
   S.urls.forEach(u=>URL.revokeObjectURL(u));S.urls=[];S.pages=Array.from({length:n},(_,i)=>({manual:(S.pages[i]&&S.pages[i].manual)||[]}));
   for(let i=0;i<n;i++){await refreshPage(S,i,'scan');prog.value=prog.max-n+i+1}
   prog.hidden=true;$('#scanRun').disabled=false;$('#scanPdf').disabled=false;
-  const groups=scanStarts().length,codes=orderList().length,qrN=(S.qrHit||[]).filter(Boolean).length,hasBox=Object.values(tpl).some(a=>a&&a.length)||qrN>0;
+  const groups=scanStarts().length,codes=orderList().length,qrN=(S.qrHit||[]).filter(Boolean).length,fN=fldCount(),fMiss=fN?fldMissingGroups().length:0,hasBox=Object.values(tpl).some(a=>a&&a.length)||qrN>0||fN>0;
   $('#scanStat').textContent=`${n}쪽 · 학생 ${groups}명분`+(isVar()?' (쪽수 다름)':'')+(qrN?` · QR ${qrN}명 인식`:'');
-  msg($('#scanMsg'),(!isVar()&&n%per)?`전체 ${n}쪽이 학생당 ${per}쪽으로 나누어떨어지지 않습니다. 쪽수를 확인하세요.`:(codes&&codes!==groups?`학생 ${groups}명분인데 순서 목록에는 코드가 ${codes}개입니다.`:(hasBox?(qrN?`QR 이름표로 ${qrN}명을 자동으로 맞췄습니다. 학생 순서 확인에서 나머지를 확인하세요.`:'칸 위치를 모든 학생에게 적용했습니다. 학생 순서 확인에서 이름과 코드가 맞는지 보세요.'):'첫 학생의 각 쪽을 눌러 가릴 칸을 지정하세요.')),!(!isVar()&&n%per)&&!(codes&&codes!==groups)&&hasBox);
+  msg($('#scanMsg'),(!isVar()&&n%per)?`전체 ${n}쪽이 학생당 ${per}쪽으로 나누어떨어지지 않습니다. 쪽수를 확인하세요.`:(codes&&codes!==groups?`학생 ${groups}명분인데 순서 목록에는 코드가 ${codes}개입니다.`:(hasBox?(qrN?`QR 이름표로 ${qrN}명을 자동으로 맞췄습니다. 학생 순서 확인에서 나머지를 확인하세요.`:(fN&&!Object.values(tpl).some(a=>a&&a.length)?`손으로 쓴 학번·이름 칸 ${fN}곳을 자동으로 찾아 가렸습니다.`+(fMiss?` 학생 ${fMiss}명은 칸을 찾지 못했어요(빨간 테두리). 그 쪽을 열어 이름 칸을 끌어서 그리세요.`:' 미리보기에서 빠진 곳이 없는지 확인하세요.'):'칸 위치를 모든 학생에게 적용했습니다. 학생 순서 확인에서 이름과 코드가 맞는지 보세요.')):'첫 학생의 각 쪽을 눌러 가릴 칸을 지정하세요.')),!(!isVar()&&n%per)&&!(codes&&codes!==groups)&&hasBox&&!fMiss);
   if(isVar()&&S.startsBad&&(tpl[0]||[]).length)msg($('#scanMsg'),'새 학생이 시작되는 쪽을 찾지 못했어요. 각 학생 첫 쪽을 열어 "이 쪽부터 새 학생"을 체크하세요.',false);
   else if(isVar()&&(S.flagHetero||0)>0&&(tpl[0]||[]).length)msg($('#scanMsg'),'학생마다 양식이 달라요. 편집 창의 "학생 첫 쪽만 넘기기"로 이름 칸을 확인하세요.',false);
   if(isVar()&&!(tpl[0]||[]).length&&!qrN)msg($('#scanMsg'),'학생마다 쪽수가 다른 경우: 첫 쪽을 눌러 이름 칸을 지정하면 학생이 바뀌는 쪽을 자동으로 찾습니다.',false);
@@ -13349,10 +13497,11 @@ async function renderOrderCheck(){
   const rows=[];
   for(let g=0;g<groups;g++){
     const [ga,gz]=grpRange(g);let pi=ga,b=null,qrPage=-1;for(let i=ga;i<gz;i++){const d=S.det[i];if(d&&d.qr){qrPage=i;break}}
-    if(ks.length){pi=ga+ks[0];b=tpl[ks[0]][0]}else if(qrPage>=0){pi=qrPage;b=S.det[qrPage].qr.box}else b={x:0,y:0,w:1,h:.22};
+    let fb=null;if(!ks.length&&qrPage<0)for(let i=ga;i<gz&&!fb;i++){const bs=fldOf(i).filter(x=>!x.off);const nm=bs.find(x=>x.kind==='name')||bs[0];if(nm)fb={i,b:{x:Math.max(0,Math.min(...bs.map(x=>x.x))-.02),y:Math.max(0,Math.min(...bs.map(x=>x.y))-.01),w:0,h:0},bs}}
+    if(ks.length){pi=ga+ks[0];b=tpl[ks[0]][0]}else if(qrPage>=0){pi=qrPage;b=S.det[qrPage].qr.box}else if(fb){pi=fb.i;const x1=Math.min(1,Math.max(...fb.bs.map(x=>x.x+x.w))+.02),y1=Math.min(1,Math.max(...fb.bs.map(x=>x.y+x.h))+.01);b={x:fb.b.x,y:fb.b.y,w:x1-fb.b.x,h:y1-fb.b.y}}else b={x:0,y:0,w:1,h:.22};
     if(pi>=gz)pi=ga;
     const src=await cropThumb(S.det[pi],b);const c=ord[g]||'';const dup=c&&cnt[c]>1;
-    const tag=dup?'<span class="oc-tag dup">코드 중복</span>':(S.qrHit&&S.qrHit[g]?'<span class="oc-tag qr">QR로 확인</span>':S.ocrHit&&S.ocrHit[g]?'<span class="oc-tag qr">글자로 확인</span>':(S.qrBad&&S.qrBad[g]?'<span class="oc-tag dup">명단에 없는 QR</span>':'<span class="oc-tag me">직접 확인</span>'));
+    const tag=dup?'<span class="oc-tag dup">코드 중복</span>':(S.qrHit&&S.qrHit[g]?'<span class="oc-tag qr">QR로 확인</span>':S.ocrHit&&S.ocrHit[g]?'<span class="oc-tag qr">글자로 확인</span>':(fldCount()&&fldMissingGroups().includes(g)&&!ks.length?'<span class="oc-tag dup">이름 칸 못 찾음</span>':S.qrBad&&S.qrBad[g]?'<span class="oc-tag dup">명단에 없는 QR</span>':'<span class="oc-tag me">직접 확인</span>'));
     rows.push(`<div class="oc-row${dup?' bad':''}"><span class="oc-n">학생 ${g+1}<br>${gz-ga>1?(ga+1)+'~'+gz+'쪽':(ga+1)+'쪽'}</span>${src?`<button type="button" class="oc-view" data-p="${pi}" title="크게 보기"><img alt="학생 ${g+1}의 이름 칸. 누르면 크게 보기" src="${src}"></button>`:'<span></span>'}<select data-g="${g}" aria-label="학생 ${g+1}의 코드"><option value="">코드 고르기</option>${roster.map(r=>`<option value="${esc(r.code)}"${r.code===c?' selected':''}>${esc(r.code)} · ${esc(r.name)}${r.ban?' ('+esc(r.ban)+'반 '+esc(r.no)+'번)':''}</option>`).join('')}</select>${tag}</div>`);
   }
   const fpN=flaggedPages().length;const qrN=(S.qrHit||[]).filter(Boolean).length+(S.ocrHit||[]).filter(Boolean).length,dupN=Object.values(cnt).filter(v=>v>1).length,empty=Array.from({length:groups},(_,g)=>ord[g]).filter(c=>!c).length;
@@ -13428,7 +13577,7 @@ async function refreshPage(st,i,kind){
   card.querySelector('img').src=st.urls[i];card.querySelector('b').textContent=(i+1)+'쪽';
   let note='';
   if(isRep){note=boxes.filter(b=>!b.off).length+'곳';const T=terms();card.classList.toggle('warn',T.some(t=>st.pages[i].text.replace(/[\s\u0001]/g,'').includes(t.s)))}
-  else{const g=grpOf(i);if(scanStarts()[g]===i){note=orderList()[g]||'';card.classList.add('start')}else card.classList.remove('start');const fl=flagsFor(i).length;card.classList.toggle('flag',fl>0);if(fl)note=(note?note+' · ':'')+'확인 필요'}
+  else{const g=grpOf(i);if(scanStarts()[g]===i){note=orderList()[g]||'';card.classList.add('start')}else card.classList.remove('start');const fl=flagsFor(i).length;card.classList.toggle('flag',fl>0);if(fl)note=(note?note+' · ':'')+'확인 필요';const miss=fldCount()>0&&scanStarts()[g]===i&&fldMissingGroups().includes(g)&&!Object.values(tpl).some(a=>a&&a.length)&&!(S.pages[i].manual||[]).length;card.classList.toggle('warn',miss);if(miss)note=(note?note+' · ':'')+'이름 칸 못 찾음'}
   card.querySelector('span').textContent=note;
 }
 
@@ -13685,7 +13834,7 @@ const guide=`
 </div>
 <details class="g-more"><summary>단계별 자세한 설명 펼치기</summary><ol>
 <li><b>명단 넣기</b>: 나이스에서 생기부 일괄 입력용 엑셀(.xlsx, .cell)을 내려받아 넣으면 학생마다 S01, S02… 코드가 붙어요. 여러 반은 한 반씩 차례로 넣으면 코드가 이어 붙어요.</li>
-<li><b>PDF 가리기</b>: 평가 플랫폼 리포트처럼 글자가 선택되는 PDF는 자동으로 찾아 가리고, 손글씨 스캔은 첫 학생의 이름 칸을 한 번 그리면 모든 학생에게 똑같이 적용돼요. 손글씨는 글자를 읽을 수 없어서 <b>학생 순서 확인</b> 화면에서 이름 사진과 코드를 눈으로 맞춰요. 답안지를 <b>번호순으로 걷어서</b> 스캔하면 대부분 처음부터 맞아 있어요. 번호순으로 걷기 어렵다면 ①번 탭의 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 나눠 주면 자동으로 맞춰집니다.</li>
+<li><b>PDF 가리기</b>: 평가 플랫폼 리포트처럼 글자가 선택되는 PDF는 자동으로 찾아 가리고, 손글씨 스캔은 인쇄된 "학번·이름·성명" 글자 옆(또는 아래)에 손으로 쓴 칸을 자동으로 찾아 가리고, 못 찾은 칸은 첫 학생에게 한 번 그리면 모든 학생에게 똑같이 적용돼요. 손글씨는 글자를 읽을 수 없어서 <b>학생 순서 확인</b> 화면에서 이름 사진과 코드를 눈으로 맞춰요. 답안지를 <b>번호순으로 걷어서</b> 스캔하면 대부분 처음부터 맞아 있어요. 번호순으로 걷기 어렵다면 ①번 탭의 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 나눠 주면 자동으로 맞춰집니다.</li>
 <li><b>AI로 문장 받기</b>: ③번 탭에서 항목·과목·역량을 고르면 기재요령 규칙이 들어간 프롬프트가 완성돼요. 가린 PDF와 함께 AI에 붙여 넣으세요.</li>
 <li><b>실명 넣기</b>: 빈 나이스 엑셀과 AI 결과를 넣고 "맞춰 보기"를 누르면 학생별 문장과 바이트 수가 보여요.</li>
 <li><b>나이스 업로드</b>: 받은 엑셀을 그대로 올리고, 몇 명만 열어 이름과 문장이 맞는지 확인하세요.</li>
@@ -13786,8 +13935,8 @@ report:{kind:1,h:'② 가리기 · 글자로 된 파일',goal:'PDF·한글·워�
  do:[['1','<b>파일 넣기</b>에 PDF·한글·워드 파일을 넣어요.'],['2','<b>가리기 시작</b>을 누르고 미리보기를 확인해요.'],['3','<b>가린 PDF 저장</b>(한글·워드는 <b>가린 파일 저장</b>)을 눌러요.']],
  get:'가린 파일. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
  more:['한글(hwp·hwpx)·워드(docx) 파일은 <b>가리기 시작</b> 없이 바로 가려져요. 오른쪽에서 확인하고 저장하세요. 사진은 손글씨 스캔 · 사진 쪽에서 가려요.','PDF는 여러 개를 한꺼번에 골라도 돼요(Ctrl을 누른 채 선택).','처리하는 동안에는 이 창(탭)을 닫지 마세요. 다른 탭을 보는 건 괜찮아요.','미리보기에서 빠진 곳은 쪽을 눌러 끌어서 상자를 더 그리고, 잘못 가린 상자는 눌러서 지워요. <b>모든 쪽 같은 자리</b>를 고르고 그리면 모든 쪽에 한 번에 적용돼요.','사진처럼 저장된 리포트는 글자를 읽을 수 없어 자동으로 못 찾아요. 이럴 땐 안내에 나오는 <b>손글씨 스캔 방식으로 열기</b>를 누르면 이름 칸 위치 지정과 학생 순서 확인으로 가릴 수 있어요.','본문에 학생이 쓴 친구 별명 등은 자동으로 안 잡힐 수 있어요.','<b>코드로 바꾼 텍스트 저장</b>도 있어요. AI가 PDF를 잘 못 읽으면 이 텍스트를 대신 올리세요.']},
-scan:{kind:1,h:'② PDF 가리기 · 손글씨 스캔 PDF',goal:'스캔한 답안지에서 이름·학번 칸의 위치를 한 번 정해 모든 학생에게 똑같이 가립니다.',why:'<b>추천</b> 답안지를 <b>번호순으로 걷어서</b> 스캔하세요. 그러면 학생 순서가 처음부터 명단과 같아서, 학생 순서 확인은 훑어보기만 하면 됩니다.',
- do:[['1','PDF를 넣고 <b>학생 한 명당 쪽수</b>를 맞춰요.'],['2','첫 쪽을 눌러 이름 칸을 <b>끌어서</b> 지정해요.'],['3','<b>학생 순서 확인</b>에서 이름과 코드를 맞춰요.'],['4','<b>확인 필요</b> 쪽을 본 뒤 <b>가린 PDF 저장</b>을 눌러요.']],
+scan:{kind:1,h:'② PDF 가리기 · 손글씨 스캔 PDF',goal:'스캔한 답안지에서 인쇄된 학번·이름 칸을 자동으로 찾아 가리고, 빠진 칸은 한 번 그리면 모든 학생에게 똑같이 가립니다.',why:'<b>추천</b> 답안지를 <b>번호순으로 걷어서</b> 스캔하세요. 그러면 학생 순서가 처음부터 명단과 같아서, 학생 순서 확인은 훑어보기만 하면 됩니다.',
+ do:[['1','PDF를 넣고 <b>학생 한 명당 쪽수</b>를 맞춰요.'],['2','인쇄된 <b>학번·이름</b> 칸은 자동으로 가려요. 빠진 칸만 쪽을 눌러 <b>끌어서</b> 그려요.'],['3','<b>학생 순서 확인</b>에서 이름과 코드를 맞춰요.'],['4','<b>확인 필요</b> 쪽을 본 뒤 <b>가린 PDF 저장</b>을 눌러요.']],
  get:'가린 답안 PDF. ③단계에서 AI에 올릴 파일이에요.',next:'다음: ③ AI 프롬프트',go:'prompt',
  more:['학생마다 쪽수가 다르면 <b>학생마다 쪽수가 달라요</b>를 체크하세요. 컴퓨터로 친 보고서가 섞여 있으면 <b>컴퓨터로 친 글자도 읽기</b>도 켜세요.','학생 순서 확인에서는 이름 사진을 보고 틀린 줄만 바꾸면 돼요. 사진을 누르면 크게 보여요.','주황 점선 <b>확인 필요</b>는 다른 학생들이 비워 둔 자리에 글씨가 있는 쪽이에요. 넘겨보며 이름이면 가리세요.','처리하는 동안에는 이 창(탭)을 닫지 마세요. 다른 탭을 보는 건 괜찮아요.','번호순으로 걷기 어렵다면 ①번 탭의 <b>학생별 평가지 만들기</b>로 이름과 QR이 인쇄된 평가지를 나눠 주세요. 걷은 순서가 섞여도 자동으로 맞춰져요.','모둠원·평가자 이름 칸도 함께 지정할 수 있어요.','옆으로 누운 스캔은 <b>페이지 돌리기</b>를 골라요.','<b>칸 위치 저장(.json)</b>을 해 두면 같은 양식은 다음에 바로 불러올 수 있어요.']},
 prompt:{h:'③ AI 프롬프트',goal:'가린 PDF와 함께 AI에 붙여 넣을 프롬프트를 만들고, AI에게서 "코드: 문장" 목록을 받습니다.',
