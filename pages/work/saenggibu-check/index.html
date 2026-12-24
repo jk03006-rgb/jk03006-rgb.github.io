@@ -102,6 +102,18 @@ header.top #bXls{background:var(--gold);color:#3b2900}
 .bulbs{display:flex;gap:7px;justify-content:space-between;flex:1;min-width:240px;border-top:2px solid #6d9095;padding:0 4px}
 .bulbs i{flex:1;max-width:15px;height:20px;border-radius:40% 40% 50% 50%;margin-top:-1px;background:#3a626c}
 .bulbs i.on:nth-child(4n+1){background:#ff8193}.bulbs i.on:nth-child(4n+2){background:#ffd36e}.bulbs i.on:nth-child(4n+3){background:#8fe0b4}.bulbs i.on:nth-child(4n){background:#a8d8ff}
+.views{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--frost);border-radius:99px;padding:5px;margin-bottom:14px}
+.views button{border:0;background:none;border-radius:99px;padding:9px 8px;font-weight:700;color:#3f524c}
+.views button[aria-pressed=true]{background:var(--pine);color:#fff}
+.grp{background:var(--paper);border-radius:20px;margin-bottom:16px;padding:18px 24px 10px}
+.grp .gh{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding-bottom:12px}
+.grp .gh h3{font-size:20px}.grp .gh span{color:var(--sub);font-size:15px;margin-right:auto}
+.ln{display:grid;grid-template-columns:62px minmax(0,1.25fr) minmax(0,1fr) auto;gap:6px 18px;align-items:start;border-top:1px solid var(--frost);padding:12px 0}
+.ln .n{background:var(--okbg);color:var(--ok);font-weight:700;border-radius:99px;text-align:center;padding:1px 0}
+.ln .cx{font-size:16.5px;line-height:1.75}.ln .cx mark{padding:2px 3px;border-radius:5px;font-weight:700;color:inherit}
+.cx mark.r{background:#ffd3db;color:#8d1a30}.cx mark.y{background:var(--goldbg)}.cx mark.b{background:#cfe5f8}
+.ln .fx{color:var(--ok);font-weight:700}.ln small{display:block;color:var(--sub);font-size:14px;line-height:1.5}
+.ln .act{margin:0;flex-wrap:nowrap}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
 .lv{border:2px solid transparent;border-radius:18px;padding:12px 20px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:700;font-size:17px;line-height:1.4}
 .lv small{font-weight:400;font-size:14px;display:block}
@@ -167,7 +179,7 @@ dialog::backdrop{background:#0f2c36a6}
 #toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--night);color:#fff;padding:11px 24px;border-radius:99px;z-index:9;font-weight:700}
 #print{display:none}
 @media(max-width:1240px){.rec{grid-template-columns:1fr}.notes{padding:0 20px 22px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}}
-@media(max-width:860px){.hero{height:480px}.hero>svg{top:auto;height:250px}.hero .say{padding:48px 18px 0}.hero h2{font-size:34px;text-wrap:balance}.hero p{font-size:17px}.start{grid-template-columns:minmax(0,1fr);padding:0 16px 40px}.work{grid-template-columns:minmax(0,1fr)}.side{padding:0 16px}.roll{grid-template-columns:repeat(7,1fr);max-width:360px}.side .list{max-height:180px;overflow:auto}.desk{padding:0 16px 60px}header.top{padding:12px 16px}header.top .basis{width:100%;order:9;margin:0}header.top h1{margin-right:auto}.lv{padding:10px 12px;font-size:15px}.lv small{display:none}.lv b{font-size:26px}.txt{padding:12px 18px 20px}.rec .hd{padding:14px 18px 0}}
+@media(max-width:860px){.hero{height:480px}.hero>svg{top:auto;height:250px}.hero .say{padding:48px 18px 0}.hero h2{font-size:34px;text-wrap:balance}.hero p{font-size:17px}.start{grid-template-columns:minmax(0,1fr);padding:0 16px 40px}.work{grid-template-columns:minmax(0,1fr)}.side{padding:0 16px}.roll{grid-template-columns:repeat(7,1fr);max-width:360px}.side .list{max-height:180px;overflow:auto}.desk{padding:0 16px 60px}header.top{padding:12px 16px}header.top .basis{width:100%;order:9;margin:0}header.top h1{margin-right:auto}.lv{padding:10px 12px;font-size:15px}.lv small{display:none}.lv b{font-size:26px}.ln{grid-template-columns:52px minmax(0,1fr)}.ln .fxs,.ln .act{grid-column:2}.grp{padding:16px 16px 6px}.views button{font-size:14px;padding:8px 4px}.txt{padding:12px 18px 20px}.rec .hd{padding:14px 18px 0}}
 @media(max-width:480px){.levels{gap:6px}.lv{grid-template-columns:1fr;font-size:14px}.how,.dlg{padding:22px 18px}}
 @media print{body{background:#fff;font-size:10pt}body>*{display:none!important}#print{display:block!important}#print h1{font-size:14pt}#print table{width:100%;border-collapse:collapse;margin-top:8px}#print th,#print td{border:1px solid #888;padding:3px 5px;vertical-align:top;text-align:left}#print tr{break-inside:avoid}}
 </style>
@@ -213,8 +225,8 @@ dialog::backdrop{background:#0f2c36a6}
 <div id="work" class="work" hidden>
  <aside class="side"><div class="box"><h2 id="clsH">번호</h2><select id="cls" aria-label="반" hidden style="width:100%;margin-bottom:12px"></select><div class="roll" id="roll"></div></div>
  <div class="box"><h2>항목과 과목</h2><div class="list" id="places"></div></div><div class="box"><h2>지적 종류</h2><div class="list" id="cats"></div></div></aside>
- <main class="desk"><div class="prog" id="prog"></div><div class="levels" id="levels"></div>
- <div class="bar"><select id="view" aria-label="보기 방식"><option value="rec">문안으로 보기</option><option value="term">표현으로 모아 보기</option></select>
+ <main class="desk"><div class="prog" id="prog"></div><div class="views" id="view" role="group" aria-label="보기 방식"><button data-w="rec">문안으로 보기</button><button data-w="area">영역별로 모아 보기</button><button data-w="term">표현별로 모아 보기</button></div><div class="levels" id="levels"></div>
+ <div class="bar">
  <select id="state" aria-label="처리 상태"><option value="open">아직 처리하지 않은 것</option><option value="all">처리한 것까지 모두</option><option value="clean">지적이 없는 문안</option></select>
  <input type="search" id="q" placeholder="문안에서 찾기" aria-label="문안에서 찾기"><button class="btn" id="reset">조건 지우기</button><span class="cnt" id="cnt" aria-live="polite"></span></div>
  <div id="notices"></div><div id="out"></div></main>
@@ -546,10 +558,23 @@ function check(r, opt = {}) {
   pun(/ {2,}/g, '빈칸이 두 개 이상 이어집니다.', '한 칸으로'); pun(/[가-힣)] +[.,](?!\d)/g, '문장부호 앞에 빈칸이 있습니다.', '빈칸 삭제');
   pun(/(?<!\.)\.\.(?!\.)|,,/g, '문장부호가 두 번 찍혔습니다.', '하나만'); pun(/[가-힣],[가-힣]/g, '쉼표 뒤를 띄우지 않았습니다.', '쉼표 뒤 한 칸 띄우기');
   if (/^[ \t]/.test(t)) push({ id: 'lead', lv: 'b', cat: '문장부호', s: 0, e: 1, term: '맨 앞 빈칸', why: '문안 맨 앞에 빈칸이 있습니다.', fix: '빈칸 삭제', src: '한글 맞춤법' });
-  const odd = (n, name) => push({ id: 'pair' + name, lv: 'b', cat: '문장부호', term: name, why: `${name}의 짝이 맞지 않습니다.`, fix: '빠진 쪽 채우기', src: '한글 맞춤법' });
   const cnt = c => t.split(c).length - 1;
-  if (t.replace(/([A-Za-z])'([a-z])/g, '$1$2').split("'").length % 2 === 0) odd(1, '작은따옴표'); if (cnt('"') % 2) odd(1, '큰따옴표');
-  if (cnt('‘') !== cnt('’') && !/[A-Za-z]’[a-z]/.test(t)) odd(1, '작은따옴표'); if (cnt('“') !== cnt('”')) odd(1, '큰따옴표'); if (cnt('(') !== cnt(')')) odd(1, '괄호');
+  /* 짝이 빠진 따옴표·괄호의 자리 찾기 */
+  const lone = (o, c) => {
+    const out = []; let op = -1; const same = o === c;
+    for (let i = 0; i < t.length; i++) {
+      if (t[i] !== o && t[i] !== c || /[A-Za-z]/.test(t[i - 1] || '') && /[a-z]/.test(t[i + 1] || '')) continue;
+      const isOpen = same ? (/^$|[\s(,.~\-]/.test(t[i - 1] || '') && !/^$|\s/.test(t[i + 1] || '') || op < 0 && !/[가-힣A-Za-z0-9?!)]/.test(t[i - 1] || '')) : t[i] === o;
+      if (isOpen) { if (op >= 0) out.push(op); op = i; } else if (op >= 0) op = -1; else out.push(i);
+    }
+    if (op >= 0) out.push(op); return out;
+  };
+  for (const [o, c, name] of [["'", "'", '작은따옴표'], ['"', '"', '큰따옴표'], ['‘', '’', '작은따옴표'], ['“', '”', '큰따옴표'], ['(', ')', '괄호']]) {
+    if (o === c ? t.replace(/([A-Za-z])'([a-z])/g, '$1$2').split(o).length % 2 : cnt(o) === cnt(c)) continue;
+    const at = lone(o, c), i = at.length ? at[0] : -1, open = i >= 0 && /\S/.test(t[i + 1] || '') && (o !== c || /^$|[\s(,.~\-]/.test(t[i - 1] || ''));
+    let s = i, e = i + 1; if (i >= 0) { if (open && t[i] === o) while (e < t.length && e - i < 9 && !/\s/.test(t[e])) e++; else while (s > 0 && i - s < 8 && !/\s/.test(t[s - 1])) s--; } else s = e = 0;
+    push({ id: 'pair' + name, lv: 'b', cat: '문장부호', s, e, term: i >= 0 ? t.slice(s, e) : name, why: `${name}의 짝이 맞지 않습니다. ${i >= 0 ? '이 근처를 확인하세요.' : ''}`.trim(), fix: `빠진 ${name} 채우기`, src: '한글 맞춤법' });
+  }
   /* 조사, 률·율, 겹친 말 */
   const sb = (s, e, fix, why = '맞춤법을 확인하세요.') => push({ id: 'josa', lv: 'b', cat: '맞춤법', s, e, term: t.slice(s, e), why, fix, src: '한글 맞춤법' });
   for (const m of t.matchAll(/[가-힣]+/g)) {
@@ -730,6 +755,7 @@ const pick = (r, ex) => r.finds.filter(x => okF(x, ex));
 
 function draw() { shown = 25; side(); body(); }
 function side() {
+  document.querySelectorAll('#view button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === f.view));
   const worst = {}, pl = new Map(), ct = new Map(), lv = { r: 0, y: 0, b: 0 }, ns = new Set();
   for (const r of data.list) {
     if (!f.cls || r.cls === f.cls) ns.add(r.num);
@@ -761,10 +787,29 @@ function note(x) {
 function card({ r, xs }) {
   return `<article class="rec"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by ${r.bytes > r.limit || r.sum > 1500 ? 'over' : ''}">${r.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트${r.sum && r.sum !== r.bytes ? `, 1·2 합계 ${r.sum.toLocaleString()}` : ''}</span></div><div class="txt">${paint(r, xs)}</div><ul class="notes">${xs.map(note).join('') || '<li class="note b">지적한 내용이 없습니다.</li>'}</ul></article>`;
 }
+/* 영역별 모음: 자율, 진로, 행발, 동아리는 동아리별, 과세특은 과목별 */
+const GO = r => /^자율/.test(r.area) ? 0 : r.area === '진로활동' ? 1 : /^행동/.test(r.area) ? 2 : r.area === '동아리활동' ? 3 : 4;
+const GN = r => r.area === '동아리활동' ? '동아리활동: ' + ((r.text.match(/^\s*\(([^)\n]*)\)\s*\([\d.]+시간\)/) || [])[1] || '이름 없음') : r.area === '세특' ? '과세특: ' + r.place : r.area;
+function groups(rs) {
+  const m = new Map(); for (const o of rs) { const k = GN(o.r); if (!m.has(k)) m.set(k, { k, o: GO(o.r), xs: [] }); for (const x of o.xs) m.get(k).xs.push({ r: o.r, x }); }
+  return [...m.values()].map((g, i) => ({ ...g, i })).sort((a, b) => a.o - b.o || (a.o === 3 ? a.k.localeCompare(b.k, 'ko') : a.i - b.i));
+}
+const many = () => !f.cls && !$('cls').hidden, who1 = r => (many() ? r.cls + ' ' : '') + r.num + '번';
+const cut = (r, x) => { const a = Math.max(0, x.s - 16), b = Math.min(r.text.length, x.e + 16); return [(a ? '…' : '') + r.text.slice(a, x.s), r.text.slice(x.s, x.e), r.text.slice(x.e, b) + (b < r.text.length ? '…' : '')]; };
+let gs = [];
+function areaHtml(rs) {
+  gs = groups(rs);
+  return gs.map((g, i) => `<section class="grp"><div class="gh"><h3>${esc(g.k)}</h3><span>${new Set(g.xs.map(o => o.r.cls + o.r.num)).size}명, ${g.xs.length}곳</span><button class="btn" data-c="${i}">이 목록 복사</button></div>${g.xs.map(({ r, x }) => {
+    const c = x.e > x.s && x.e - x.s < 70 ? cut(r, x) : null;
+    return `<div class="ln note-l" data-h="${x.hash}"><span class="n">${esc(who1(r))}</span><div class="cx">${c ? `${esc(c[0])}<mark class="${x.lv}">${esc(c[1]).replace(/ /g, '&nbsp;')}</mark>${esc(c[2])}` : `<mark class="${x.lv}">${esc(x.term.length > 70 ? x.term.slice(0, 68) + '…' : x.term)}</mark>`}</div><div class="fxs"><span class="fx">${esc(x.fix)}</span><small>${esc(x.why)}</small></div><div class="act"><button data-a="fix" aria-pressed="${st(x) === 'fix'}">고침</button><button data-a="ok" aria-pressed="${st(x) === 'ok'}">문제없음</button></div></div>`; }).join('')}</section>`).join('');
+}
+const listText = g => `[${g.k}]\n` + g.xs.map(({ r, x }) => `- ${who1(r)}: ${x.e > x.s && x.e - x.s < 70 ? cut(r, x).join('') : x.term} → ${x.fix}`).join('\n');
+async function copy(t, m) { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast(m); }
 function body() {
   const rs = rows(), n = rs.reduce((a, o) => a + o.xs.length, 0);
   $('cnt').textContent = f.state === 'clean' ? `문안 ${rs.length}건` : `문안 ${rs.length}건에서 지적 ${n}개`;
   if (!rs.length) { $('out').innerHTML = '<div class="empty"><b>조건에 맞는 문안이 없습니다.</b><br>‘조건 지우기’를 누르거나 처리 상태를 바꿔 보세요.</div>'; return; }
+  if (f.view === 'area' && f.state !== 'clean') { $('out').innerHTML = areaHtml(rs); return; }
   if (f.view === 'term' && f.state !== 'clean') {
     const m = new Map(); for (const { r, xs } of rs) for (const x of xs) { if (!m.has(x.tkey)) m.set(x.tkey, { x, who: new Set(), c: 0 }); const o = m.get(x.tkey); o.c++; o.who.add(r.num); }
     const a = [...m.values()].sort((p, q) => RK[p.x.lv] - RK[q.x.lv] || q.c - p.c);
@@ -776,17 +821,19 @@ $('roll').onclick = e => { const n = +e.target.dataset.n; if (n) { f.num = f.num
 const tog = k => e => { const b = e.target.closest('button'); if (b) { f[k] = f[k] === b.dataset.v ? null : b.dataset.v; draw(); } };
 $('places').onclick = tog('place'); $('cats').onclick = tog('cat');
 $('levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.l; f.lv.has(k) ? f.lv.delete(k) : f.lv.add(k); draw(); };
-$('view').onchange = e => { f.view = e.target.value; f.term = null; draw(); }; $('state').onchange = e => { f.state = e.target.value; draw(); }; $('cls').onchange = e => { f.cls = e.target.value || null; f.num = null; draw(); };
+const setView = v => { const was = f.view; f.view = v; f.term = null; if (v === 'area' && was !== 'area') f.lv = new Set(['r', 'b']); else if (was === 'area' && v !== 'area') f.lv = new Set(['r', 'y', 'b']); };
+$('view').onclick = e => { const b = e.target.closest('button'); if (b) { setView(b.dataset.w); draw(); } }; $('state').onchange = e => { f.state = e.target.value; draw(); }; $('cls').onchange = e => { f.cls = e.target.value || null; f.num = null; draw(); };
 let qt; $('q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { f.q = e.target.value.trim(); draw(); }, 200); };
-$('reset').onclick = () => { const c = f.cls; f = F0(); f.cls = c; $('view').value = 'rec'; $('state').value = 'open'; $('q').value = ''; draw(); };
+$('reset').onclick = () => { const c = f.cls, v = f.view; f = F0(); f.cls = c; setView(v); $('state').value = 'open'; $('q').value = ''; draw(); };
 const find = h => { for (const r of data.list) for (const x of r.finds) if (x.hash === h) return x; };
 $('out').onclick = e => {
   if (e.target.id === 'more') { shown += 25; body(); return; }
+  const cp = e.target.closest('[data-c]'); if (cp) { copy(listText(gs[+cp.dataset.c]), '목록을 복사했습니다. 메신저나 문서에 붙여넣으세요.'); return; }
   const t = e.target.closest('[data-t]'), s = e.target.closest('[data-s]'), a = e.target.closest('[data-a]');
-  if (t) { f.term = t.dataset.t; f.view = 'rec'; $('view').value = 'rec'; draw(); return; }
+  if (t) { f.term = t.dataset.t; f.view = 'rec'; draw(); return; }
   if (s) { skip[hs(s.dataset.s)] = 1; store.set('skip', skip); toast('이 말은 앞으로 표시하지 않습니다.'); side(); body(); return; }
   if (a) {
-    const x = find(a.closest('.note').dataset.h), k = a.dataset.a, was = st(x), key = hs(x.tkey);
+    const x = find(a.closest('[data-h]').dataset.h), k = a.dataset.a, was = st(x), key = hs(x.tkey);
     if (k === 'skip') { was === 'skip' ? delete skip[key] : skip[key] = 1; delete done[x.hash]; } else { delete skip[was === 'skip' ? key : '']; done[x.hash] === k ? delete done[x.hash] : done[x.hash] = k; }
     store.set('done', done); store.set('skip', skip); toast(st(x) ? ({ fix: '고침으로 표시했습니다.', ok: '문제없음으로 표시했습니다.', skip: '이 말은 앞으로 표시하지 않습니다.' })[k] : '표시를 되돌렸습니다.');
     side(); body(); return;
@@ -816,7 +863,7 @@ $('bXls').onclick = () => {
   if (data.notices.length) add('반 전체 알림', [['반', '수준', '알림', '내용', '근거']].concat(data.notices.map(n => [n.cls, LV[n.lv], n.title, n.body, n.src])), [10, 10, 40, 80, 18]);
   XLSX.writeFile(wb, `생기부_검토결과_${day()}.xlsx`); toast('결과를 엑셀로 저장했습니다.');
 };
-$('bPrint').onclick = () => { const a = flat(); $('print').innerHTML = `<h1>생기부 검토 결과${f.cls || new Set(data.list.map(r => r.cls)).size === 1 ? ' ' + esc(f.cls || data.list[0].cls) : ''}</h1><p>화면에 보이는 조건의 지적 ${a.length}개</p><table><thead><tr><th>번호</th><th>항목·과목</th><th>수준</th><th>표현</th><th>이유와 제안</th><th>확인</th></tr></thead><tbody>${a.map(({ r, x }) => `<tr><td>${r.num}</td><td>${esc(r.place)}</td><td>${LV[x.lv]}</td><td>${esc(x.term.slice(0, 60))}</td><td>${esc(x.why)} ${esc(x.fix)} (${esc(x.src)})</td><td>${SN[st(x)] || '□'}</td></tr>`).join('')}</tbody></table>`; print(); };
+$('bPrint').onclick = () => { const a = f.view === 'area' ? groups(rows()).flatMap(g => g.xs.map(o => ({ ...o, g: g.k }))) : flat(); $('print').innerHTML = `<h1>생기부 검토 결과${f.cls || new Set(data.list.map(r => r.cls)).size === 1 ? ' ' + esc(f.cls || data.list[0].cls) : ''}</h1><p>화면에 보이는 조건의 지적 ${a.length}개</p><table><thead><tr><th>번호</th><th>항목·과목</th><th>수준</th><th>표현</th><th>이유와 제안</th><th>확인</th></tr></thead><tbody>${a.map(({ r, x, g }) => `<tr><td>${r.num}</td><td>${esc(g || r.place)}</td><td>${LV[x.lv]}</td><td>${esc(x.term.slice(0, 60))}</td><td>${esc(x.why)} ${esc(x.fix)} (${esc(x.src)})</td><td>${SN[st(x)] || '□'}</td></tr>`).join('')}</tbody></table>`; print(); };
 
 /* AI 검토용 */
 let parts = [];
