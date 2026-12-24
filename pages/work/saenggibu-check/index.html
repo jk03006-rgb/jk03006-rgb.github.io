@@ -74,6 +74,10 @@ header.top #bXls{background:var(--gold);color:#3b2900}
 .how ol b{color:var(--ok)}
 .cells{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
 .cells span{background:var(--redbg);color:#a3223b;padding:2px 13px;border-radius:99px;font-weight:700;font-size:15px}
+.why0{background:var(--goldbg);color:#4d3500;border-radius:14px;padding:13px 18px;margin-bottom:16px;font-size:15px}
+.resume{background:var(--paper);border:2.5px solid var(--ok);border-radius:18px;padding:16px 20px;margin-bottom:16px;display:flex;gap:10px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.resume p{color:var(--sub);font-size:15px}
+.pbr{display:block;height:.55em}
 .how .tip{margin-top:18px;font-size:15px;color:var(--sub);border-top:1px solid var(--frost);padding-top:14px}
 
 /* 결과 화면 */
@@ -171,7 +175,7 @@ dialog::backdrop{background:#0f2c36a6}
 <body>
 <header class="top"><h1>생기부 검토실</h1><span class="basis">2026 학교생활기록부 기재요령(고등학교) 기준</span>
 <button class="btn" id="bHelp">검사 기준</button><button class="btn" id="bSet">검사 설정</button>
-<button class="btn res" id="bAI" hidden>AI 정밀 검토용 복사</button><button class="btn res" id="bXls" hidden>결과 엑셀 저장</button><button class="btn res" id="bPrint" hidden>인쇄</button><button class="btn res" id="bNew" hidden>파일 다시 넣기</button></header>
+<button class="btn res" id="bAI" hidden>AI 정밀 검토용 복사</button><button class="btn res" id="bXls" hidden>결과 엑셀 저장</button><button class="btn res" id="bPrint" hidden>인쇄</button><button class="btn res" id="bNew" hidden>파일 지우고 처음으로</button></header>
 <p class="warn top" id="priv" hidden></p>
 
 <div class="lights"></div>
@@ -192,13 +196,15 @@ dialog::backdrop{background:#0f2c36a6}
 </svg><div class="say"><h2>생기부, 보내기 전에 한 번 더</h2><p id="greet">나이스 엑셀을 넣으면 고칠 곳을 색으로 짚어 드립니다.</p></div></div>
 <div class="start">
  <section>
+  <div class="resume" id="resume" hidden><div><b>넣은 파일이 그대로 있습니다</b><p id="resInfo"></p></div><button class="btn main" id="goOn">검토 계속하기</button></div>
   <div class="drop" id="drop"><div class="in"><svg viewBox="0 0 88 88" aria-hidden="true"><path d="M14 38h60v40H14z" fill="#c22f49"/><path d="M8 26h72v15H8z" fill="#d94a62"/><path d="M38 26h12v52H38z" fill="#ffd36e"/><path d="M44 26C24 26 20 8 31 7c8 0 12 10 13 19 1-9 5-19 13-19 11 1 7 19-13 19z" fill="none" stroke="#e6ab3c" stroke-width="6"/></svg>
   <h2>엑셀을 여기에 놓으세요</h2><p>창체, 과세특, 행발 파일을 한꺼번에 넣으면<br>알아서 구분합니다.</p>
   <button class="btn main" id="pick">엑셀 파일 고르기</button><input type="file" id="file" multiple accept=".xlsx,.xls,.cell" hidden></div></div>
   <ul class="files" id="files" aria-live="polite"></ul>
-  <p class="safe">파일은 이 컴퓨터 안에서만 검사하고 어디로도 보내지 않습니다. 창을 닫으면 문안이 사라집니다.</p>
+  <p class="safe">파일은 이 컴퓨터 안에서만 검사하고 어디로도 보내지 않습니다. 넣은 문안은 이 탭에만 잠시 보관합니다. 함께 쓰는 컴퓨터라면 끝난 뒤 ‘파일 지우고 처음으로’를 눌러 주세요.</p>
  </section>
  <section class="how"><h2>엑셀 준비하는 방법</h2>
+  <p class="why0"><b>이름과 학교명을 지우는 이유는 학생 개인정보를 보호하기 위해서입니다.</b> 문안과 번호만 있어도 검사할 수 있으니, 누구의 기록인지 알 수 있는 정보는 넣기 전에 지워 주세요.</p>
   <div class="tabs" role="tablist" id="tabs"></div><div id="howto" role="tabpanel"></div>
   <p class="tip">한꺼번에 골라 지우지 말고 하나씩 차례로 지우세요. 앞의 열을 지우면 뒤의 열이 한 칸씩 당겨집니다. 검토가 끝나면 내려받은 엑셀도 지워 주세요.</p>
  </section>
@@ -224,7 +230,7 @@ dialog::backdrop{background:#0f2c36a6}
  <div><h3><span class="dot r"></span>수정 필요</h3><p>기재요령이 금지한 말이나 형식입니다. 대회·수상, 공인어학시험, 모의고사, 대학·기관·상호 이름, 방과후학교, 글자 수 초과, 빈칸, 똑같은 문안 등을 찾습니다.</p></div>
  <div><h3><span class="dot y"></span>확인 필요</h3><p>문맥에 따라 괜찮을 수도 있는 말입니다. 가운뎃점(·), 한글 프로그램의 굽은 따옴표(‘ ’), 영문 약어, 대체 표현 예시, 부모 직업 암시, 같은 문장, 자율과 진로에 겹친 활동 등을 표시합니다.</p></div>
  <div><h3><span class="dot b"></span>다듬기</h3><p>자주 틀리는 맞춤법, 띄어쓰기, 문장부호입니다. 정해 둔 규칙으로만 찾으므로 모든 오류를 잡지는 못합니다.</p></div>
- <div><h3>글자 수</h3><p>한글 3바이트, 영문·숫자·빈칸·줄바꿈 1바이트로 셉니다. 자율·동아리·진로·과세특은 1,500바이트, 행발은 900바이트입니다. 1·2학년 공통과목은 1·2를 합쳐 1,500바이트입니다. 동아리 이름과 시간은 나이스가 자동으로 붙이므로 뺍니다. 엑셀에는 줄바꿈이 나타나지 않아 나이스보다 몇 바이트 적게 나올 수 있습니다.</p></div>
+ <div><h3>글자 수</h3><p>한글 3바이트, 영문·숫자·빈칸·줄바꿈 1바이트로 셉니다. 자율·동아리·진로·과세특은 1,500바이트, 행발은 900바이트입니다. 1·2학년 공통과목은 1·2를 합쳐 1,500바이트입니다. 동아리 이름과 시간은 나이스가 자동으로 붙이므로 뺍니다. 엑셀에는 줄바꿈이 나타나지 않으므로, ‘함.학급’처럼 마침표 뒤가 바로 붙은 자리를 문단이 바뀐 곳으로 보고 1바이트씩 더합니다. 이런 자리는 띄어쓰기 오류로 표시하지 않고 문단을 나눠 보여 줍니다.</p></div>
  <div><h3>선생님이 직접 보셔야 하는 것</h3><ul><li>활동이 사실인지, 과장하지 않았는지</li><li>학교교육계획에 있거나 학교장이 승인한 활동인지</li><li>강사 이름, 행사명이 계획서와 같은지</li><li>학생이 쓴 글이나 AI가 만든 글을 그대로 옮기지 않았는지</li></ul></div>
  <div class="end"><button class="btn main" data-close>닫기</button></div></div></dialog>
 
@@ -264,6 +270,9 @@ const S = x => x == null ? '' : String(x);
 const N = x => S(x).replace(/\s+/g, '');
 const bytes = s => { let n = 0; for (const c of S(s).replace(/\r\n?/g, '\n')) n += c.codePointAt(0) > 127 ? 3 : 1; return n; };
 const jong = c => { const k = c.charCodeAt(0) - 0xAC00; return k >= 0 && k < 11172 ? k % 28 : -1; };
+/* 엑셀에서는 줄바꿈이 사라져 '함.학급'처럼 붙는다. 명사형 어미 + 마침표 뒤가 붙은 자리를 문단으로 본다. */
+const paras = t => [...S(t).matchAll(/([가-힣])\.(?=[가-힣A-Za-z0-9(‘“]|['"][가-힣A-Za-z0-9])/g)].filter(m => [16, 10].includes(jong(m[1]))).map(m => m.index + 2);
+const sizeOf = r => bytes(bodyOf(r)) + paras(r.text).length;
 const COMMON = /^(공통국어|공통수학|기본수학|공통영어|기본영어|통합사회|통합과학|한국사|과학탐구실험)[12]$/;
 const PAPER_OK = /^(수학과제탐구|사회문제탐구|융합과학탐구|과학과제연구|사회과제연구|윤리문제탐구)$/;
 
@@ -535,7 +544,7 @@ function check(r, opt = {}) {
   /* 문장부호 */
   const pun = (re, why, fix) => { for (const m of t.matchAll(re)) if (!nearJoint(m.index, m.index + m[0].length)) push({ id: 'pun' + why, lv: 'b', cat: '문장부호', s: m.index, e: m.index + m[0].length, term: m[0].trim() ? m[0].replace(/ /g, '␣') : `빈칸 ${m[0].length}칸`, why, fix, src: '한글 맞춤법' }); };
   pun(/ {2,}/g, '빈칸이 두 개 이상 이어집니다.', '한 칸으로'); pun(/[가-힣)] +[.,](?!\d)/g, '문장부호 앞에 빈칸이 있습니다.', '빈칸 삭제');
-  pun(/(?<!\.)\.\.(?!\.)|,,/g, '문장부호가 두 번 찍혔습니다.', '하나만'); pun(/[함임음됨]\.[가-힣'‘]/g, '마침표 뒤가 붙어 있습니다. 나이스에서 줄을 바꾼 자리면 그대로 두어도 됩니다(엑셀에는 줄바꿈이 나타나지 않음).', '이어지는 문장이면 한 칸 띄우기'); pun(/[가-힣],[가-힣]/g, '쉼표 뒤를 띄우지 않았습니다.', '쉼표 뒤 한 칸 띄우기');
+  pun(/(?<!\.)\.\.(?!\.)|,,/g, '문장부호가 두 번 찍혔습니다.', '하나만'); pun(/[가-힣],[가-힣]/g, '쉼표 뒤를 띄우지 않았습니다.', '쉼표 뒤 한 칸 띄우기');
   if (/^[ \t]/.test(t)) push({ id: 'lead', lv: 'b', cat: '문장부호', s: 0, e: 1, term: '맨 앞 빈칸', why: '문안 맨 앞에 빈칸이 있습니다.', fix: '빈칸 삭제', src: '한글 맞춤법' });
   const odd = (n, name) => push({ id: 'pair' + name, lv: 'b', cat: '문장부호', term: name, why: `${name}의 짝이 맞지 않습니다.`, fix: '빠진 쪽 채우기', src: '한글 맞춤법' });
   const cnt = c => t.split(c).length - 1;
@@ -572,7 +581,7 @@ function check(r, opt = {}) {
     push({ id: 'term', lv: 'y', cat: '날짜', s: m.index + m[1].length, e: m.index + m[0].length, term: m[3], why: '임원은 전교·학년·학급을 밝히고 재임기간을 괄호 안에 함께 적습니다.', fix: '예: 1학기 학급자치회 회장(2026.03.01.-2026.08.13.)', src: G + '83쪽' });
   }
   /* 분량 */
-  const b = bytes(bodyOf(r)), lim = limitOf(r);
+  const b = sizeOf(r), lim = limitOf(r);
   if (b > lim) push({ id: 'over', lv: 'r', cat: '글자 수', term: `${b.toLocaleString()}바이트`, why: `입력 한도 ${lim.toLocaleString()}바이트를 ${(b - lim).toLocaleString()}바이트 넘었습니다.`, fix: `한글 ${Math.ceil((b - lim) / 3)}자 정도 줄이기`, src: G + '208쪽' });
   else if (b < 240 && !/없음\.?\s*$/.test(t)) push({ id: 'short', lv: 'y', cat: '글자 수', term: `${b}바이트`, why: '분량이 유난히 짧습니다. 덜 쓴 문안인지 확인하세요.', fix: '누락 여부 확인', src: '분량 점검' });
   if (opt.style && cnt('돋보임') > 1) push({ id: 'st돋', lv: 'b', cat: '문체', term: '돋보임', why: `‘돋보임’이 ${cnt('돋보임')}번 나옵니다.`, fix: '다른 서술어와 섞어 쓰기', src: '선택 기준' });
@@ -596,7 +605,7 @@ function checkAll(files, opt = {}) {
     f.useCls = fc;
   }
   const list = [...recs.values()];
-  for (const r of list) { r.bytes = bytes(bodyOf(r)); r.limit = limitOf(r); r.finds = check(r, opt); r.place = place(r); }
+  for (const r of list) { r.bytes = sizeOf(r); r.paras = paras(r.text); r.limit = limitOf(r); r.finds = check(r, opt); r.place = place(r); }
   const by = (arr, fn) => { const m = new Map(); for (const x of arr) { const k = fn(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; };
   const nums = a => [...new Set(a)].sort((x, y) => x - y).join(', ');
   /* 희망분야 */
@@ -642,7 +651,7 @@ function checkAll(files, opt = {}) {
   return { list, notices };
 }
 function hash(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
-return { parse, check, checkAll, bytes, bodyOf, place };
+return { parse, check, checkAll, bytes, bodyOf, place, paras };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 </script>
@@ -670,17 +679,17 @@ for (let i = 0; i < 34; i++) { const e = document.createElement('i'), z = 3 + Ma
 /* 준비 방법 */
 const HOW = [['창체', '창의적체험활동', '현재학년', ['B열 (이름)', 'J열 (학교명)'], '이름이 있는 B열을 지운 뒤, 학교명이 있는 J열을 지웁니다.'], ['과세특', '세부능력 및 특기사항', '현재학년(과목별)', ['E열 (이름)', 'L열 (학교명)'], '이름이 있는 E열을 지운 뒤, 학교명이 있는 L열을 지웁니다.'], ['행발', '행동특성및종합의견', '현재학년', ['B열 (이름)', 'G열 (학교명)', '3행 (사용자명)'], '이름이 있는 B열, 학교명이 있는 G열, 사용자명이 있는 3행 순서로 지웁니다.']];
 const how = i => { const h = HOW[i]; $('tabs').innerHTML = HOW.map((x, j) => `<button role="tab" aria-selected="${i === j}" data-i="${j}">${x[0]}</button>`).join('');
-  $('howto').innerHTML = `<ol><li>나이스에서 <b>학생부 항목별 조회</b>를 엽니다.</li><li><b>${h[1]}</b>을 고르고 <b>${h[2]}</b>으로 조회합니다.</li><li><b>저장</b>을 누르고 <b>XLS DATA</b>로 저장합니다.</li><li>저장한 엑셀을 열고 아래 순서로 지웁니다.<span class="cells">${h[3].map((x, i) => `<span>${i + 1}. ${x}</span>`).join('')}</span></li><li>엑셀을 저장하고 선물 상자 칸에 놓습니다.</li></ol>`; };
+  $('howto').innerHTML = `<ol><li>나이스에서 <b>학생부 항목별 조회</b>를 엽니다.</li><li><b>${h[1]}</b>을 고르고 <b>${h[2]}</b>으로 조회합니다.</li><li><b>저장</b>을 누르고 <b>XLS DATA</b>로 저장합니다.</li><li>저장한 엑셀을 열고 개인정보를 아래 순서로 지웁니다.<span class="cells">${h[3].map((x, i) => `<span>${i + 1}. ${x}</span>`).join('')}</span></li><li>엑셀을 저장하고 선물 상자 칸에 놓습니다.</li></ol>`; };
 $('tabs').onclick = e => { if (e.target.dataset.i) how(+e.target.dataset.i); }; how(0);
 
 /* 파일 */
 async function load(fs) {
-  const res = [];
+  const res = [], old = new Set(files);
   for (const file of fs) {
     try {
       const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
       let ok = false;
-      for (const n of wb.SheetNames) { const p = Engine.parse(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }), file.name); if (p.kind && p.records.length) { p.name = file.name; files = files.filter(x => !(x.name === p.name && x.kind === p.kind)); files.push(p); ok = true; res.push(`<li>${esc(file.name)}: ${({ 세특: '과세특', 행특: '행발' })[p.kind] || p.kind} 문안 ${p.records.length}건</li>`); } }
+      for (const n of wb.SheetNames) { const p = Engine.parse(XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null }), file.name); if (p.kind && p.records.length) { p.name = file.name; files = files.filter(x => !(x.kind === p.kind && (x.name === p.name || p.kind === '행특' && x.cls === p.cls && old.has(x)))); files.push(p); ok = true; res.push(`<li>${esc(file.name)}: ${({ 세특: '과세특', 행특: '행발' })[p.kind] || p.kind} 문안 ${p.records.length}건</li>`); } }
       if (!ok) res.push(`<li class="bad">${esc(file.name)}: 창체·과세특·행발 표를 찾지 못했습니다. 나이스에서 ‘XLS DATA’로 저장한 파일인지 확인하세요.</li>`);
     } catch { res.push(`<li class="bad">${esc(file.name)}: 엑셀로 열 수 없는 파일입니다. 암호가 걸려 있다면 풀고 다시 넣으세요.</li>`); }
   }
@@ -688,17 +697,28 @@ async function load(fs) {
   if (files.length && !res.some(x => x.includes('class="bad"'))) open();
   else if (files.length) { const b = document.createElement('button'); b.className = 'btn main'; b.textContent = '읽은 파일만 검사하기'; b.onclick = open; const li = document.createElement('li'); li.append(b); $('files').append(li); }
 }
-function open() { run(); $('start').hidden = true; $('work').hidden = false; document.querySelectorAll('.res').forEach(b => b.hidden = false); scrollTo(0, 0); }
+/* 넣은 문안을 이 탭에만 보관: 뒤로가기, 새로 고침을 해도 남고 탭을 닫거나 지우면 사라짐 */
+const HOURS = 6, keep = { save() { try { sessionStorage.setItem('sgbu-files', JSON.stringify({ t: Date.now(), files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem('sgbu-files'); } catch {} } },
+  load() { try { const o = JSON.parse(sessionStorage.getItem('sgbu-files')); if (!o) return []; if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
+  clear() { try { sessionStorage.removeItem('sgbu-files'); } catch {} } };
+function show(work) {
+  $('start').hidden = work; $('work').hidden = !work; $('priv').hidden = !work || !$('priv').textContent; document.querySelectorAll('.res').forEach(b => b.hidden = !work);
+  $('resume').hidden = work || !files.length; if (files.length) $('resInfo').textContent = files.map(x => x.name).join(', ');
+  document.querySelectorAll('dialog[open]').forEach(d => d.close()); scrollTo(0, 0);
+}
+function open() { run(); keep.save(); if (history.state !== 'work') history.pushState('work', ''); show(true); }
+$('goOn').onclick = open;
+addEventListener('popstate', e => { if (e.state === 'work' && files.length) { run(); show(true); } else show(false); });
 $('pick').onclick = () => $('file').click(); $('file').onchange = e => load([...e.target.files]);
 addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
 addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
 addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); if (e.dataTransfer.files.length) load([...e.dataTransfer.files]); });
-$('bNew').onclick = () => { files = []; data = { list: [], notices: [] }; f = F0(); $('files').innerHTML = ''; $('out').innerHTML = ''; $('priv').hidden = true; $('start').hidden = false; $('work').hidden = true; document.querySelectorAll('.res').forEach(b => b.hidden = true); };
+$('bNew').onclick = () => { files = []; keep.clear(); data = { list: [], notices: [] }; f = F0(); $('files').innerHTML = ''; $('out').innerHTML = ''; $('print').innerHTML = ''; $('aiText').value = ''; $('aiMap').innerHTML = ''; parts = []; $('priv').textContent = ''; history.replaceState(null, ''); show(false); toast('넣은 파일을 지웠습니다.'); };
 
 function run() {
   data = Engine.checkAll(files, opt);
   const pv = [...new Set(files.flatMap(x => x.privacy))];
-  $('priv').hidden = !pv.length; $('priv').textContent = pv.length ? `엑셀에 ${pv.join(', ')}이(가) 남아 있습니다. 검사에는 쓰지 않았지만, 안내한 순서대로 지운 파일을 쓰는 것이 안전합니다.` : '';
+  $('priv').hidden = !pv.length; $('priv').textContent = pv.length ? `엑셀에 ${pv.join(', ')}이(가) 남아 있습니다. 검사에는 쓰지 않았지만, 학생 개인정보를 보호하려면 안내한 순서대로 지운 파일을 쓰는 것이 안전합니다.` : '';
   const cs = [...new Set(data.list.map(r => r.cls))]; $('cls').hidden = cs.length < 2; $('cls').innerHTML = '<option value="">모든 반</option>' + cs.map(c => `<option>${esc(c)}</option>`).join('');
   $('clsH').textContent = cs.length === 1 ? cs[0] + ' 번호' : '번호';
   if (cs.length > 1 && !f.cls) f.cls = cs[0]; $('cls').value = f.cls || ''; draw();
@@ -727,9 +747,9 @@ function side() {
 }
 function rows() { return data.list.filter(r => okR(r)).map(r => ({ r, xs: f.state === 'clean' ? [] : pick(r) })).filter(o => f.state === 'clean' ? !o.r.finds.some(x => !st(x)) : o.xs.length); }
 function paint(r, xs) {
-  const t = r.text, cut = new Set([0, t.length]); xs = xs.filter(x => x.e > x.s); xs.forEach(x => { cut.add(x.s); cut.add(x.e); });
+  const t = r.text, pb = new Set(r.paras), cut = new Set([0, t.length, ...r.paras]); xs = xs.filter(x => x.e > x.s); xs.forEach(x => { cut.add(x.s); cut.add(x.e); });
   const c = [...cut].sort((a, b) => a - b); let h = '';
-  for (let i = 0; i + 1 < c.length; i++) { const on = xs.filter(x => x.s <= c[i] && c[i + 1] <= x.e).sort((a, b) => (st(a) ? 9 : RK[a.lv]) - (st(b) ? 9 : RK[b.lv]) || (a.e - a.s) - (b.e - b.s)); const s = esc(t.slice(c[i], c[i + 1])); h += on.length ? `<mark class="${st(on[0]) ? 'dim' : on[0].lv}" data-h="${on[0].hash}">${s}</mark>` : s; }
+  for (let i = 0; i + 1 < c.length; i++) { const on = xs.filter(x => x.s <= c[i] && c[i + 1] <= x.e).sort((a, b) => (st(a) ? 9 : RK[a.lv]) - (st(b) ? 9 : RK[b.lv]) || (a.e - a.s) - (b.e - b.s)); const s = esc(t.slice(c[i], c[i + 1])); if (pb.has(c[i])) h += '<span class="pbr"></span>'; h += on.length ? `<mark class="${st(on[0]) ? 'dim' : on[0].lv}" data-h="${on[0].hash}">${s}</mark>` : s; }
   return h;
 }
 const byDup = x => ['dup', 'same', 'cross', 'act'].includes(x.id);
@@ -804,7 +824,7 @@ const ASK = `너는 고등학교 학교생활기록부 교정 담당자다. 아�
 $('bAI').onclick = () => {
   const rs = data.list.filter(r => okR(r) && r.text.trim() && (f.state === 'clean' || !f.cat && !f.term || pick(r).length)).slice(); for (let i = rs.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rs[i], rs[j]] = [rs[j], rs[i]]; }
   parts = []; let cur = { t: '', m: [] };
-  rs.forEach((r, i) => { let t = r.text; for (const w of opt.words) t = t.split(w).join('○○'); const id = '문안' + (i + 1), s = `[${id}] ${r.area === '세특' ? '과세특 ' + r.subj : r.area}\n${t}\n\n`; if (cur.m.length && cur.t.length + s.length > 9000) { parts.push(cur); cur = { t: '', m: [] }; } cur.t += s; cur.m.push(`${id}: ${r.cls} ${r.num}번 ${r.place}`); });
+  rs.forEach((r, i) => { let t = r.text; for (const k of [...r.paras].reverse()) t = t.slice(0, k) + '\n' + t.slice(k); for (const w of opt.words) t = t.split(w).join('○○'); const id = '문안' + (i + 1), s = `[${id}] ${r.area === '세특' ? '과세특 ' + r.subj : r.area}\n${t}\n\n`; if (cur.m.length && cur.t.length + s.length > 9000) { parts.push(cur); cur = { t: '', m: [] }; } cur.t += s; cur.m.push(`${id}: ${r.cls} ${r.num}번 ${r.place}`); });
   if (cur.m.length) parts.push(cur);
   if (!parts.length) return toast('복사할 문안이 없습니다. 조건을 지우고 다시 누르세요.');
   $('aiInfo').textContent = `지금 고른 조건의 문안 ${rs.length}건을 ${parts.length}묶음으로 나눴습니다. 반과 번호는 빼고 순서도 섞었습니다. 왼쪽에서 번호나 과목을 먼저 고르면 양을 줄일 수 있습니다.`;
@@ -813,6 +833,7 @@ $('bAI').onclick = () => {
 function part() { const p = parts[+$('aiPart').value || 0]; $('aiText').value = ASK + p.t.trim(); $('aiMap').innerHTML = p.m.map(esc).join('<br>'); }
 $('aiPart').onchange = part;
 $('aiCopy').onclick = async () => { try { await navigator.clipboard.writeText($('aiText').value); } catch { $('aiText').select(); document.execCommand('copy'); } toast('복사했습니다. AI에 붙여넣으세요.'); };
+files = keep.load(); if (files.length) open();
 })();
 </script>
 </body></html>
