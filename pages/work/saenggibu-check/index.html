@@ -116,6 +116,9 @@ header.top #bXls{background:var(--gold);color:#3b2900}
 .ln .act{margin:0;flex-wrap:nowrap}
 .grp .rec{box-shadow:none;border:1.5px solid var(--frost);margin-bottom:14px;border-radius:16px}
 .grp .chip{margin:0}.grp .gh .chip{margin:0;font-size:14px;color:inherit}.grp .gh .chip.r{color:#a3223b}.grp .gh .chip.y{color:var(--goldink)}.grp .gh .chip.b{color:#1d4d78}.grp.all{background:var(--okbg);padding-bottom:18px}
+.send{margin-top:18px}.send h4{margin:0;font-size:17px}.send p{font-size:15px;color:#3f524c}
+.send div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.send button{background:#fff;border:1.5px solid #9dbab4;border-radius:99px;padding:6px 16px;font-size:15px}
+.send button:hover{border-color:var(--red);background:var(--redbg)}.send b{color:var(--red)}.send .sent{background:transparent;color:var(--sub)}.send .sent b{color:inherit}
 .two{display:flex;gap:6px;flex-wrap:wrap}.two button{border:1.5px solid #9dbab4;background:#fff;border-radius:99px;padding:6px 18px;font-weight:700;font-size:15px}
 .two button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
@@ -249,6 +252,13 @@ dialog::backdrop{background:#0f2c36a6}
  <div><h3>글자 수</h3><p>한글 3바이트, 영문·숫자·빈칸·줄바꿈 1바이트로 셉니다. 자율·동아리·진로·과세특은 1,500바이트, 행발은 900바이트입니다. 1·2학년 공통과목은 1·2를 합쳐 1,500바이트입니다. 동아리 이름과 시간은 나이스가 자동으로 붙이므로 뺍니다. 엑셀에는 줄바꿈이 나타나지 않으므로, ‘함.학급’처럼 마침표 뒤가 바로 붙은 자리를 문단이 바뀐 곳으로 보고 1바이트씩 더합니다. 이런 자리는 띄어쓰기 오류로 표시하지 않고 문단을 나눠 보여 줍니다.</p></div>
  <div><h3>선생님이 직접 보셔야 하는 것</h3><ul><li>활동이 사실인지, 과장하지 않았는지</li><li>학교교육계획에 있거나 학교장이 승인한 활동인지</li><li>강사 이름, 행사명이 계획서와 같은지</li><li>학생이 쓴 글이나 AI가 만든 글을 그대로 옮기지 않았는지</li></ul></div>
  <div class="end"><button class="btn main" data-close>닫기</button></div></div></dialog>
+
+<dialog id="dMsg"><div class="dlg"><h2 id="msgT" style="font:700 22px/1.4 var(--ui)"></h2>
+ <textarea id="msgP" style="min-height:260px;margin:0" aria-label="보낼 글"></textarea>
+ <p>이 글은 여기서 바로 고쳐 복사할 수 있습니다. 아래 첫인사와 끝인사를 바꾸면 다음에도 같은 문구를 씁니다. {반}, {영역}, {건수}는 저절로 채워집니다.</p>
+ <div><h3><label for="msgA">첫인사</label></h3><textarea id="msgA" style="min-height:76px"></textarea></div>
+ <div><h3><label for="msgB">끝인사</label></h3><textarea id="msgB" style="min-height:76px"></textarea></div>
+ <div class="end"><button class="btn" id="msgReset">처음 문구로</button><button class="btn" data-close>닫기</button><button class="btn main" id="msgCopy">복사하기</button></div></div></dialog>
 
 <dialog id="dAI"><div class="dlg"><h2>AI 정밀 검토용 복사</h2>
  <p class="warn">복사한 글을 AI에 붙여넣으면 문안이 외부로 전송됩니다. 본문에 이름이나 건강 정보 같은 개인정보가 없는지 먼저 확인하고, 학교 지침에 맞게 사용하세요.</p>
@@ -816,10 +826,33 @@ const cntBy = xs => Object.keys(LV).filter(k => xs.some(o => o.x.lv === k)).map(
 function areaHtml(rs) {
   gs = groups(rs); const xs = gs.flatMap(g => g.xs);
   return `<section class="grp all"><div class="gh"><h3>${esc(clsName())} 전체 학생의 수정 사항</h3><span>${new Set(xs.map(o => o.r.cls + o.r.num)).size}명, ${xs.length}곳</span><button class="btn main" data-c="all">전체 목록 복사</button></div>
-  <div class="two" role="group" aria-label="보여 주는 방식"><button data-full="1" aria-pressed="${full}">원문과 함께 보기</button><button data-full="0" aria-pressed="${!full}">목록만 짧게 보기</button></div></section>` +
-  gs.map((g, i) => `<section class="grp"><div class="gh"><h3>${esc(g.k)}</h3>${cntBy(g.xs)}<span>${new Set(g.xs.map(o => o.r.cls + o.r.num)).size}명</span><button class="btn" data-c="${i}">이 영역 목록 복사</button></div>${full ? g.recs.map(card).join('') : lines(g.xs).map(lineHtml).join('')}</section>`).join('');
+  <div class="two" role="group" aria-label="보여 주는 방식"><button data-full="1" aria-pressed="${full}">원문과 함께 보기</button><button data-full="0" aria-pressed="${!full}">목록만 짧게 보기</button></div>
+  <div class="send"><h4>담당 선생님께 보내기</h4><p>누르면 수정 요청 글이 바로 복사됩니다. 메신저에 붙여넣어 보내세요.</p><div>${gs.map((g, i) => `<button data-m="${i}" class="${isSent(g) ? 'sent' : ''}">${isSent(g) ? '✓ ' : ''}${esc(gName(g))} <b>${g.xs.length}건</b></button>`).join('')}</div></div></section>` +
+  gs.map((g, i) => `<section class="grp"><div class="gh"><h3>${esc(g.k)}</h3>${cntBy(g.xs)}<span>${new Set(g.xs.map(o => o.r.cls + o.r.num)).size}명</span><button class="btn" data-pv="${i}">글 미리 보기</button><button class="btn main" data-m="${i}">${isSent(g) ? '✓ 복사함, 다시 복사' : '메신저로 보낼 글 복사'}</button></div>${full ? g.recs.map(card).join('') : lines(g.xs).map(lineHtml).join('')}</section>`).join('');
 }
 const listText = g => `[${g.k}]\n` + Object.keys(LV).map(k => { const a = lines(g.xs.filter(o => o.x.lv === k)); return a.length ? `(${LV[k]})\n` + a.map(l => { const { r, x } = l; return `- ${whoL(l)}: ${x.e > x.s && x.e - x.s < 70 ? cut(r, x).join('').replace(/\s+/g, x.term.startsWith('빈칸') ? '$&' : ' ') : byDup(x) ? x.why : x.term} → ${x.fix}`; }).join('\n') : ''; }).filter(Boolean).join('\n');
+/* 담당 선생님께 보낼 글 */
+const MSG = { a: '안녕하세요, 선생님. {반} {영역} 생기부를 점검하다가 확인을 부탁드릴 부분이 {건수}건 있어 연락드립니다. 마감으로 바쁘시겠지만 살펴보시고 수정 부탁드립니다.', b: '자동 점검으로 찾은 내용이라 맞지 않는 부분이 있을 수 있습니다. 그대로 두셔도 되는 내용이면 편하게 말씀해 주세요. 감사합니다.' };
+let msg = { ...MSG, ...store.get('msg', {}) }, sent = store.get('sent', {});
+const gName = g => g.k.startsWith('동아리활동: ') ? g.k.slice(7) + ' 동아리활동' : g.k.replace('과세특: ', '');
+const gKey = g => hs(clsName() + '|' + g.k), gSig = g => hs(g.xs.map(o => o.x.hash).sort().join()), isSent = g => sent[gKey(g)] === gSig(g);
+/* 고칠 곳이 들어 있는 문장 */
+const bound = (r, s, e) => { const t = r.text, a = Math.max(0, t.lastIndexOf('. ', s - 1) + 1, ...r.paras.filter(p => p <= s)), b = t.indexOf('. ', e - 1); return [a, Math.min(b < 0 ? t.length : b + 1, ...r.paras.filter(p => p >= e))]; };
+function around(r, s, e) {
+  let [a, b] = bound(r, s, e); const la = a < s - 60, lb = b > e + 60; if (la) a = s - 60; if (lb) b = e + 60;
+  return (la ? '…' : '') + r.text.slice(a, b).replace(/ {2,}/g, m => `(빈칸 ${m.length}칸)`).trim() + (lb ? '…' : '');
+}
+function msgText(g, m = msg) {
+  const fill = v => v.replaceAll('{반}', many() ? [...new Set(g.xs.map(o => o.r.cls))].join(', ') : clsName()).replaceAll('{영역}', gName(g)).replaceAll('{건수}', g.xs.length).trim();
+  const it = []; /* 같은 문장에서 고칠 곳은 한 항목으로 */
+  for (const l of lines(g.xs)) { const x = l.x, on = x.e > x.s && !byDup(x), k = on ? l.r.key + '|' + bound(l.r, x.s, x.e)[0] : null, o = k && it.find(y => y.k === k); if (o) { o.ls.push(l); o.s = Math.min(o.s, x.s); o.e = Math.max(o.e, x.e); } else it.push({ k, on, s: x.s, e: x.e, r: l.r, ls: [l] }); }
+  const fx = x => (/^빈칸 /.test(x.term) ? '' : x.term + ' → ') + x.fix;
+  const body = it.map(o => `■ ${whoL(o.ls[0])}\n` + (o.on ? `원문: ${around(o.r, o.s, o.e)}\n` + o.ls.map(l => `수정: ${fx(l.x)}`).join('\n') : `내용: ${o.ls[0].x.why}\n수정: ${o.ls[0].x.fix}`));
+  return [fill(m.a), body.join('\n\n'), fill(m.b)].filter(Boolean).join('\n\n');
+}
+function send(i, t) { const g = gs[i]; sent[gKey(g)] = gSig(g); store.set('sent', sent); copy(t || msgText(g), `${gName(g)} ${g.xs.length}건을 복사했습니다. 메신저에 붙여넣으세요.`); body(); }
+let pv = 0; const draft = () => ({ a: $('msgA').value, b: $('msgB').value });
+function preview(i) { pv = i; $('msgT').textContent = `${gName(gs[i])} 수정 요청 글`; $('msgA').value = msg.a; $('msgB').value = msg.b; $('msgP').value = msgText(gs[i]); $('dMsg').showModal(); }
 const allText = () => `${clsName()} 생기부 수정 요청\n\n` + gs.map(listText).join('\n\n');
 async function copy(t, m) { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast(m); }
 function body() {
@@ -847,6 +880,7 @@ $('reset').onclick = () => { const c = f.cls, v = f.view; f = F0(); f.cls = c; s
 const find = h => { for (const r of data.list) for (const x of r.finds) if (x.hash === h) return x; };
 $('out').onclick = e => {
   if (e.target.id === 'more') { shown += 25; body(); return; }
+  const mb = e.target.closest('[data-m]'), vb = e.target.closest('[data-pv]'); if (mb) return send(+mb.dataset.m); if (vb) return preview(+vb.dataset.pv);
   const fb = e.target.closest('[data-full]'); if (fb) { full = fb.dataset.full === '1'; store.set('full', full); body(); return; }
   const cp = e.target.closest('[data-c]'); if (cp) { copy(cp.dataset.c === 'all' ? allText() : listText(gs[+cp.dataset.c]), '목록을 복사했습니다. 메신저나 문서에 붙여넣으세요.'); return; }
   const t = e.target.closest('[data-t]'), s = e.target.closest('[data-s]'), a = e.target.closest('[data-a]');
@@ -873,7 +907,7 @@ document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.close
 $('bHelp').onclick = () => $('dHelp').showModal();
 const info = () => $('recInfo').textContent = `처리한 지적 ${Object.keys(done).length}개, 모두 문제없음으로 넘긴 말 ${Object.keys(skip).length}개가 이 컴퓨터에 남아 있습니다. 문안 내용은 저장하지 않습니다.`;
 $('bSet').onclick = () => { $('words').value = opt.words.join('\n'); $('style').checked = opt.style; info(); $('dSet').showModal(); };
-$('wipe').onclick = () => { done = {}; skip = {}; store.set('done', done); store.set('skip', skip); info(); if (files.length) draw(); toast('처리 기록을 지웠습니다.'); };
+$('wipe').onclick = () => { done = {}; skip = {}; sent = {}; store.set('sent', sent); store.set('done', done); store.set('skip', skip); info(); if (files.length) draw(); toast('처리 기록을 지웠습니다.'); };
 $('saveSet').onclick = () => { opt.words = [...new Set($('words').value.split('\n').map(x => x.trim()).filter(x => x.length > 1))]; opt.style = $('style').checked; store.set('words', opt.words); store.set('style', opt.style); $('dSet').close(); if (files.length) run(); toast('설정을 저장했습니다.'); };
 
 /* 내보내기 */
@@ -890,6 +924,10 @@ $('bXls').onclick = () => {
   XLSX.writeFile(wb, `생기부_검토결과_${day()}.xlsx`); toast('결과를 엑셀로 저장했습니다.');
 };
 $('bPrint').onclick = () => { const a = f.view === 'area' ? groups(rows()).flatMap(g => g.xs.map(o => ({ ...o, g: g.k }))) : flat(); $('print').innerHTML = `<h1>생기부 검토 결과${f.cls || new Set(data.list.map(r => r.cls)).size === 1 ? ' ' + esc(f.cls || data.list[0].cls) : ''}</h1><p>화면에 보이는 조건의 지적 ${a.length}개</p><table><thead><tr><th>번호</th><th>항목·과목</th><th>수준</th><th>표현</th><th>이유와 제안</th><th>확인</th></tr></thead><tbody>${a.map(({ r, x, g }) => `<tr><td>${r.num}</td><td>${esc(g || r.place)}</td><td>${LV[x.lv]}</td><td>${esc(x.term.slice(0, 60))}</td><td>${esc(x.why)} ${esc(x.fix)} (${esc(x.src)})</td><td>${SN[st(x)] || '□'}</td></tr>`).join('')}</tbody></table>`; print(); };
+
+$('msgA').oninput = $('msgB').oninput = () => $('msgP').value = msgText(gs[pv], draft());
+$('msgReset').onclick = () => { $('msgA').value = MSG.a; $('msgB').value = MSG.b; $('msgA').oninput(); };
+$('msgCopy').onclick = () => { msg = draft(); store.set('msg', msg); const t = $('msgP').value; $('dMsg').close(); send(pv, t); };
 
 /* AI 검토용 */
 let parts = [];
