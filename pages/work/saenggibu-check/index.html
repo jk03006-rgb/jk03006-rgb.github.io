@@ -108,12 +108,16 @@ header.top #bXls{background:var(--gold);color:#3b2900}
 .grp{background:var(--paper);border-radius:20px;margin-bottom:16px;padding:18px 24px 10px}
 .grp .gh{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding-bottom:12px}
 .grp .gh h3{font-size:20px}.grp .gh span{color:var(--sub);font-size:15px;margin-right:auto}
-.ln{display:grid;grid-template-columns:62px minmax(0,1.25fr) minmax(0,1fr) auto;gap:6px 18px;align-items:start;border-top:1px solid var(--frost);padding:12px 0}
+.ln{display:grid;grid-template-columns:minmax(62px,max-content) minmax(0,1.25fr) minmax(0,1fr) auto;gap:6px 18px;align-items:start;border-top:1px solid var(--frost);padding:12px 0}
 .ln .n{background:var(--okbg);color:var(--ok);font-weight:700;border-radius:99px;text-align:center;padding:1px 0}
 .ln .cx{font-size:16.5px;line-height:1.75}.ln .cx mark{padding:2px 3px;border-radius:5px;font-weight:700;color:inherit}
 .cx mark.r{background:#ffd3db;color:#8d1a30}.cx mark.y{background:var(--goldbg)}.cx mark.b{background:#cfe5f8}
 .ln .fx{color:var(--ok);font-weight:700}.ln small{display:block;color:var(--sub);font-size:14px;line-height:1.5}
 .ln .act{margin:0;flex-wrap:nowrap}
+.grp .rec{box-shadow:none;border:1.5px solid var(--frost);margin-bottom:14px;border-radius:16px}
+.grp .chip{margin:0}.grp .gh .chip{margin:0;font-size:14px;color:inherit}.grp .gh .chip.r{color:#a3223b}.grp .gh .chip.y{color:var(--goldink)}.grp .gh .chip.b{color:#1d4d78}.grp.all{background:var(--okbg);padding-bottom:18px}
+.two{display:flex;gap:6px;flex-wrap:wrap}.two button{border:1.5px solid #9dbab4;background:#fff;border-radius:99px;padding:6px 18px;font-weight:700;font-size:15px}
+.two button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
 .lv{border:2px solid transparent;border-radius:18px;padding:12px 20px;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;font-weight:700;font-size:17px;line-height:1.4}
 .lv small{font-weight:400;font-size:14px;display:block}
@@ -555,7 +559,7 @@ function check(r, opt = {}) {
   }
   /* 문장부호 */
   const pun = (re, why, fix) => { for (const m of t.matchAll(re)) if (!nearJoint(m.index, m.index + m[0].length)) push({ id: 'pun' + why, lv: 'b', cat: '문장부호', s: m.index, e: m.index + m[0].length, term: m[0].trim() ? m[0].replace(/ /g, '␣') : `빈칸 ${m[0].length}칸`, why, fix, src: '한글 맞춤법' }); };
-  pun(/ {2,}/g, '빈칸이 두 개 이상 이어집니다.', '한 칸으로'); pun(/[가-힣)] +[.,](?!\d)/g, '문장부호 앞에 빈칸이 있습니다.', '빈칸 삭제');
+  pun(/ {2,}/g, '빈칸이 두 개 이상 이어집니다.', '빈칸을 한 칸으로 줄이기'); pun(/[가-힣)] +[.,](?!\d)/g, '문장부호 앞에 빈칸이 있습니다.', '빈칸 삭제');
   pun(/(?<!\.)\.\.(?!\.)|,,/g, '문장부호가 두 번 찍혔습니다.', '하나만'); pun(/[가-힣],[가-힣]/g, '쉼표 뒤를 띄우지 않았습니다.', '쉼표 뒤 한 칸 띄우기');
   if (/^[ \t]/.test(t)) push({ id: 'lead', lv: 'b', cat: '문장부호', s: 0, e: 1, term: '맨 앞 빈칸', why: '문안 맨 앞에 빈칸이 있습니다.', fix: '빈칸 삭제', src: '한글 맞춤법' });
   const cnt = c => t.split(c).length - 1;
@@ -791,19 +795,32 @@ function card({ r, xs }) {
 const GO = r => /^자율/.test(r.area) ? 0 : r.area === '진로활동' ? 1 : /^행동/.test(r.area) ? 2 : r.area === '동아리활동' ? 3 : 4;
 const GN = r => r.area === '동아리활동' ? '동아리활동: ' + ((r.text.match(/^\s*\(([^)\n]*)\)\s*\([\d.]+시간\)/) || [])[1] || '이름 없음') : r.area === '세특' ? '과세특: ' + r.place : r.area;
 function groups(rs) {
-  const m = new Map(); for (const o of rs) { const k = GN(o.r); if (!m.has(k)) m.set(k, { k, o: GO(o.r), xs: [] }); for (const x of o.xs) m.get(k).xs.push({ r: o.r, x }); }
+  const m = new Map(); for (const o of rs) { const k = GN(o.r); if (!m.has(k)) m.set(k, { k, o: GO(o.r), xs: [], recs: [] }); m.get(k).recs.push(o); for (const x of o.xs) m.get(k).xs.push({ r: o.r, x }); }
   return [...m.values()].map((g, i) => ({ ...g, i })).sort((a, b) => a.o - b.o || (a.o === 3 ? a.k.localeCompare(b.k, 'ko') : a.i - b.i));
 }
 const many = () => !f.cls && !$('cls').hidden, who1 = r => (many() ? r.cls + ' ' : '') + r.num + '번';
 const cut = (r, x) => { const a = Math.max(0, x.s - 16), b = Math.min(r.text.length, x.e + 16); return [(a ? '…' : '') + r.text.slice(a, x.s), r.text.slice(x.s, x.e), r.text.slice(x.e, b) + (b < r.text.length ? '…' : '')]; };
-let gs = [];
-function areaHtml(rs) {
-  gs = groups(rs);
-  return gs.map((g, i) => `<section class="grp"><div class="gh"><h3>${esc(g.k)}</h3><span>${new Set(g.xs.map(o => o.r.cls + o.r.num)).size}명, ${g.xs.length}곳</span><button class="btn" data-c="${i}">이 목록 복사</button></div>${g.xs.map(({ r, x }) => {
-    const c = x.e > x.s && x.e - x.s < 70 ? cut(r, x) : null;
-    return `<div class="ln note-l" data-h="${x.hash}"><span class="n">${esc(who1(r))}</span><div class="cx">${c ? `${esc(c[0])}<mark class="${x.lv}">${esc(c[1]).replace(/ /g, '&nbsp;')}</mark>${esc(c[2])}` : `<mark class="${x.lv}">${esc(x.term.length > 70 ? x.term.slice(0, 68) + '…' : x.term)}</mark>`}</div><div class="fxs"><span class="fx">${esc(x.fix)}</span><small>${esc(x.why)}</small></div><div class="act"><button data-a="fix" aria-pressed="${st(x) === 'fix'}">고침</button><button data-a="ok" aria-pressed="${st(x) === 'ok'}">문제없음</button></div></div>`; }).join('')}</section>`).join('');
+let gs = [], full = store.get('full', true);
+/* 같은 지적(본문이 똑같은 학생들 등)은 한 줄로 묶음 */
+function lines(xs) {
+  const m = new Map(); for (const o of xs) { const k = byDup(o.x) ? o.x.id + o.x.why + o.x.term : o.x.hash; if (!m.has(k)) m.set(k, { x: o.x, r: o.r, all: [] }); m.get(k).all.push(o); }
+  return [...m.values()].sort((a, b) => RK[a.x.lv] - RK[b.x.lv]);
 }
-const listText = g => `[${g.k}]\n` + g.xs.map(({ r, x }) => `- ${who1(r)}: ${x.e > x.s && x.e - x.s < 70 ? cut(r, x).join('') : x.term} → ${x.fix}`).join('\n');
+const whoL = l => { const c = new Map(); for (const { r } of l.all) { const k = many() ? r.cls + ' ' : ''; if (!c.has(k)) c.set(k, new Set()); c.get(k).add(r.num); } return [...c].map(([k, v]) => k + [...v].join(', ') + '번').join(' / '); };
+const clsName = () => f.cls || (many() ? '모든 반' : data.list[0]?.cls || '');
+function lineHtml(l) {
+  const { r, x } = l, c = x.e > x.s && x.e - x.s < 70 ? cut(r, x) : null, all = k => l.all.every(o => st(o.x) === k);
+  return `<div class="ln" data-hs="${l.all.map(o => o.x.hash).join(' ')}"><span class="n">${esc(whoL(l))}</span><div class="cx">${c ? `${esc(c[0])}<mark class="${x.lv}">${esc(c[1]).replace(/ /g, '&nbsp;')}</mark>${esc(c[2])}` : `<mark class="${x.lv}">${esc(x.term.length > 70 ? x.term.slice(0, 68) + '…' : x.term)}</mark>`}</div><div class="fxs"><span class="fx">${esc(x.fix)}</span><small>${esc(x.why)}</small></div><div class="act"><button data-a="fix" aria-pressed="${all('fix')}">고침</button><button data-a="ok" aria-pressed="${all('ok')}">문제없음</button></div></div>`;
+}
+const cntBy = xs => Object.keys(LV).filter(k => xs.some(o => o.x.lv === k)).map(k => `<span class="chip ${k}">${LV[k]} ${xs.filter(o => o.x.lv === k).length}</span>`).join(' ');
+function areaHtml(rs) {
+  gs = groups(rs); const xs = gs.flatMap(g => g.xs);
+  return `<section class="grp all"><div class="gh"><h3>${esc(clsName())} 전체 학생의 수정 사항</h3><span>${new Set(xs.map(o => o.r.cls + o.r.num)).size}명, ${xs.length}곳</span><button class="btn main" data-c="all">전체 목록 복사</button></div>
+  <div class="two" role="group" aria-label="보여 주는 방식"><button data-full="1" aria-pressed="${full}">원문과 함께 보기</button><button data-full="0" aria-pressed="${!full}">목록만 짧게 보기</button></div></section>` +
+  gs.map((g, i) => `<section class="grp"><div class="gh"><h3>${esc(g.k)}</h3>${cntBy(g.xs)}<span>${new Set(g.xs.map(o => o.r.cls + o.r.num)).size}명</span><button class="btn" data-c="${i}">이 영역 목록 복사</button></div>${full ? g.recs.map(card).join('') : lines(g.xs).map(lineHtml).join('')}</section>`).join('');
+}
+const listText = g => `[${g.k}]\n` + Object.keys(LV).map(k => { const a = lines(g.xs.filter(o => o.x.lv === k)); return a.length ? `(${LV[k]})\n` + a.map(l => { const { r, x } = l; return `- ${whoL(l)}: ${x.e > x.s && x.e - x.s < 70 ? cut(r, x).join('').replace(/\s+/g, x.term.startsWith('빈칸') ? '$&' : ' ') : byDup(x) ? x.why : x.term} → ${x.fix}`; }).join('\n') : ''; }).filter(Boolean).join('\n');
+const allText = () => `${clsName()} 생기부 수정 요청\n\n` + gs.map(listText).join('\n\n');
 async function copy(t, m) { try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } toast(m); }
 function body() {
   const rs = rows(), n = rs.reduce((a, o) => a + o.xs.length, 0);
@@ -817,21 +834,28 @@ function body() {
   }
   $('out').innerHTML = rs.slice(0, shown).map(card).join('') + (rs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${rs.length - shown}건 남음)</button>` : '');
 }
-$('roll').onclick = e => { const n = +e.target.dataset.n; if (n) { f.num = f.num === n ? null : n; draw(); } };
+$('roll').onclick = e => { const n = +e.target.dataset.n; if (!n) return; if (f.view === 'area') setView('rec'); f.num = f.num === n ? null : n; draw(); };
 const tog = k => e => { const b = e.target.closest('button'); if (b) { f[k] = f[k] === b.dataset.v ? null : b.dataset.v; draw(); } };
 $('places').onclick = tog('place'); $('cats').onclick = tog('cat');
 $('levels').onclick = e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.l; f.lv.has(k) ? f.lv.delete(k) : f.lv.add(k); draw(); };
-const setView = v => { const was = f.view; f.view = v; f.term = null; if (v === 'area' && was !== 'area') f.lv = new Set(['r', 'b']); else if (was === 'area' && v !== 'area') f.lv = new Set(['r', 'y', 'b']); };
+const setView = v => { const was = f.view; f.view = v; f.term = null;
+  if (v === 'area') { f.num = f.place = f.cat = null; f.q = ''; $('q').value = ''; f.state = 'open'; $('state').value = 'open'; f.lv = new Set(['r', 'b']); }
+  else if (was === 'area') f.lv = new Set(['r', 'y', 'b']); };
 $('view').onclick = e => { const b = e.target.closest('button'); if (b) { setView(b.dataset.w); draw(); } }; $('state').onchange = e => { f.state = e.target.value; draw(); }; $('cls').onchange = e => { f.cls = e.target.value || null; f.num = null; draw(); };
 let qt; $('q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { f.q = e.target.value.trim(); draw(); }, 200); };
 $('reset').onclick = () => { const c = f.cls, v = f.view; f = F0(); f.cls = c; setView(v); $('state').value = 'open'; $('q').value = ''; draw(); };
 const find = h => { for (const r of data.list) for (const x of r.finds) if (x.hash === h) return x; };
 $('out').onclick = e => {
   if (e.target.id === 'more') { shown += 25; body(); return; }
-  const cp = e.target.closest('[data-c]'); if (cp) { copy(listText(gs[+cp.dataset.c]), '목록을 복사했습니다. 메신저나 문서에 붙여넣으세요.'); return; }
+  const fb = e.target.closest('[data-full]'); if (fb) { full = fb.dataset.full === '1'; store.set('full', full); body(); return; }
+  const cp = e.target.closest('[data-c]'); if (cp) { copy(cp.dataset.c === 'all' ? allText() : listText(gs[+cp.dataset.c]), '목록을 복사했습니다. 메신저나 문서에 붙여넣으세요.'); return; }
   const t = e.target.closest('[data-t]'), s = e.target.closest('[data-s]'), a = e.target.closest('[data-a]');
   if (t) { f.term = t.dataset.t; f.view = 'rec'; draw(); return; }
   if (s) { skip[hs(s.dataset.s)] = 1; store.set('skip', skip); toast('이 말은 앞으로 표시하지 않습니다.'); side(); body(); return; }
+  if (a && a.closest('[data-hs]')) {
+    const k = a.dataset.a, xs = a.closest('[data-hs]').dataset.hs.split(' ').map(find), was = xs.every(x => done[x.hash] === k);
+    xs.forEach(x => was ? delete done[x.hash] : done[x.hash] = k); store.set('done', done); toast(was ? '표시를 되돌렸습니다.' : k === 'fix' ? '고침으로 표시했습니다.' : '문제없음으로 표시했습니다.'); side(); body(); return;
+  }
   if (a) {
     const x = find(a.closest('[data-h]').dataset.h), k = a.dataset.a, was = st(x), key = hs(x.tkey);
     if (k === 'skip') { was === 'skip' ? delete skip[key] : skip[key] = 1; delete done[x.hash]; } else { delete skip[was === 'skip' ? key : '']; done[x.hash] === k ? delete done[x.hash] : done[x.hash] = k; }
@@ -858,6 +882,8 @@ const flat = () => data.list.filter(r => okR(r)).flatMap(r => pick(r).map(x => (
 $('bXls').onclick = () => {
   const wb = XLSX.utils.book_new(), add = (n, a, w) => { const s = XLSX.utils.aoa_to_sheet(a); s['!cols'] = w.map(x => ({ wch: x })); s['!autofilter'] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: a.length - 1, c: a[0].length - 1 } }) }; XLSX.utils.book_append_sheet(wb, s, n); };
   const all = data.list.flatMap(r => r.finds.map(x => ({ r, x })));
+  const gr = groups(data.list.map(r => ({ r, xs: r.finds.filter(x => x.lv !== 'y' && !st(x)) })).filter(o => o.xs.length));
+  if (gr.length) add('영역별 수정 요청', [['영역', '수준', '번호', '고칠 부분', '고치는 방법', '이유']].concat(gr.flatMap(g => lines(g.xs).map(l => [g.k, LV[l.x.lv], (new Set(l.all.map(o => o.r.cls)).size === 1 && new Set(data.list.map(r => r.cls)).size > 1 ? l.r.cls + ' ' : '') + whoL(l), l.x.e > l.x.s && l.x.e - l.x.s < 70 ? cut(l.r, l.x).join('') : l.x.term, l.x.fix, l.x.why]))), [28, 11, 16, 60, 34, 50]);
   add('지적 목록', [['반', '번호', '항목·과목', '수준', '종류', '표현', '앞뒤 문맥', '이유', '제안', '근거', '처리']].concat(all.map(({ r, x }) => [r.cls, r.num, r.place, LV[x.lv], x.cat, x.term, x.e > x.s ? r.text.slice(Math.max(0, x.s - 15), x.e + 15) : '', x.why, x.fix, x.src, SN[st(x)]])), [10, 6, 20, 10, 14, 24, 44, 60, 36, 22, 10]);
   add('글자 수', [['반', '번호', '항목·과목', '바이트', '한도', '남은 바이트', '1·2 합계', '남은 지적']].concat(data.list.map(r => [r.cls, r.num, r.place, r.bytes, r.limit, r.limit - r.bytes, r.sum || '', r.finds.filter(x => !st(x)).length])), [10, 6, 22, 9, 9, 12, 10, 10]);
   if (data.notices.length) add('반 전체 알림', [['반', '수준', '알림', '내용', '근거']].concat(data.notices.map(n => [n.cls, LV[n.lv], n.title, n.body, n.src])), [10, 10, 40, 80, 18]);
