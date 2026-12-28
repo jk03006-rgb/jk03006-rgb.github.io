@@ -62,6 +62,8 @@ header.top #bXls{background:var(--gold);color:#3b2900}
 .safe{margin-top:16px;padding:14px 20px;background:var(--okbg);border-radius:14px;color:#134a36;font-size:15px}
 .files{list-style:none;padding:0;margin-top:12px;display:grid;gap:6px}
 .files li{background:var(--paper);border-radius:12px;padding:9px 16px}
+.files .ask1{background:#fff;border:2px solid var(--pine);padding:18px 20px}.ask1 p{margin:4px 0 12px}.ask1 .err{color:#8d1a30;font-weight:700;margin:10px 0}.ask1 .err:empty{display:none}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px;margin-bottom:14px}.cols label{display:grid;gap:5px;font-weight:700;font-size:15px;min-width:0}.cols label[hidden],.cols [hidden]{display:none}.cols select,.cols input{width:100%;min-width:0;font:inherit;font-weight:400;border:1.5px solid #b9ccc8;border-radius:12px;padding:9px 12px;background:#fff}
 .files li.bad{background:var(--redbg);color:#8d1a30}
 .how{padding:26px 28px}
 .how h2{font:400 24px/1.3 var(--fun);margin-bottom:14px}
@@ -227,8 +229,8 @@ dialog::backdrop{background:#0f2c36a6}
  <section>
   <div class="resume" id="resume" hidden><div><b>넣은 파일이 그대로 있습니다</b><p id="resInfo"></p></div><button class="btn main" id="goOn">검토 계속하기</button></div>
   <div class="drop" id="drop"><div class="in"><svg viewBox="0 0 88 88" aria-hidden="true"><path d="M14 38h60v40H14z" fill="#c22f49"/><path d="M8 26h72v15H8z" fill="#d94a62"/><path d="M38 26h12v52H38z" fill="#ffd36e"/><path d="M44 26C24 26 20 8 31 7c8 0 12 10 13 19 1-9 5-19 13-19 11 1 7 19-13 19z" fill="none" stroke="#e6ab3c" stroke-width="6"/></svg>
-  <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA와 엑셀 통합 문서 모두 됩니다.<br>창체, 과세특, 행발을 한꺼번에 넣어도 알아서 구분합니다.</p>
-  <button class="btn main" id="pick">엑셀 파일 고르기</button><input type="file" id="file" multiple accept=".xlsx,.xls,.xlsm,.xlsb,.cell" hidden></div></div>
+  <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA, 엑셀 통합 문서, 한셀, CSV 모두 됩니다.<br>창체, 과세특, 행발을 한꺼번에 넣어도 알아서 구분합니다.<br>직접 만든 표도 어느 열인지 확인만 해 주시면 읽습니다.</p>
+  <button class="btn main" id="pick">엑셀 파일 고르기</button><input type="file" id="file" multiple accept=".xlsx,.xls,.xlsm,.xlsb,.xltx,.xltm,.xlt,.cell,.ods,.fods,.csv,.tsv,.txt,.xml,.html,.htm,.mht,.mhtml" hidden></div></div>
   <ul class="files" id="files" aria-live="polite"></ul>
   <p class="safe">파일은 이 컴퓨터 안에서만 검사하고 어디로도 보내지 않습니다. 넣은 문안은 이 탭에만 잠시 보관합니다. 함께 쓰는 컴퓨터라면 끝난 뒤 ‘파일 지우고 처음으로’를 눌러 주세요.</p>
  </section>
@@ -319,13 +321,13 @@ const PAPER_OK = /^(수학과제탐구|사회문제탐구|융합과학탐구|과
 /* ---------- 엑셀 읽기 ----------
    XLS DATA(시트 한 장)와 엑셀 통합 문서(병합된 칸, 쪽마다 나뉜 시트, 여러 항목이 든 문서)를 모두 읽는다. */
 const colName = n => { let s = ''; for (n++; n > 0; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
-const H = { num: /^(번호|번|학번|반\/?번호|학급번호)$/, ban: /^(반|학급)$/, grade: /^학년$/, subj: /^(과목|과목명|교과목|교과목명)$/, sem: /^학기$/, area: /^(영역|영역명|활동영역)$/, name: /^(성명|이름|학생명|학생성명|학생이름)$/, pid: /^학생개인번호$/, text: /^(특기사항|세부능력및특기사항.{0,12}|행동특성및종합의견.{0,12})$/ };
+const H = { num: /^(번호|번|학번|반\/?번호|학급번호|출석번호|학생번호)$/, ban: /^(반|학급)$/, grade: /^학년$/, subj: /^(과목|과목명|교과목|교과목명)$/, sem: /^학기$/, area: /^(영역|영역명|활동영역)$/, name: /^(성명|이름|학생명|학생성명|학생이름)$/, pid: /^학생개인번호$/, text: /^(특기사항|세부능력(및|및특기|및특기사항.{0,12})?|(교과|과)?세특|행동특성(및종합의견.{0,12})?|종합의견|행특|행발)$/ };
 /* 제목 줄이면 어떤 항목의 표인지, 아니면 null */
 function headKind(c) {
   const has = k => c.some(v => H[k].test(v)); if (!has('num') && !(has('area') && has('text'))) return null;
   if (c.includes('창의적체험활동') || has('area')) return '창체';
-  if (c.some(v => /^행동특성및종합의견/.test(v))) return '행특';
-  if (c.some(v => /^세부능력및특기사항/.test(v))) return '세특';
+  if (c.some(v => /^(행동특성(및종합의견.{0,12})?|종합의견|행특|행발)$/.test(v))) return '행특';
+  if (c.some(v => /^(세부능력(및특기사항.{0,12})?|(교과|과)?세특)$/.test(v))) return '세특';
   return null;
 }
 /* 문서 전체를 항목별 줄 묶음으로 나눔 */
@@ -398,7 +400,7 @@ function parseParts(kind, parts, fileName, manySheets) {
       else if ((m = numCell.match(/^([1-3])(\d{2})(\d{2})$/))) { setCls(m[1], +m[2]); num = +m[3]; }
       if (kind === '행특' && !cls && was != null && num < was) turn++;
       if (kind === '창체') {
-        const a = v('area'); if (/활동$/.test(a)) area = a.replace('자율자치', '자율·자치').replace('･', '·');
+        const a = v('area').replace(/^(자율|자율[·･.]?자치|동아리|진로)$/, '$1활동'); if (/활동$/.test(a)) area = a.replace('자율자치', '자율·자치').replace('･', '·');
         if (num == null || !area) continue;
         const hi = c.findIndex((x, i) => i >= (col.area ?? 0) && /^희망분야/.test(x) && x.length < 40);
         if (hi >= 0) { const hk = `${cls ?? ''}|${turn}|${num}`, inl = S(row[hi]).trim().replace(/^희망\s*분야\s*[:：]?\s*/, ''); hope.set(hk, inl || S(row.slice(hi + 1).find(x => N(x) && !/고등학교$/.test(N(x)))).trim()); continue; }
@@ -749,6 +751,134 @@ return { parse, read, check, checkAll, bytes, bodyOf, place, paras };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 </script>
+<script>/* ---------- 파일 받기: 형식(xlsx·xls·xlsb·ods·csv·웹 표·한셀)과 표 모양을 가리지 않고 시트 목록으로 바꾼다 ---------- */
+const Intake = (() => {
+const S = x => x == null ? '' : String(x), N = x => S(x).replace(/\s+/g, '');
+const fail = c => { throw Object.assign(new Error(c), { code: c }); };
+const col = n => XLSX.utils.encode_col(n);
+function decode(u) {
+  if (u[0] === 0xff && u[1] === 0xfe) return new TextDecoder('utf-16le').decode(u);
+  if (u[0] === 0xfe && u[1] === 0xff) return new TextDecoder('utf-16be').decode(u);
+  if (u.subarray(0, 4000).includes(0)) fail('kind');
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u); } catch { return new TextDecoder('euc-kr').decode(u); }
+}
+/* 웹 표로 저장된 xls */
+function html(t) {
+  const d = new DOMParser().parseFromString(t, 'text/html'), rows = [], merges = [];
+  for (const b of d.querySelectorAll('td br,th br')) b.replaceWith('\n');
+  for (const tb of d.querySelectorAll('table')) {
+    if (tb.querySelector('table')) continue;
+    const base = rows.length, held = new Set();
+    [...tb.rows].forEach((tr, i) => { const r = rows[base + i] = []; let c = 0;
+      for (const td of tr.cells) { while (held.has(i + ',' + c)) c++; const cs = Math.min(td.colSpan || 1, 200), rs = Math.min(td.rowSpan || 1, 2000);
+        r[c] = td.textContent.replace(/\u00a0/g, ' ').trim() || null;
+        if (cs > 1 || rs > 1) { merges.push({ s: { r: base + i, c }, e: { r: base + i + rs - 1, c: c + cs - 1 } }); for (let a = 1; a < rs; a++) for (let b = 0; b < cs; b++) held.add((i + a) + ',' + (c + b)); }
+        c += cs; } });
+  }
+  return [{ name: 'Sheet1', rows: rows.map(r => Array.from(r, x => x ?? null)), at: { r: 0, c: 0 }, merges }];
+}
+function mht(t) {
+  const out = [];
+  for (const p of t.split(/\r?\n--[^\r\n]+/)) {
+    const m = p.match(/^([\s\S]*?)\r?\n\r?\n([\s\S]*)$/); if (!m || !/content-type:\s*text\/html/i.test(m[1])) continue;
+    let b = m[2]; const bin = /base64/i.test(m[1]) ? atob(b.replace(/[^A-Za-z0-9+/=]/g, '')) : /quoted-printable/i.test(m[1]) ? b.replace(/=\r?\n/g, '').replace(/=([0-9A-F]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16))) : null;
+    if (bin != null) b = decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
+    for (const s of html(b)) if (s.rows.length) out.push({ ...s, name: 'Sheet' + (out.length + 1) });
+  }
+  return out;
+}
+/* '2/1' 같은 반/번호가 날짜로 바뀐 칸을 되돌림 */
+function undate(ws) {
+  for (const k in ws) { const c = ws[k]; if (k[0] === '!' || c.t !== 'n' || !c.z || !Number.isInteger(c.v) || !XLSX.SSF.is_date(c.z) || /[yhs]/i.test(String(c.z).replace(/\[[^\]]*\]|"[^"]*"/g, ''))) continue;
+    const d = XLSX.SSF.parse_date_code(c.v); if (d) { c.t = 's'; c.v = `${d.m}/${d.d}`; } }
+}
+function sheets(u) {
+  const zip = u[0] === 0x50 && u[1] === 0x4b, ole = u[0] === 0xd0 && u[1] === 0xcf && u[2] === 0x11, biff = u[0] === 9 && [0, 2, 4, 8].includes(u[1]);
+  if (!u.length) fail('empty');
+  let wb;
+  if (zip || ole || biff) {
+    try { wb = XLSX.read(u, { type: 'array', cellNF: true }); } catch (e) { fail(/password|encrypt/i.test(e.message) ? 'lock' : 'kind'); }
+  } else {
+    if (S(String.fromCharCode(...u.subarray(0, 5))) === '%PDF-') fail('kind');
+    const t = decode(u), h = t.slice(0, 3000);
+    if (/^\s*MIME-Version:/im.test(h)) { const m = mht(t); if (!m.length) fail('kind'); return m; }
+    if (/<\?mso-application|schemas-microsoft-com:office:spreadsheet"|office:document/.test(h) && !/<html/i.test(h)) { try { wb = XLSX.read(new TextEncoder().encode(t.replace(/^\ufeff/, '').replace(/encoding="[^"]*"/, 'encoding="UTF-8"')), { type: 'array', cellNF: true }); } catch { fail('kind'); } }
+    else if (/<(html|table|!doctype html|head|meta)\b/i.test(h)) return html(t);
+    else wb = XLSX.read(t.replace(/^\ufeff/, ''), { type: 'string', raw: true });
+  }
+  const hid = i => wb.Workbook?.Sheets?.[i]?.Hidden;
+  return wb.SheetNames.filter((_, i) => !hid(i)).map(n => ({ name: n, ws: wb.Sheets[n] })).filter(x => x.ws && x.ws['!ref']).map(x => { undate(x.ws);
+    return { name: x.name, rows: XLSX.utils.sheet_to_json(x.ws, { header: 1, raw: true, defval: null, blankrows: true }), at: XLSX.utils.decode_range(x.ws['!ref']).s, merges: x.ws['!merges'] || [] }; });
+}
+/* ---------- 표 모양 ---------- */
+const NUM = /^(번호|번|학번|반\/?번호|학급번호|출석번호|학생번호)$/, NAME = /^(성명|이름|학생명|학생성명|학생이름)$/;
+const AR = [[/^자율([·･.,\/]?자치)?(활동)?(특기사항)?$/, '자율·자치활동'], [/^동아리(활동)?(특기사항)?$/, '동아리활동'], [/^진로(활동)?(특기사항)?$/, '진로활동']];
+const areaOf = v => (AR.find(([re]) => re.test(v)) || [])[1], HB = /^(행동특성|행특|행발|종합의견)/, KEY = /^(학년도?|반|학급|학기|연번|순번|비고|메모|학교명?|과목명?|시간|이수시간|학생개인번호|희망분야|진로희망)$|바이트|글자|byte/i;
+const clsOf = t => { const m = N(t).match(/(?<!\d)([1-3])학년(\d{1,2})반/) || N(t).match(/(?<!\d)([1-3])[-_](\d{1,2})반?(?!\d)/); return m ? `${m[1]}학년 ${+m[2]}반` : ''; };
+/* 남아 있는 개인정보 칸 */
+function left(sh) {
+  const o = new Map();
+  sh.rows.forEach((r, i) => r.forEach((x, c) => { const v = N(x); if (!v || v.length > 25) return; const L = col(sh.at.c + c);
+    if (NAME.test(v) && sh.rows.slice(i + 1).some(q => N(q[c]))) o.set(L + '열(이름)', c); else if (/[가-힣]{2,}고등학교$/.test(v)) o.set(L + '열(학교명)', c); else if (/^사용자명[:：]?./.test(v)) o.set(`${sh.at.r + i + 1}행(사용자명)`, -1); }));
+  return [...o].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+/* 한 학생이 한 줄이고 영역이나 과목이 옆으로 늘어선 표를 풀어 줌 */
+function widen(list) {
+  const priv = [], out = [];
+  for (const sh of list) {
+    const R = sh.rows, at = R.findIndex(r => r.some(x => NUM.test(N(x)))); let made = false;
+    if (at >= 0) {
+      const nc = R[at].findIndex(x => NUM.test(N(x))), isNo = v => /^\d{1,5}번?$|^\d{1,2}[\/-]\d{1,2}$/.test(v); let e = at; while (e < at + 2 && R[e + 1] && !isNo(N(R[e + 1][nc]))) e++;
+      const head = R.slice(at, e + 1), body = R.slice(e + 1), names = [], W = Math.max(...R.map(r => r.length));
+      for (let c = 0; c < W; c++) names[c] = head.map(r => N(r[c])).filter(Boolean).pop() || '';
+      const flat = head.flat().map(N), area = names.map((v, c) => [areaOf(v), c]).filter(x => x[0]);
+      if (!flat.some(v => /^영역/.test(v))) {
+        const avg = c => { const a = body.map(r => S(r[c]).trim()).filter(Boolean); return a.length ? a.reduce((s, x) => s + x.length, 0) / a.length : 0; };
+        const known = flat.some(v => /^(세부능력|특기사항|교과세특|과세특|세특$)/.test(v)), hb = names.findIndex(v => HB.test(v));
+        const subj = known ? [] : names.map((v, c) => [v, c]).filter(([v, c]) => v && c !== nc && c !== hb && !areaOf(v) && !KEY.test(v) && !NAME.test(v) && avg(c) > 40);
+        if (area.length || subj.length + (hb >= 0) > 1) {
+          const find = re => names.findIndex(v => re.test(v)), g = find(/^학년$/), b = find(/^(반|학급)$/), top = R.slice(0, at).concat(head), pre = ['학년', '반', '번호'];
+          const lead = r => [g < 0 ? null : r[g], b < 0 ? null : r[b], r[nc]], rows = [...R.slice(0, at)], use = body.filter(r => r.some(x => N(x)));
+          const push = (nm, h, f) => { const q = use.flatMap(f); if (q.length) out.push({ name: sh.name, rows: [...R.slice(0, at), [...pre, ...h], ...q], at: { r: 0, c: 0 }, merges: [] }); };
+          push('', ['영역', '특기사항'], r => area.filter(([, c]) => N(r[c])).map(([a, c]) => [...lead(r), a, r[c]]));
+          push('', ['과목', '세부능력 및 특기사항'], r => subj.filter(([, c]) => N(r[c])).map(([v, c]) => { const m = v.match(/^(.+?)\(?([12])학기\)?$/); return [...lead(r), m ? m[1] : v, r[c]]; }));
+          if (hb >= 0) push('', ['행동특성 및 종합의견'], r => N(r[hb]) ? [[...lead(r), r[hb]]] : []);
+          priv.push(...left(sh)); made = true;
+        }
+      }
+    }
+    if (!made) out.push(sh);
+  }
+  return { sheets: out, priv: [...new Set(priv)] };
+}
+/* 제목 줄이 없거나 낯선 표: 어느 열이 무엇인지 짐작해서 선생님께 확인받음 */
+function guess(list, fileName) {
+  let best = null;
+  for (const sh of list) { const W = Math.max(0, ...sh.rows.map(r => r.length));
+    for (let c = 0; c < W; c++) { const a = sh.rows.map(r => S(r[c]).trim()).filter(x => x.length > 25), t = a.reduce((s, x) => s + x.length, 0); if (a.length && (!best || t > best.t)) best = { sh, c, t, W }; } }
+  if (!best) return null;
+  const { sh, c: text, W } = best, vals = c => sh.rows.filter(r => S(r[text]).trim().length > 25).map(r => N(r[c])).filter(Boolean), head = c => sh.rows.slice(0, 12).map(r => N(r[c]));
+  const cs = [...Array(W).keys()].filter(c => c !== text), rate = (c, re) => { const v = vals(c); return v.length ? v.filter(x => re.test(x)).length / v.length : 0; };
+  const no = cs.filter(c => rate(c, /^\d{1,3}번?$|^\d{1,2}[\/-]\d{1,2}$|^[1-3]\d{4}$/) > .8), num = no.find(c => head(c).some(v => NUM.test(v))) ?? no.sort((a, b) => new Set(vals(b)).size - new Set(vals(a)).size || a - b)[0] ?? -1;
+  const area = cs.find(c => rate(c, /^(자율|동아리|진로)/) > .7) ?? -1, subj = cs.find(c => head(c).some(v => /^(교?과목명?|교과)$/.test(v))) ?? cs.find(c => c !== area && c !== num && !head(c).some(v => NAME.test(v)) && rate(c, /^(공통)?(국어|수학|영어|한국사|통합사회|통합과학|과학탐구실험|체육|음악|미술|정보|기술·가정|물리학|화학|생명과학|지구과학)/) > .3) ?? -1;
+  const all = sh.rows.slice(0, 15).flat().map(N).filter(v => v.length < 30).join('|') + '|' + N(sh.name) + '|' + N(fileName);
+  return { sh, text, num, area, subj, W, cls: clsOf(all) || clsOf(sh.name) || clsOf(fileName), kind: area >= 0 ? '창체' : /행동특성|종합의견|행발|행특/.test(all) ? '행특' : subj >= 0 || /세특|세부능력|교과/.test(all) ? '세특' : '' };
+}
+/* 고른 열로 표준 표를 만듦. m: { kind, num, text, group, fixed, cls } */
+function build(list, m) {
+  const priv = [], out = [], cap = { 창체: '특기사항', 세특: '세부능력 및 특기사항', 행특: '행동특성 및 종합의견' }[m.kind], g = { 창체: '영역', 세특: '과목' }[m.kind];
+  for (const sh of list) {
+    let i = 0, keep = null; const body = [];
+    for (const r of sh.rows) { const t = S(r[m.text]).trim(), no = m.num < 0 ? '' : N(r[m.num]); if (m.group >= 0 && N(r[m.group]) && t.length > 5) keep = S(r[m.group]).trim();
+      const ok = m.num < 0 ? t.length > 25 : /^\d{1,5}번?$|^\d{1,2}[\/-]\d{1,2}$/.test(no) || !no && body.length; if (!ok || !t) continue;
+      const v = m.group >= 0 ? keep : m.fixed; body.push([m.num < 0 ? ++i : no || null, ...(g ? [m.kind === '창체' ? areaOf(N(v)) || v : v] : []), t]); }
+    if (body.length) { out.push({ name: sh.name, rows: [...(m.cls ? [[m.cls]] : []), ['번호', ...(g ? [g] : []), cap], ...body], at: { r: 0, c: 0 }, merges: [] }); priv.push(...left(sh)); }
+  }
+  return { sheets: out, priv: [...new Set(priv)] };
+}
+return { sheets, widen, guess, build, clsOf, col, N, S };
+})();
+</script>
 <script>
 (() => {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -777,21 +907,51 @@ const how = i => { const h = HOW[i]; $('tabs').innerHTML = HOW.map((x, j) => `<b
 $('tabs').onclick = e => { if (e.target.dataset.i) how(+e.target.dataset.i); }; how(0);
 
 /* 파일 */
+const KN = { 창체: '창체', 세특: '과세특', 행특: '행발' }, WHY = { lock: '암호가 걸린 파일입니다. 엑셀에서 암호를 풀어 저장한 뒤 다시 넣으세요.', empty: '내용이 없는 빈 파일입니다. 다시 내려받아 주세요.', kind: '표로 읽을 수 없는 파일입니다. 엑셀이나 한셀에서 열어 ‘다른 이름으로 저장’에서 ‘Excel 통합 문서(.xlsx)’를 고른 뒤 다시 넣으세요. 문서 보안 프로그램이 걸린 파일도 보안을 풀어야 읽을 수 있습니다.' };
+/* 읽은 결과를 목록에 넣음 */
+function take(got, name, old, priv = []) {
+  return got.files.map(p => { p.name = name; p.privacy = [...new Set([...p.privacy, ...priv])]; files = files.filter(x => !(x.kind === p.kind && (x.name === p.name || p.kind === '행특' && x.cls === p.cls && old.has(x)))); files.push(p); return `${esc(name)}: ${KN[p.kind] || p.kind} 문안 ${p.records.length}건`; });
+}
+const line = (h, bad) => { const li = document.createElement('li'); if (bad) li.className = 'bad'; li.innerHTML = h; $('files').append(li); return li; };
+function ready() { $('goRead')?.remove(); const wait = $('files').querySelector('.ask1'), bad = $('files').querySelector('.bad'); if (!files.length || wait) return; if (!bad) return open(); const li = line('<button class="btn main">읽은 파일만 검사하기</button>'); li.id = 'goRead'; li.firstChild.onclick = open; }
 async function load(fs) {
-  const res = [], old = new Set(files);
+  const old = new Set(files); $('files').innerHTML = '';
   for (const file of fs) {
     try {
-      const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' });
-      const hid = i => wb.Workbook?.Sheets?.[i]?.Hidden, sheets = wb.SheetNames.filter((_, i) => !hid(i)).map(n => ({ name: n, ws: wb.Sheets[n] })).filter(x => x.ws && x.ws['!ref']).map(x => ({ name: x.name, rows: XLSX.utils.sheet_to_json(x.ws, { header: 1, raw: true, defval: null, blankrows: true }), at: XLSX.utils.decode_range(x.ws['!ref']).s, merges: x.ws['!merges'] || [] }));
-      const got = Engine.read(sheets, file.name);
-      for (const p of got.files) { p.name = file.name; files = files.filter(x => !(x.kind === p.kind && (x.name === p.name || p.kind === '행특' && x.cls === p.cls && old.has(x)))); files.push(p); res.push(`<li>${esc(file.name)}: ${({ 세특: '과세특', 행특: '행발' })[p.kind] || p.kind} 문안 ${p.records.length}건</li>`); }
-      if (!got.files.length) res.push(`<li class="bad">${esc(file.name)}: 창체·과세특·행발 표를 찾지 못했습니다. ‘번호’와 ‘특기사항’ 같은 제목 줄이 있는 파일인지 확인하세요. 제목 줄까지 지웠다면 다시 내려받아 주세요.</li>`);
-      else if (got.skipped.length) res.push(`<li>${esc(file.name)}: 표가 없어 읽지 않은 시트 ${got.skipped.length}장 (${got.skipped.slice(0, 3).map(esc).join(', ')}${got.skipped.length > 3 ? ' 등' : ''})</li>`);
-    } catch { res.push(`<li class="bad">${esc(file.name)}: 엑셀로 열 수 없는 파일입니다. 암호가 걸려 있다면 풀고 다시 넣으세요.</li>`); }
+      const raw = Intake.sheets(new Uint8Array(await file.arrayBuffer())), w = Intake.widen(raw), got = Engine.read(w.sheets, file.name);
+      take(got, file.name, old, w.priv).forEach(t => line(t));
+      const rest = got.files.length ? raw.filter(x => got.skipped.includes(x.name)) : raw, g = Intake.guess(rest, file.name);
+      if (g) askCols(rest, g, file.name, old);
+      else if (!got.files.length) line(`${esc(file.name)}: 생기부 문안을 찾지 못했습니다. 번호와 문안이 들어 있는 파일인지 확인하세요.`, true);
+      else if (got.skipped.length) line(`${esc(file.name)}: 문안이 없어 읽지 않은 시트 ${got.skipped.length}장 (${got.skipped.slice(0, 3).map(esc).join(', ')}${got.skipped.length > 3 ? ' 등' : ''})`);
+    } catch (e) { line(`${esc(file.name)}: ${WHY[e.code] || WHY.kind}`, true); }
   }
-  $('files').innerHTML = res.join(''); $('file').value = '';
-  if (files.length && !res.some(x => x.includes('class="bad"'))) open();
-  else if (files.length) { const b = document.createElement('button'); b.className = 'btn main'; b.textContent = '읽은 파일만 검사하기'; b.onclick = open; const li = document.createElement('li'); li.append(b); $('files').append(li); }
+  $('file').value = ''; ready();
+}
+/* 처음 보는 모양의 표: 어느 열이 무엇인지 선생님이 골라 줌 */
+function askCols(list, g, name, old) {
+  const li = line(''); li.className = 'ask1';
+  const eg = c => { const v = g.sh.rows.map(r => Intake.S(r[c]).trim()).filter(Boolean); const t = v.find((x, i) => i > 0) || v[0] || ''; return t.length > 14 ? t.slice(0, 14) + '…' : t; };
+  const cols = [...Array(g.W).keys()].filter(c => eg(c)), opts = (sel, none) => (none ? `<option value="-1">${none}</option>` : '') + cols.map(c => `<option value="${c}"${c === sel ? ' selected' : ''}>${Intake.col(g.sh.at.c + c)}열: ${esc(eg(c))}</option>`).join('');
+  li.innerHTML = `<b>${esc(name)}</b><p>처음 보는 모양의 표입니다. 어느 열에 무엇이 있는지 확인해 주시면 바로 검사합니다.</p><div class="cols">
+<label>종류<select data-k="kind"><option value="">골라 주세요</option>${Object.keys(KN).map(k => `<option value="${k}"${k === g.kind ? ' selected' : ''}>${KN[k]}</option>`).join('')}</select></label>
+<label>문안이 있는 열<select data-k="text">${opts(g.text)}</select></label><label>번호가 있는 열<select data-k="num">${opts(g.num, '없음 (위에서부터 1번)')}</select></label>
+<label data-g><span></span><select data-k="group"></select></label><label data-f><span></span><select data-k="area"><option>자율·자치활동</option><option>동아리활동</option><option>진로활동</option></select><input data-k="subj" placeholder="예: 한국사1"></label>
+<label>반<input data-k="cls" value="${esc(g.cls)}" placeholder="예: 1학년 9반"></label></div><p class="err" role="alert"></p><button class="btn main" data-ok>이대로 읽기</button> <button class="btn" data-no>이 파일 빼기</button>`;
+  const q = k => li.querySelector(`[data-k=${k}]`), G = li.querySelector('[data-g]'), F = li.querySelector('[data-f]');
+  const fix = () => { const k = q('kind').value, c = k === '창체'; F.hidden = !(c || k === '세특') || q('group').value !== '-1'; F.firstChild.textContent = c ? '어느 영역인가요?' : '어느 과목인가요?'; q('area').hidden = !c; q('subj').hidden = c; };
+  const kind = () => { const k = q('kind').value; G.hidden = !(k === '창체' || k === '세특'); G.firstChild.textContent = k === '창체' ? '영역이 있는 열' : '과목이 있는 열'; q('group').innerHTML = opts(k === '창체' ? g.area : g.subj, '없음 (모두 같음)'); fix(); };
+  q('kind').onchange = kind; q('group').onchange = fix; kind();
+  li.querySelector('[data-no]').onclick = () => { li.remove(); ready(); };
+  li.querySelector('[data-ok]').onclick = () => {
+    const err = t => { li.querySelector('.err').textContent = t; }, k = q('kind').value, group = k === '행특' ? -1 : +q('group').value, fixed = k === '창체' ? q('area').value : q('subj').value.trim();
+    if (!k) return err('창체, 과세특, 행발 가운데 종류를 골라 주세요.');
+    if (k === '세특' && group < 0 && !fixed) return err('과목 이름을 적어 주세요.');
+    if (q('text').value === q('num').value) return err('문안과 번호가 같은 열입니다. 다시 골라 주세요.');
+    const c = q('cls').value.trim(), b = Intake.build(list, { kind: k, text: +q('text').value, num: +q('num').value, group, fixed, cls: Intake.clsOf(c) || c }), got = Engine.read(b.sheets, name);
+    if (!got.files.length) return err('고른 열에서 번호와 문안을 찾지 못했습니다. 열을 다시 골라 주세요.');
+    li.className = ''; li.innerHTML = take(got, name, old, b.priv).join('<br>'); ready();
+  };
 }
 /* 넣은 문안을 이 탭에만 보관: 뒤로가기, 새로 고침을 해도 남고 탭을 닫거나 지우면 사라짐 */
 const HOURS = 6, keep = { save() { try { sessionStorage.setItem('sgbu-files2', JSON.stringify({ t: Date.now(), files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem('sgbu-files2'); } catch {} } },
