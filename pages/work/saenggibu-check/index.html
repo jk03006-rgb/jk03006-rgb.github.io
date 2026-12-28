@@ -126,6 +126,7 @@ header.top #bXls{background:var(--gold);color:#3b2900}
 .send{margin-top:18px}details.send{margin:0 0 16px;padding:14px 24px}details.send[open]{padding-bottom:20px}.send summary{font-weight:700;font-size:17px;cursor:pointer}details.send p{margin-top:8px}.send h4{margin:0;font-size:17px}.send p{font-size:15px;color:#3f524c}
 .send div{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.send p b{color:inherit}.send div button{background:#fff;border:1.5px solid #9dbab4;border-radius:99px;padding:6px 16px;font-size:15px}
 .send div button:hover{border-color:var(--red);background:var(--redbg)}.send b{color:var(--red)}.send div .sent{background:transparent;color:var(--sub)}.send .sent b{color:inherit}
+.toSheet{margin-top:18px;border-top:1.5px solid #b5d5c6;padding-top:16px;display:flex;gap:12px 24px;align-items:center;justify-content:space-between;flex-wrap:wrap}.toSheet>div{flex:1;min-width:260px}.toSheet h4{margin:0;font-size:17px}.toSheet p{font-size:15px;color:#3f524c}
 .two{display:flex;gap:6px;flex-wrap:wrap}.two button{border:1.5px solid #9dbab4;background:#fff;border-radius:99px;padding:6px 18px;font-weight:700;font-size:15px}
 .two button[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
 .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
@@ -916,10 +917,28 @@ function preview(gl) {
   $('msgA').value = msg.a; $('msgB').value = msg.b; fillMsg(); $('dMsg').showModal();
 }
 function fillMsg() { $('msgT').textContent = `${gName(pv)} 수정 요청 글`; $('msgP').value = msgText(pv, draft()); }
+/* 공유 시트에 붙일 줄: 활동 내용이 보이지 않게 고칠 말만 담음 */
+function sheetRows() {
+  const d = new Date(), day = `${d.getMonth() + 1}월 ${d.getDate()}일`, out = [];
+  const safe = v => { const t = String(v).replace(/[\t\r\n]+/g, ' ').trim(); return /^['"=+\-@]/.test(t) ? `[${t}]` : t; };
+  for (const g of gs.filter(g => g.o >= 3)) {
+    const m = new Map();
+    for (const { r, x } of g.xs) { const k = r.cls + '|' + (byDup(x) ? x.id + x.why : x.hash); if (!m.has(k)) m.set(k, { r, x, n: new Set() }); m.get(k).n.add(r.num); }
+    for (const { r, x, n } of m.values()) {
+      const t = r.text;
+      let w = x.id === 'same' ? '본문 전체' : byDup(x) ? `‘${x.term.slice(0, 8)}…’로 시작하는 문장` : x.term, fix = x.fix;
+      if (/^빈칸 /.test(x.term)) { w = `[${(t.slice(0, x.s).match(/\S{1,6}$/) || [''])[0]}] 다음 ${x.term}`; }
+      else if (!byDup(x) && x.e > x.s) w = `[${w.length > 24 ? w.slice(0, 22) + '…' : w}]`;
+      if (byDup(x)) fix = x.id === 'same' ? '다른 학생과 본문이 똑같음. ' + x.fix : x.fix;
+      out.push([day, r.area === '동아리활동' ? gName(g) : r.subj, r.sem ? r.sem + '학기' : '', r.cls, [...n].join(', '), x.cat, w, fix].map(safe));
+    }
+  }
+  return out;
+}
 /* 어느 화면에서나 쓰는 '담당 선생님께 보내기' */
 function panel(list) {
   const area = f.view === 'area', chips = `<div>${list.map(g => `<button data-m="${put([g])}" class="${isSent(g) ? 'sent' : ''}">${isSent(g) ? '✓ ' : ''}${esc(gName(g))} <b>${g.xs.length}건</b></button>`).join('')}</div>`;
-  if (area) return `<div class="send"><h4>담당 선생님께 보내기</h4><p>누르면 수정 요청 글이 바로 복사됩니다. 메신저에 붙여넣어 보내세요.</p>${chips}</div>`;
+  if (area) return `<div class="send"><h4>담당 선생님께 보내기</h4><p>누르면 수정 요청 글이 바로 복사됩니다. 메신저에 붙여넣어 보내세요.</p>${chips}</div>${list.some(g => g.o >= 3) ? `<div class="toSheet"><div><h4>공유 시트에 모으기</h4><p>여러 반의 요청을 한 시트에 모을 때 씁니다. 과목, 반, 번호, 고칠 말만 담기고 <b>활동 내용은 담기지 않습니다.</b> 담임이 직접 고치는 자율, 진로, 행발은 빠집니다.</p></div><button class="btn main" data-sheet="1">공유 시트용 복사 (${sheetRows().length}줄)</button></div>` : ''}`;
   return `<details class="grp all send" id="panel" ${panelOpen ? 'open' : ''}><summary>담당 선생님께 메신저로 보내기</summary><p>수정을 요청하실 때는 <button class="lnk" data-go="area">영역별로 모아 보기</button>에서 보내는 것이 가장 편합니다. 여기서는 <b>지금 화면에 보이는 지적</b>이 ‘확인 필요’까지 그대로 담깁니다.</p>${chips}</details>`;
 }
 const allText = () => `${clsName()} 생기부 수정 요청\n\n` + gs.map(listText).join('\n\n');
@@ -950,7 +969,8 @@ $('reset').onclick = () => { const c = f.cls, v = f.view; f = F0(); f.cls = c; s
 const find = h => { for (const r of data.list) for (const x of r.finds) if (x.hash === h) return x; };
 $('out').onclick = e => {
   if (e.target.id === 'more') { shown += 25; body(); return; }
-  const mb = e.target.closest('[data-m]'), vb = e.target.closest('[data-pv]'); if (e.target.closest('[data-go]')) { setView('area'); draw(); scrollTo(0, 0); return; }
+  const mb = e.target.closest('[data-m]'), vb = e.target.closest('[data-pv]'); if (e.target.closest('[data-sheet]')) { const a = sheetRows(); copy(a.map(r => r.join('\t')).join('\n'), `${a.length}줄을 복사했습니다. 공유 시트의 맨 아래 빈 줄 A칸에 붙여넣으세요.`); return; }
+  if (e.target.closest('[data-go]')) { setView('area'); draw(); scrollTo(0, 0); return; }
   if (mb) { const gl = reg[+mb.dataset.m]; return gl.length > 1 ? preview(gl) : send(gl[0]); } if (vb) return preview(reg[+vb.dataset.pv]);
   const fb = e.target.closest('[data-full]'); if (fb) { full = fb.dataset.full === '1'; store.set('full', full); body(); return; }
   const cp = e.target.closest('[data-c]'); if (cp) { copy(cp.dataset.c === 'all' ? allText() : listText(gs[+cp.dataset.c]), '목록을 복사했습니다. 메신저나 문서에 붙여넣으세요.'); return; }
