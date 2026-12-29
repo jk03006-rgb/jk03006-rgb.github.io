@@ -230,7 +230,7 @@ dialog::backdrop{background:#0f2c36a6}
 .ph i{font-style:normal;background:#dff1e7;color:#12503a;border-radius:6px;padding:1px 5px}
 .ty{font-size:14.5px;color:#66593a}.ty .sr{color:#8a7a4e}.more1{margin-top:10px;border-top:1px solid #ecd9a8;padding-top:10px}.more1 summary{cursor:pointer;font-weight:700}.more1 ul{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}.more1 li b{display:inline-block;min-width:78px}.more1 small{display:block;color:#66593a;font-size:14px;padding-left:82px}.el{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}.el span{border:1.5px dashed #c9a24d;border-radius:99px;padding:2px 12px;color:#7a4a00;background:#fff}.el span.on{border:1.5px solid #9fcdb5;background:#e4f4eb;color:#12503a}.el i{font-style:normal;color:#a08a55}
 .tipg{background:#fff8e6!important}.tipg dl{display:grid;gap:14px;margin:16px 0}.tipg dl>div{display:grid;grid-template-columns:74px 1fr;gap:12px}.tipg dt{font-weight:700;font-size:17px;padding-top:2px}.tipg dd{margin:0}.tipg dd .el{margin-bottom:5px}
-.rec.tipc{grid-template-columns:1fr}mark.t{background:#ffe9b0}
+.rec.tipc{grid-template-columns:1fr}.tgp .gh{flex-wrap:wrap}.grp.tgp .gh .gb{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 0 auto}@media(max-width:860px){.grp.tgp .gh .gb{margin:0}}.tcs{margin:8px 0 0;color:#5e5335;font-size:16px}.tcs i{display:inline-block;width:16px}.tgp .rec{margin-top:18px}.tck{display:flex;align-items:center;gap:9px;font-weight:600;min-height:32px;cursor:pointer}.tck input{width:20px;height:20px;accent-color:#7a4a00}.tipg h4{margin:20px 0 8px;font-size:18px}mark.t{background:#ffe9b0}
 @media(max-width:1100px){.views{grid-template-columns:repeat(3,1fr);border-radius:26px}}@media(max-width:860px){.views{grid-template-columns:1fr 1fr!important}.tips{margin:0 14px 16px;padding:14px}.tipg dl>div{grid-template-columns:1fr;gap:4px}}
 @media(max-width:600px){.ba{grid-template-columns:1fr}.ba.new em{padding-top:2px}.ph button{flex-direction:column;align-items:start;gap:4px}}
 .rb{display:flex;gap:8px;flex-wrap:wrap}
@@ -321,7 +321,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 <div id="work" class="work" hidden>
  <aside class="side"><div class="box"><h2 id="clsH">번호</h2><select id="cls" aria-label="반" hidden style="width:100%;margin-bottom:12px"></select><div class="roll" id="roll"></div></div>
  <details class="box" open><summary><h2>항목과 과목</h2><em id="plNow"></em></summary><div class="list" id="places"></div></details><details class="box" open><summary><h2 id="ctH">지적 종류</h2><em id="ctNow"></em></summary><div class="list" id="cats"></div></details></aside>
- <main class="desk"><div class="prog" id="prog"></div><div class="views" id="view" role="group" aria-label="보기 방식"><button data-w="rec"><b>문안으로 보기</b><small>학생별로 읽기</small></button><button data-w="home"><b>담임이 고칠 것</b><small>자율, 진로, 행발 고치기</small></button><button data-w="area"><b>영역별로 모아 보기</b><small>담당 선생님께 요청하기</small></button><button data-w="term"><b>표현별로 모아 보기</b><small>같은 말 한꺼번에 처리</small></button><button data-w="tip"><b>더 좋게 쓰기</b><small>추천 문장 보기</small></button></div><div class="levels" id="levels"></div>
+ <main class="desk"><div class="prog" id="prog"></div><div class="views" id="view" role="group" aria-label="보기 방식"><button data-w="rec"><b>문안으로 보기</b><small>학생별로 읽기</small></button><button data-w="home"><b>담임이 고칠 것</b><small>자율, 진로, 행발 고치기</small></button><button data-w="area"><b>영역별로 모아 보기</b><small>담당 선생님께 요청하기</small></button><button data-w="term"><b>표현별로 모아 보기</b><small>같은 말 한꺼번에 처리</small></button><button data-w="tip"><b>더 좋게 쓰기</b><small>과목별 추천과 부탁 글</small></button></div><div class="levels" id="levels"></div>
  <div class="bar">
  <select id="state" aria-label="처리 상태"><option value="open">아직 처리하지 않은 것</option><option value="all">처리한 것까지 모두</option><option value="clean">지적이 없는 문안</option></select>
  <input type="search" id="q" placeholder="문안에서 찾기" aria-label="문안에서 찾기"><button class="btn" id="reset">조건 지우기</button><span class="cnt" id="cnt" aria-live="polite"></span></div>
@@ -341,7 +341,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
  <div><h3><span class="dot y"></span>확인 필요</h3><p>문맥에 따라 괜찮을 수도 있는 말입니다. 한글 프로그램의 굽은 따옴표(‘ ’), 영문 약어, 대체 표현 예시, 부모 직업 암시, 같은 문장, 자율과 진로에 겹친 활동 등을 표시합니다.</p></div>
  <div><h3><span class="dot b"></span>다듬기</h3><p>자주 틀리는 맞춤법, 띄어쓰기, 문장부호입니다. 정해 둔 규칙으로만 찾으므로 모든 오류를 잡지는 못합니다. 가운뎃점(·)도 여기에 들어가며, 고칠 말로 쉼표를 제안합니다.</p></div>
  <div><h3>글자 수</h3><p>한글 3바이트, 영문·숫자·빈칸·줄바꿈 1바이트로 셉니다. 자율·동아리·진로·과세특은 1,500바이트, 행발은 900바이트입니다. 1·2학년 공통과목은 1·2를 합쳐 1,500바이트입니다. 동아리 이름과 시간은 나이스가 자동으로 붙이므로 뺍니다. 엑셀에는 줄바꿈이 나타나지 않으므로, ‘함.학급’처럼 마침표 뒤가 바로 붙은 자리를 문단이 바뀐 곳으로 보고 1바이트씩 더합니다. 이런 자리는 띄어쓰기 오류로 표시하지 않고 문단을 나눠 보여 줍니다.</p></div>
- <div><h3>더 좋게 쓰기</h3><p>오류가 아니라 추천입니다. 2026 기재요령, 전국 시도교육청의 교과세특 기재 예시 자료, 학생부 내실화 연수 자료, 대학 학생부위주전형 가이드북이 권하는 요소를 글에서 찾아보고, 보이지 않는 것을 알려 드립니다. 낱말로 알아보는 방식이라 이미 잘 쓰신 글에도 나올 수 있습니다. 추천 문장은 그 학생의 글을 정해진 규칙으로 바꾸거나 더한 것이며, 더한 내용이 사실인지는 선생님이 확인하셔야 합니다. 수정 요청이나 엑셀에는 들어가지 않습니다.</p></div>
+ <div><h3>더 좋게 쓰기</h3><p>오류가 아니라 추천입니다. 2026 기재요령, 전국 시도교육청의 교과세특 기재 예시 자료, 학생부 내실화 연수 자료, 대학 학생부위주전형 가이드북이 권하는 요소를 글에서 찾아보고, 보이지 않는 것을 알려 드립니다. 낱말로 알아보는 방식이라 이미 잘 쓰신 글에도 나올 수 있습니다. 추천 문장은 그 학생의 글을 정해진 규칙으로 바꾸거나 더한 것이며, 더한 내용이 사실인지는 선생님이 확인하셔야 합니다. 과목과 항목별로 모아 담당 선생님께 부탁드리는 글을 복사할 수 있습니다. 구글 시트와 엑셀에는 들어가지 않습니다.</p></div>
  <div><h3>선생님이 직접 보셔야 하는 것</h3><ul><li>활동이 사실인지, 과장하지 않았는지</li><li>학교교육계획에 있거나 학교장이 승인한 활동인지</li><li>강사 이름, 행사명이 계획서와 같은지</li><li>학생이 쓴 글이나 AI가 만든 글을 그대로 옮기지 않았는지</li></ul></div>
  <div class="end"><button class="btn main" data-close>닫기</button></div></div></dialog>
 
@@ -1733,7 +1733,7 @@ function put1(fs) {
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
 const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
 /* 프로그램이 바뀌면 전에 읽어 둔 글은 쓰지 않음 */
-const BUILD = '64e6d6aeb1', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
+const BUILD = '730b1ebc54', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
   load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (o.v !== BUILD) { this.clear(); setTimeout(() => toast('프로그램이 새로 바뀌었습니다. 엑셀을 다시 넣어 주세요.'), 400); return []; } if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
 function show(work) { $('toast').hidden = true;
@@ -1819,29 +1819,47 @@ function card({ r, xs }) {
   return `<article class="rec"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by ${r.bytes > r.limit || r.sum > 1500 ? 'over' : ''}">${r.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트${r.sum && r.sum !== r.bytes ? `, 1·2 합계 ${r.sum.toLocaleString()}` : ''}</span>${xs.length && f.view !== 'area' ? `<span class="mm">${tipBtn(r)}<button class="mini" data-pv="${put(one(r, xs))}">미리 보기</button>${btn(one(r, xs))}</span>` : tipN(r) ? `<span class="mm">${tipBtn(r)}</span>` : ''}</div><div class="txt">${paint(r, xs)}</div><ul class="notes">${xs.map(note).join('') || '<li class="note b">지적한 내용이 없습니다.</li>'}</ul>${tipIn(r)}</article>`;
 }
 /* 더 좋게 쓰기: 단추를 눌렀을 때만 펼침 */
-let tipOn = new Set();
+let tipOn = new Set(), tipSel = new Set(), tipG = new Set(), tipLong = store.get('tipLong', false);
 const tipN = r => r.tips.filter(x => !st(x)).length;
 const tipBtn = r => tipN(r) ? `<button class="mini tipb" data-tip="${esc(r.key)}" aria-expanded="${tipOn.has(r.key)}">더 좋게 쓰기 ${tipN(r)}</button>` : '';
 /* 고친 문장: 바뀐 곳만 굵게. 긴 문장은 뒷부분만 보이고 복사하면 전체가 담김 */
 const tail1 = (t, n) => t.length > n ? '… ' + t.slice(-n).replace(/^\S*\s/, '') : t;
-const tipOne = (r, x) => { const sw = x.mode === 'sw', sz = o => Engine.bytes(o.a + o.b) - (sw ? Engine.bytes(x.now) : -1);
-  return `<li><h5>${esc(x.how)}</h5>${sw ? `<div class="ba"><em>지금</em><p>${esc(tail1(x.now, 90))}</p></div>` : x.to.length > 1 ? '<p class="tw">실제로 보신 모습과 맞는 것을 하나 고르세요.</p>' : ''}<div class="ba new">${sw ? '<em>이렇게</em>' : ''}<div class="ph">${x.to.map(o => `<button data-ph="${esc(o.a + o.b)}" title="누르면 문장 전체가 복사됩니다"><span>${esc(tail1(o.a, 70))}<b>${esc(o.b)}</b></span><small>복사 ${sz(o) > 0 ? '+' : ''}${sz(o)}바이트</small></button>`).join('')}</div></div>${x.keep ? '' : '<p class="tk"><b>굵은 글씨</b>는 새로 더한 내용입니다. 실제로 보신 모습일 때만 쓰세요.</p>'}<p class="ty">${esc(x.why)} <span class="sr">${esc(x.src)}</span></p><button class="lnk" data-tipok="${x.hash}">${st(x) ? '추천 다시 보기' : '지금 글이 좋아요'}</button></li>`; };
-const tipBox = (r, xs) => `<div class="tips"><p class="el" aria-label="추천 형식">${r.adv.have.map(o => `<span class="${o.ok ? 'on' : ''}">${o.ok ? '✓ ' : ''}${esc(o.n)}</span>`).join('<i aria-hidden="true">→</i>')}</p><ul>${xs.map(x => tipOne(r, x)).join('')}</ul>${r.adv.tight ? '<p class="ty">글자 수가 거의 찼습니다. 문장을 더하기보다 덜 중요한 문장과 바꿔 주세요.</p>' : ''}</div>`;
+const tipOne = (r, x, ck) => { const sw = x.mode === 'sw', sz = o => Engine.bytes(o.a + o.b) - (sw ? Engine.bytes(x.now) : -1);
+  return `<li>${ck ? `<label class="tck"><input type="checkbox" data-tck="${x.hash}"${tipSel.has(x.hash) ? ' checked' : ''}>부탁할 추천으로 고르기</label>` : ''}<h5>${esc(x.how)}</h5>${sw ? `<div class="ba"><em>지금</em><p>${esc(tail1(x.now, 90))}</p></div>` : x.to.length > 1 ? '<p class="tw">실제로 보신 모습과 맞는 것을 하나 고르세요.</p>' : ''}<div class="ba new">${sw ? '<em>이렇게</em>' : ''}<div class="ph">${x.to.map(o => `<button data-ph="${esc(o.a + o.b)}" title="누르면 문장 전체가 복사됩니다"><span>${esc(tail1(o.a, 70))}<b>${esc(o.b)}</b></span><small>복사 ${sz(o) > 0 ? '+' : ''}${sz(o)}바이트</small></button>`).join('')}</div></div>${x.keep ? '' : '<p class="tk"><b>굵은 글씨</b>는 새로 더한 내용입니다. 실제로 보신 모습일 때만 쓰세요.</p>'}<p class="ty">${esc(x.why)} <span class="sr">${esc(x.src)}</span></p><button class="lnk" data-tipok="${x.hash}">${st(x) ? '추천 다시 보기' : '지금 글이 좋아요'}</button></li>`; };
+const tipBox = (r, xs, ck) => `<div class="tips"><p class="el" aria-label="추천 형식">${r.adv.have.map(o => `<span class="${o.ok ? 'on' : ''}">${o.ok ? '✓ ' : ''}${esc(o.n)}</span>`).join('<i aria-hidden="true">→</i>')}</p><ul>${xs.map(x => tipOne(r, x, ck)).join('')}</ul>${r.adv.tight ? '<p class="ty">글자 수가 거의 찼습니다. 문장을 더하기보다 덜 중요한 문장과 바꿔 주세요.</p>' : ''}</div>`;
 const tipIn = r => tipOn.has(r.key) && tipN(r) ? tipBox(r, r.tips.filter(x => !st(x))) : '';
-function tipCard({ r, xs }) { return `<article class="rec tipc"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by">${r.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트</span></div><div class="txt">${paint(r, xs)}</div>${tipBox(r, xs)}</article>`; }
+function tipCard({ r, xs }) { return `<article class="rec tipc"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by">${r.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트</span></div><div class="txt">${paint(r, xs)}</div>${tipBox(r, xs, true)}</article>`; }
 function tipHtml(rs) {
   const ks = Object.keys(Advise.F).filter(k => data.list.some(r => r.adv.kind === k && (!f.place || r.place === f.place))), n = rs.reduce((a, o) => a + o.xs.length, 0);
   $('cnt').textContent = `문안 ${rs.length}건에 추천 ${n}개`;
-  return `<section class="grp all tipg"><h3>이렇게 쓰면 더 좋아요</h3><p>고쳐야 하는 오류가 아닙니다. 생기부 연수 자료와 기재요령이 권하는 형식에 견주어, 더하면 좋은 점을 한 문안에 두 개까지만 보여 드립니다.</p><dl>${ks.map(k => { const o = Advise.F[k]; return `<div><dt>${k}</dt><dd><p class="el">${o.el.map(e => `<span class="on">${esc(e[0])}</span>`).join('<i aria-hidden="true">→</i>')}</p>${esc(o.line)}</dd></div>`; }).join('')}</dl><p class="ty">문장을 누르면 복사됩니다. 굵은 글씨로 더해진 내용은 <b>선생님이 실제로 보신 모습</b>일 때만 써 주세요.</p>
+  const gl = groups(rs).map(g => ({ ...g, tip: true })), auto = !!f.num || gl.length === 1;
+  return `<section class="grp all tipg"><h3>이렇게 쓰면 더 좋아요</h3><p>고쳐야 하는 오류가 아니라 추천입니다. 과목과 항목별로 펼쳐 보고, 담당 선생님께 부탁드릴 글을 복사할 수 있습니다.</p>
+  <details class="more1"><summary>항목별 추천 형식 보기</summary><dl>${ks.map(k => { const o = Advise.F[k]; return `<div><dt>${k}</dt><dd><p class="el">${o.el.map(e => `<span class="on">${esc(e[0])}</span>`).join('<i aria-hidden="true">→</i>')}</p>${esc(o.line)}</dd></div>`; }).join('')}</dl></details>
   <details class="more1"><summary>서술어 고르기</summary><p>아래로 갈수록 깊이 생각한 활동을 보여 줍니다. 학생이 실제로 한 일에 맞는 것을 고르세요.</p><ul>${Advise.VERB.map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join('')}</ul><p class="ty">언급함, 참여함, 깨달음, 알게 됨, 정리함, 흥미를 가짐, 다짐함은 한 번 더 고민해 볼 서술어입니다. ${esc(Advise.verbSrc)}, 37쪽</p></details>
-  ${ks.includes('과세특') ? `<details class="more1"><summary>교과별 역량 보기</summary><p>글에 이름을 그대로 쓰기보다, 이 역량이 드러난 모습을 풀어 쓰는 것이 자연스럽습니다. 고등학교 예시 69개 가운데 이름을 그대로 쓴 것은 7개입니다.</p><ul>${Object.keys(Advise.R15).map(k => `<li><b>${esc(k)}</b> ${esc(Advise.R22[k] || Advise.R15[k])}${Advise.R22[k] ? `<small>3학년(2015 개정): ${esc(Advise.R15[k])}</small>` : ''}</li>`).join('')}</ul><p class="ty">1·2학년은 2022 개정, 3학년은 2015 개정 교육과정 기준입니다. ${esc(Advise.compSrc)}</p></details>` : ''}</section>` + (rs.length ? rs.slice(0, shown).map(tipCard).join('') + (rs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${rs.length - shown}건 남음)</button>` : '') : '<div class="empty"><b>더할 추천이 없습니다.</b></div>');
+  ${ks.includes('과세특') ? `<details class="more1"><summary>교과별 역량 보기</summary><p>글에 이름을 그대로 쓰기보다, 이 역량이 드러난 모습을 풀어 쓰는 것이 자연스럽습니다. 고등학교 예시 69개 가운데 이름을 그대로 쓴 것은 7개입니다.</p><ul>${Object.keys(Advise.R15).map(k => `<li><b>${esc(k)}</b> ${esc(Advise.R22[k] || Advise.R15[k])}${Advise.R22[k] ? `<small>3학년(2015 개정): ${esc(Advise.R15[k])}</small>` : ''}</li>`).join('')}</ul><p class="ty">1·2학년은 2022 개정, 3학년은 2015 개정 교육과정 기준입니다. ${esc(Advise.compSrc)}</p></details>` : ''}
+  ${gl.length ? `<h4>부탁드리는 글에 무엇을 담을까요?</h4><p class="two" role="group" aria-label="부탁드리는 글의 길이"><button data-tlong="0" aria-pressed="${!tipLong}">번호와 예시만 짧게</button><button data-tlong="1" aria-pressed="${tipLong}">학생별 추천 문장까지 모두</button></p><p class="ty">꼭 부탁드리고 싶은 것이 있으면 과목을 펼쳐 체크하세요. 그러면 고른 것만 학생별 추천 문장까지 담깁니다.</p>` : ''}</section>` + (gl.length ? gl.map((g, i) => (!i || (gl[i - 1].o > 2) !== (g.o > 2) ? `<h3 class="part${g.o > 2 ? ' sub' : ''}">${g.o > 2 ? '동아리·과세특<small>담당 선생님께 부탁드립니다</small>' : '담임 영역<small>자율, 진로, 행발: 담임 선생님이 씁니다</small>'}</h3>` : '') + tipGrp(g, auto)).join('') : '<div class="empty"><b>더할 추천이 없습니다.</b></div>');
+}
+/* 과목·항목 하나: 접힌 채로 보여 주고 누르면 학생별 추천이 펼쳐짐 */
+function tipGrp(g, auto) {
+  const on = auto || tipG.has(g.k), sel = g.xs.filter(o => tipSel.has(o.x.hash)), m = { ...g, xs: sel.length ? sel : g.xs, long: sel.length > 0 || tipLong }, ok = isSent(m), c = new Map(); g.xs.forEach(({ x }) => c.set(x.cat, (c.get(x.cat) || 0) + 1));
+  return `<section class="grp tgp"><div class="gh"><h3>${esc(gName(g))}</h3><span>${new Set(g.xs.map(o => o.r.cls + o.r.num)).size}명, 추천 ${g.xs.length}개</span><span class="gb">${auto ? '' : `<button class="btn" data-tg="${esc(g.k)}" aria-expanded="${on}">${on ? '접기' : '추천 펼쳐 보기'}</button>`}<button class="btn" data-pv="${put([m])}">글 미리 보기</button><button class="btn main${ok ? ' sent' : ''}" data-m="${put([m])}">${ok ? '✓ 복사함, 다시 복사' : sel.length ? `고른 ${sel.length}개로 부탁 글 복사` : '부탁드리는 글 복사'}</button></span></div><p class="tcs">${[...c].sort((a, b) => b[1] - a[1]).map(([k, v]) => `${esc(k)} <b>${v}</b>`).join('<i aria-hidden="true"></i>')}</p>${on ? g.recs.slice(0, shown).map(tipCard).join('') + (g.recs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${g.recs.length - shown}건 남음)</button>` : '') : ''}</section>`;
+}
+/* 추천을 부탁드리는 글: 추천 종류별로 묶음 */
+const TMSG = { a: '안녕하세요, 선생님. {반} {영역} 생기부를 살펴보다가, 조금 더하면 학생의 모습이 더 잘 드러날 것 같은 부분이 있어 연락드립니다. 고쳐야 하는 오류는 아니니 참고해 보시고 괜찮은 것만 반영해 주시면 됩니다.', b: '추천 문장은 프로그램이 규칙에 따라 만든 예시입니다. 선생님께서 실제로 보신 모습과 맞을 때만 알맞게 바꿔 써 주세요. 바쁘신 중에 살펴봐 주셔서 감사합니다.' };
+let tmsg = { ...TMSG, ...store.get('tmsg', {}) };
+function tipMsg(xs, long) {
+  const m = new Map(); for (const o of xs) { const k = o.x.how.replace(/^이 문장/, '문장'); if (!m.has(k)) m.set(k, []); m.get(k).push(o); }
+  const one1 = ({ x }, all) => x.mode === 'sw' ? `지금: ${tail1(x.now, 60)}\n이렇게: ${all ? x.to[0].a + x.to[0].b : tail1(x.to[0].a, 50) + x.to[0].b}` : `더할 문장${x.to.length > 1 ? '(맞는 것 하나만)' : ''}:\n${x.to.map(o => '- ' + o.a + o.b).join('\n')}`;
+  const nos = a => { const c = new Map(); a.forEach(o => { const k = many() ? o.r.cls + ' ' : ''; c.set(k, (c.get(k) || new Set()).add(o.r.num)); }); return [...c].map(([k, v]) => k + [...v].join(', ') + '번').join(' / '); };
+  return [...m].map(([k, a]) => `[${k}]\n` + (long || a.length < 2 ? a.map(o => `■ ${who1(o.r)}\n${one1(o, true)}`).join('\n\n') : `번호: ${nos(a)}\n예시) ${who1(a[0].r)}\n${one1(a[0])}`)).join('\n\n');
 }
 /* 영역별 모음: 자율, 진로, 행발, 동아리는 동아리별, 과세특은 과목별 */
 const GO = r => /^자율/.test(r.area) ? 0 : r.area === '진로활동' ? 1 : /^행동/.test(r.area) ? 2 : r.area === '동아리활동' ? 3 : 4;
 const GN = r => r.area === '동아리활동' ? '동아리활동: ' + (r.club || (r.text.match(/^\s*\(([^)\n]*)\)\s*\([\d.]+시간\)/) || [])[1] || '이름 없음') : r.area === '세특' ? '과세특: ' + r.place : r.area;
+const od1 = k => { const i = Object.keys(COURSE).indexOf(k.replace(/^과세특: /, '').replace(/ \d학기$/, '').replace(/\s/g, '')); return i < 0 ? 999 : i; };
 function groups(rs) {
   const m = new Map(); for (const o of rs) { const k = GN(o.r); if (!m.has(k)) m.set(k, { k, o: GO(o.r), xs: [], recs: [] }); m.get(k).recs.push(o); for (const x of o.xs) m.get(k).xs.push({ r: o.r, x }); }
-  return [...m.values()].map((g, i) => ({ ...g, i, gr: g.o > 3 ? gradeOf(g.recs[0].r) : 0 })).sort((a, b) => a.o - b.o || a.gr - b.gr || (a.o === 3 ? a.k.localeCompare(b.k, 'ko') : a.i - b.i));
+  return [...m.values()].map((g, i) => ({ ...g, i, gr: g.o > 3 ? gradeOf(g.recs[0].r) : 0 })).sort((a, b) => a.o - b.o || a.gr - b.gr || (a.o === 3 ? a.k.localeCompare(b.k, 'ko') : od1(a.k) - od1(b.k) || a.i - b.i));
 }
 const many = () => !f.cls && !$('cls').hidden, who1 = r => (many() ? r.cls + ' ' : '') + r.num + '번';
 const cut = (r, x) => { const [a, b] = bound(r, x.s, x.e); return [r.text.slice(a, x.s).trimStart(), r.text.slice(x.s, x.e), r.text.slice(x.e, b).trimEnd()]; };
@@ -1918,6 +1936,7 @@ const listText = g => `[${g.k}]\n` + Object.keys(LV).map(k => { const a = lines(
 const MSG = { a: '안녕하세요, 선생님. {반} {영역} 생기부를 점검하다가 확인을 부탁드릴 부분이 {건수}건 있어 연락드립니다. 마감으로 바쁘시겠지만 살펴보시고 수정 부탁드립니다.', b: '자동 점검으로 찾은 내용이라 맞지 않는 부분이 있을 수 있습니다. 그대로 두셔도 되는 내용이면 편하게 말씀해 주세요. 감사합니다.' };
 let msg = { ...MSG, ...store.get('msg', {}) }, sent = store.get('sent', {});
 const gName = g => g.k.startsWith('동아리활동: ') ? g.k.slice(7) + ' 동아리활동' : g.k.replace('과세특: ', '');
+const gN = g => g.tip ? g.xs.length : cn(g.xs);
 const gKey = g => hs(clsName() + '|' + g.k + '|' + g.xs.map(o => o.x.hash).sort().join()), isSent = g => !!sent[gKey(g)];
 /* 고칠 곳이 들어 있는 문장 */
 const bound = (r, s, e) => { const t = r.text, a = Math.max(0, t.lastIndexOf('. ', s - 1) + 1, ...r.paras.filter(p => p <= s)), b = t.indexOf('. ', e - 1); return [a, Math.min(b < 0 ? t.length : b + 1, ...r.paras.filter(p => p >= e))]; };
@@ -1925,8 +1944,9 @@ function around(r, s, e) {
   let [a, b] = bound(r, s, e); const la = a < s - 60, lb = b > e + 60; if (la) a = s - 60; if (lb) b = e + 60;
   return (la ? '…' : '') + r.text.slice(a, b).replace(/ {2,}/g, m => `(빈칸 ${m.length}칸)`).trim() + (lb ? '…' : '');
 }
-function msgText(g, m = msg) {
-  const fill = v => v.replaceAll('{반}', many() ? [...new Set(g.xs.map(o => o.r.cls))].join(', ') : clsName()).replaceAll('{영역}', gName(g)).replaceAll('{건수}', cn(g.xs)).trim();
+function msgText(g, m = g.tip ? tmsg : msg) {
+  const fill = v => v.replaceAll('{반}', many() ? [...new Set(g.xs.map(o => o.r.cls))].join(', ') : clsName()).replaceAll('{영역}', gName(g)).replaceAll('{건수}', gN(g)).trim();
+  if (g.tip) return [fill(m.a), tipMsg(g.xs, g.long), fill(m.b)].filter(Boolean).join('\n\n');
   const it = []; /* 같은 문장에서 고칠 곳은 한 항목으로 */
   for (const l of lines(g.xs)) { const x = l.x, on = x.e > x.s && !byDup(x) && new Set(l.all.map(o => o.r)).size < 2, k = on ? l.r.key + '|' + bound(l.r, x.s, x.e)[0] : null, o = k && it.find(y => y.k === k); if (o) { o.ls.push(l); o.s = Math.min(o.s, x.s); o.e = Math.max(o.e, x.e); } else it.push({ k, on, s: x.s, e: x.e, r: l.r, ls: [l] }); }
   const fx = x => (/^빈칸 /.test(x.term) ? '' : TV(x) + ' → ') + FV(x);
@@ -1937,14 +1957,14 @@ function msgText(g, m = msg) {
 let reg = [], panelOpen = false;
 const put = gl => reg.push(gl) - 1, one = (r, xs) => [{ k: GN(r), xs: xs.map(x => ({ r, x })) }];
 const btn = (gl, big) => { const ok = gl.every(isSent); return `<button class="${big ? 'btn main' : 'mini'}${ok ? ' sent' : ''}" data-m="${put(gl)}">${ok ? '✓ 복사함, 다시 복사' : '메신저로 보낼 글 복사'}</button>`; };
-function send(g, t) { (g.parts || [g]).forEach(p => sent[gKey(p)] = 1); store.set('sent', sent); copy(t || msgText(g), `${gName(g)} ${cn(g.xs)}건을 복사했습니다. 메신저에 붙여넣으세요.`); body(); }
+function send(g, t) { (g.parts || [g]).forEach(p => sent[gKey(p)] = 1); store.set('sent', sent); copy(t || msgText(g), `${gName(g)} ${g.tip ? '추천 ' : ''}${gN(g)}건을 복사했습니다. 메신저에 붙여넣으세요.`); body(); }
 let pv = null, pl = []; const draft = () => ({ a: $('msgA').value, b: $('msgB').value });
 function preview(gl) {
   pl = gl.length > 1 ? [...gl, { k: '여러 영역', all: true, parts: gl, xs: gl.flatMap(g => g.xs) }] : gl; pv = pl[0];
   $('msgWho').hidden = pl.length < 2; $('msgSel').innerHTML = pl.map((g, i) => `<option value="${i}">${g.all ? '모든 영역을 한 글로' : esc(gName(g))} (${cn(g.xs)}건)</option>`).join('');
-  $('msgA').value = msg.a; $('msgB').value = msg.b; fillMsg(); $('dMsg').showModal();
+  { const m = pv.tip ? tmsg : msg; $('msgA').value = m.a; $('msgB').value = m.b; } fillMsg(); $('dMsg').showModal();
 }
-function fillMsg() { $('msgT').textContent = `${gName(pv)} 수정 요청 글`; $('msgP').value = msgText(pv, draft()); }
+function fillMsg() { $('msgT').textContent = `${gName(pv)} ${pv.tip ? '추천을 부탁드리는' : '수정 요청'} 글`; $('msgP').value = msgText(pv, draft()); }
 /* 공유 시트에 붙일 줄: 활동 내용이 보이지 않게 고칠 말만 담음 */
 let way = store.get('way', 'msg');
 /* ---------- 구글 시트 연결: 주소만 이 브라우저에 저장 ---------- */
@@ -2083,7 +2103,11 @@ $('out').onclick = e => {
     if (tb) { const k = tb.dataset.tip; tipOn.has(k) ? tipOn.delete(k) : tipOn.add(k); body(); return; }
     if (ph) { copy(ph.dataset.ph, '문장을 복사했습니다. 나이스에서 바꿀 자리에 붙여넣으세요.'); return; }
     if (ok) { const back = snap(), h = ok.dataset.tipok; done[h] ? delete done[h] : done[h] = 'ok'; store.set('done', done); toast('이 추천은 접어 두었습니다.', back); side(); body(); return; }
-    if (f.view === 'tip') return; }
+    const tg = e.target.closest('[data-tg]'), tl = e.target.closest('[data-tlong]'), tc = e.target.closest('[data-tck]');
+    if (tg) { const k = tg.dataset.tg; tipG.has(k) ? tipG.delete(k) : tipG.add(k); body(); const b = $('out').querySelector(`[data-tg="${CSS.escape(k)}"]`); b.focus({ preventScroll: true }); if (b.getBoundingClientRect().top < 0) b.closest('.grp').scrollIntoView(); return; }
+    if (tl) { tipLong = tl.dataset.tlong === '1'; store.set('tipLong', tipLong); body(); return; }
+    if (tc) { const h = tc.dataset.tck; tc.checked ? tipSel.add(h) : tipSel.delete(h); body(); $('out').querySelector(`[data-tck="${h}"]`)?.focus({ preventScroll: true }); return; }
+    if (f.view === 'tip' && !e.target.closest('[data-m],[data-pv]')) return; }
   if (f.view === 'home') { homeClick(e); return; }
   const mb = e.target.closest('[data-m]'), vb = e.target.closest('[data-pv]'); const sb = e.target.closest('[data-sheet]'), wb = e.target.closest('[data-way]');
   if (wb) { way = wb.dataset.way; store.set('way', way); body(); if (way === 'sheet' && conn.api && !conn.form && !f.lv.has('y')) { const b = $('out').querySelector('.acts [data-sheet]'); if (b) askSend(sheetRows(reg[+b.dataset.sheet])); else toast('과세특과 동아리에는 넣을 내용이 없습니다.'); } return; }
@@ -2246,8 +2270,8 @@ $('bPrint').onclick = () => { const a = f.view === 'area' ? groups(rows()).flatM
 
 $('msgA').oninput = $('msgB').oninput = fillMsg; $('msgSel').onchange = e => { pv = pl[+e.target.value]; fillMsg(); };
 $('out').addEventListener('toggle', e => { if (e.target.id === 'panel') panelOpen = e.target.open; }, true);
-$('msgReset').onclick = () => { $('msgA').value = MSG.a; $('msgB').value = MSG.b; $('msgA').oninput(); };
-$('msgCopy').onclick = () => { msg = draft(); store.set('msg', msg); const t = $('msgP').value; $('dMsg').close(); send(pv, t); };
+$('msgReset').onclick = () => { const m = pv.tip ? TMSG : MSG; $('msgA').value = m.a; $('msgB').value = m.b; $('msgA').oninput(); };
+$('msgCopy').onclick = () => { if (pv.tip) { tmsg = draft(); store.set('tmsg', tmsg); } else { msg = draft(); store.set('msg', msg); } const t = $('msgP').value; $('dMsg').close(); send(pv, t); };
 
 /* AI 검토용 */
 let parts = [];
