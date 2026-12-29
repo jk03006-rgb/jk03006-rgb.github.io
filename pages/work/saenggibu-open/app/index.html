@@ -1545,7 +1545,7 @@ function put1(fs) {
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
 const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
 /* 프로그램이 바뀌면 전에 읽어 둔 글은 쓰지 않음 */
-const BUILD = 'c9c18db379', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
+const BUILD = '2c7cbe3e49', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
   load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (o.v !== BUILD) { this.clear(); setTimeout(() => toast('프로그램이 새로 바뀌었습니다. 엑셀을 다시 넣어 주세요.'), 400); return []; } if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
 function show(work) {
@@ -1678,7 +1678,7 @@ function homeXls() {
   const names = ['자율·자치활동', '진로활동', '행발', '동아리활동', '과세특'].filter(k => by.has(k));
   const sheets = names.map(k => { const sub = k === '과세특'; return { name: k, head: ['반', '번호', ...(sub ? ['과목', '학기'] : []), '고친 문안', '바이트', '바꾼 곳', '직접 확인할 것', '원래 문안'], width: [12, 7, ...(sub ? [16, 8] : []), 80, 9, 34, 36, 60], center: sub ? [0, 1, 2, 3, 5] : [0, 1, 3],
     rows: by.get(k).map(({ r, m }) => { const ch = m.own ? (m.text !== r.text ? ['직접 고침'] : []) : m.edits.filter(o => o.on).map(o => `${TV(o.x) || '빈칸'} → ${o.to.trim() ? FV(o.x, o.to) : o.to ? '빈칸 1칸' : '삭제'}`), man = m.manual.filter(x => x.lv !== 'y').map(x => `${x.term.length > 30 ? x.term.slice(0, 28) + '…' : x.term}: ${x.fix}`); if (!m.own) man.unshift(...m.edits.filter(o => !o.on).map(o => `고르지 않은 제안: ${swap0(o)}`)); if (m.bytes > r.limit) man.unshift(`한도 ${r.limit}바이트를 ${m.bytes - r.limit}바이트 넘음`);
-      if (!m.own) m.edits.filter(o => o.on).forEach(o => log.push({ v: [r.cls, r.num, r.place, o.x.cat, o.x.term || '빈칸', o.to.trim() ? o.to : o.to ? '빈칸 1칸' : '삭제', o.x.why] })); else if (ch.length) log.push({ v: [r.cls, r.num, r.place, '직접 고침', '', '', '선생님이 직접 고친 문안'] });
+      if (!m.own) m.edits.filter(o => o.on).forEach(o => log.push({ v: [r.cls, r.num, r.place, o.x.cat, TV(o.x) || '빈칸', o.to.trim() ? FV(o.x, o.to) : o.to ? '빈칸 1칸' : '삭제', o.x.why] })); else if (ch.length) log.push({ v: [r.cls, r.num, r.place, '직접 고침', '', '', '선생님이 직접 고친 문안'] });
       return { mark: ch.length > 0, v: [r.cls, r.num, ...(sub ? [r.subj, r.sem ? r.sem + '학기' : ''] : []), m.own ? m.text : m.seg.map(s => ({ t: s.t, on: s.was != null })), m.bytes, ch.join('\n'), man.join('\n'), r.text] }; }) }; });
   if (!sheets.length) return toast('내려받을 문안이 없습니다.');
   sheets.push({ name: '바꾼 목록', head: ['반', '번호', '영역·과목', '종류', '원래', '고친 말', '이유'], width: [12, 7, 24, 12, 26, 30, 60], center: [0, 1, 3], rows: log });
