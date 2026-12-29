@@ -307,8 +307,8 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 
 <dialog id="dHelp"><div class="dlg"><h2>검사 기준</h2>
  <div><h3><span class="dot r"></span>수정 필요</h3><p>기재요령이 금지한 말이나 형식입니다. 대회·수상, 공인어학시험, 모의고사, 대학·기관·상호 이름, 방과후학교, 글자 수 초과, 빈칸, 똑같은 문안 등을 찾습니다.</p></div>
- <div><h3><span class="dot y"></span>확인 필요</h3><p>문맥에 따라 괜찮을 수도 있는 말입니다. 가운뎃점(·), 한글 프로그램의 굽은 따옴표(‘ ’), 영문 약어, 대체 표현 예시, 부모 직업 암시, 같은 문장, 자율과 진로에 겹친 활동 등을 표시합니다.</p></div>
- <div><h3><span class="dot b"></span>다듬기</h3><p>자주 틀리는 맞춤법, 띄어쓰기, 문장부호입니다. 정해 둔 규칙으로만 찾으므로 모든 오류를 잡지는 못합니다.</p></div>
+ <div><h3><span class="dot y"></span>확인 필요</h3><p>문맥에 따라 괜찮을 수도 있는 말입니다. 한글 프로그램의 굽은 따옴표(‘ ’), 영문 약어, 대체 표현 예시, 부모 직업 암시, 같은 문장, 자율과 진로에 겹친 활동 등을 표시합니다.</p></div>
+ <div><h3><span class="dot b"></span>다듬기</h3><p>자주 틀리는 맞춤법, 띄어쓰기, 문장부호입니다. 정해 둔 규칙으로만 찾으므로 모든 오류를 잡지는 못합니다. 가운뎃점(·)도 여기에 들어가며, 자동 고침은 쉼표로 바꿉니다.</p></div>
  <div><h3>글자 수</h3><p>한글 3바이트, 영문·숫자·빈칸·줄바꿈 1바이트로 셉니다. 자율·동아리·진로·과세특은 1,500바이트, 행발은 900바이트입니다. 1·2학년 공통과목은 1·2를 합쳐 1,500바이트입니다. 동아리 이름과 시간은 나이스가 자동으로 붙이므로 뺍니다. 엑셀에는 줄바꿈이 나타나지 않으므로, ‘함.학급’처럼 마침표 뒤가 바로 붙은 자리를 문단이 바뀐 곳으로 보고 1바이트씩 더합니다. 이런 자리는 띄어쓰기 오류로 표시하지 않고 문단을 나눠 보여 줍니다.</p></div>
  <div><h3>선생님이 직접 보셔야 하는 것</h3><ul><li>활동이 사실인지, 과장하지 않았는지</li><li>학교교육계획에 있거나 학교장이 승인한 활동인지</li><li>강사 이름, 행사명이 계획서와 같은지</li><li>학생이 쓴 글이나 AI가 만든 글을 그대로 옮기지 않았는지</li></ul></div>
  <div class="end"><button class="btn main" data-close>닫기</button></div></div></dialog>
@@ -1605,7 +1605,7 @@ function fillMsg() { $('msgT').textContent = `${gName(pv)} 수정 요청 글`; $
 let way = store.get('way', 'msg');
 /* ---------- 구글 시트 연결: 주소만 이 브라우저에 저장 ---------- */
 /* 우리 학교 공유 시트. 선생님이 따로 연결하지 않아도 이곳으로 들어감 */
-const SCHOOL = { api: 'https://script.google.com/macros/s/AKfycby4BszjsbyzlhXYX1t6EVt952e11QvHq1vvpUN6UumZOkx1SwuIfqBkaN1xWoyoFyeB/exec', sheet: 'https://docs.google.com/spreadsheets/d/1zduZhxDZ2hHcrMqe2PxGzIWTrFucVB8A51yemoPdToI/edit', name: '생기부 수정요청 모음', tabs: {} }, VER = '2026-12-29';
+const SCHOOL = { api: 'https://script.google.com/macros/s/AKfycby4BszjsbyzlhXYX1t6EVt952e11QvHq1vvpUN6UumZOkx1SwuIfqBkaN1xWoyoFyeB/exec', sheet: 'https://docs.google.com/spreadsheets/d/1zduZhxDZ2hHcrMqe2PxGzIWTrFucVB8A51yemoPdToI/edit', name: '생기부 수정요청 모음', tabs: { '1학년': 1499374670, '2학년': 714083435, '3학년': 149825566 } }, VER = '2026-12-29';
 let conn = store.get('conn', {}), gsMsg = null, busy = false;
 const HOME = 'https://jk03006-rgb.github.io/work/saenggibu/';
 if (!conn.api) conn = { ...SCHOOL };
@@ -1780,7 +1780,6 @@ $('plFile').onchange = async e => { const x = e.target.files[0]; e.target.value 
 $('plOff').onclick = () => { plan = { extra: plan.extra }; store.set('plan', plan); planDlg(); };
 $('plSave').onclick = () => { plan.extra = [...new Set($('plMore').value.split('\n').map(x => x.trim()).filter(x => x.length > 1))]; store.set('plan', plan); $('dPlan').close(); if (files.length && !$('work').hidden) run(); toast('활동 명칭을 저장했습니다.'); };
 /* 첫 화면 역할 탭 */
-let tabs = { '1학년': 0 };
 function role(k) { document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-selected', b.dataset.role === k)); document.querySelectorAll('[data-for]').forEach(x => x.hidden = x.dataset.for !== k); if (k === 'req') links(); }
 function links() { const base = (conn.sheet || SCHOOL.sheet).replace(/\/edit.*$/, '/edit'); document.querySelectorAll('[data-gr]').forEach(a => { const g = SCHOOL.tabs[a.dataset.gr]; a.href = base + (g !== undefined && base === SCHOOL.sheet ? `?gid=${g}#gid=${g}` : ''); }); }
 document.querySelector('.roles').onclick = e => { const b = e.target.closest('[data-role]'); if (b) role(b.dataset.role); };
