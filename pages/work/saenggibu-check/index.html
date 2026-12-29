@@ -231,7 +231,7 @@ dialog::backdrop{background:#0f2c36a6}
  <section>
   <div class="resume" id="resume" hidden><div><b>넣은 파일이 그대로 있습니다</b><p id="resInfo"></p></div><button class="btn main" id="goOn">검토 계속하기</button></div>
   <div class="drop" id="drop"><div class="in"><svg viewBox="0 0 88 88" aria-hidden="true"><path d="M14 38h60v40H14z" fill="#c22f49"/><path d="M8 26h72v15H8z" fill="#d94a62"/><path d="M38 26h12v52H38z" fill="#ffd36e"/><path d="M44 26C24 26 20 8 31 7c8 0 12 10 13 19 1-9 5-19 13-19 11 1 7 19-13 19z" fill="none" stroke="#e6ab3c" stroke-width="6"/></svg>
-  <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA, 엑셀 통합 문서, 한셀, CSV 모두 됩니다.<br>창체, 과세특, 행발을 한꺼번에 넣어도 알아서 구분합니다.<br>창체 활동표 <b>한글 파일(hwpx)</b>도 함께 넣으면 자율의 활동 명칭까지 맞는지 봅니다.</p>
+  <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA, 엑셀 통합 문서, 한셀, CSV 모두 됩니다.<br>창체, 과세특, 행발을 한꺼번에 넣어도 알아서 구분합니다.<br>자율의 활동 명칭이 2026학년도 창체 활동표와 맞는지도 함께 봅니다.</p>
   <button class="btn main" id="pick">엑셀 파일 고르기</button><input type="file" id="file" multiple accept=".xlsx,.xls,.xlsm,.xlsb,.xltx,.xltm,.xlt,.cell,.ods,.fods,.csv,.tsv,.txt,.xml,.html,.htm,.mht,.mhtml,.hwpx,.hwp" hidden></div></div>
   <ul class="files" id="files" aria-live="polite"></ul>
   <p class="safe">파일은 이 컴퓨터 안에서만 검사하고 문안은 어디로도 보내지 않습니다. 선생님이 ‘구글 시트에 바로 넣기’를 누를 때만 과목, 반, 번호, 고칠 말이 연결한 시트로 갑니다. 넣은 문안은 이 탭에만 잠시 보관합니다. 함께 쓰는 컴퓨터라면 끝난 뒤 ‘파일 지우고 처음으로’를 눌러 주세요.</p>
@@ -288,8 +288,8 @@ dialog::backdrop{background:#0f2c36a6}
  <div><h3>기호와 번호 맞춰 보기</h3><p class="map" id="aiMap"></p></div>
  <div class="end"><button class="btn" data-close>닫기</button></div></div></dialog>
 <dialog id="dPlan"><div class="dlg"><h2>창체 활동 명칭</h2>
- <p>학교에서 나눠 준 창체 활동표 <b>한글 파일(hwpx)</b>을 넣으면, 자율·자치활동의 활동 이름이 표와 똑같은지 검사합니다. 이름은 이 컴퓨터에만 저장됩니다.</p>
- <p id="plInfo"></p><div class="end" style="justify-content:flex-start"><button class="btn main" id="plPick">한글 파일 고르기</button><button class="btn" id="plOff">활동표 지우기</button></div><input type="file" id="plFile" accept=".hwpx,.hwp" hidden>
+ <p>자율·자치활동의 활동 이름이 아래 표와 똑같은지 검사합니다. <b>표는 이미 들어 있으니 파일을 넣지 않아도 됩니다.</b></p>
+ <p id="plInfo"></p><div class="end" style="justify-content:flex-start"><button class="btn" id="plPick">바뀐 활동표로 교체 (hwpx)</button><button class="btn" id="plOff">기본 활동표로 되돌리기</button></div><input type="file" id="plFile" accept=".hwpx,.hwp" hidden>
  <div class="scroll" id="plList"></div>
  <div><h3><label for="plMore">표에 없지만 맞는 이름</label></h3><p>교내 프로그램처럼 활동표에 없는 이름을 한 줄에 하나씩 적으세요. 이 이름과 띄어쓰기가 다르면 알려 드립니다.</p><textarea id="plMore" style="min-height:110px"></textarea></div>
  <div class="end"><button class="btn" data-close>닫기</button><button class="btn main" id="plSave">저장하고 다시 검사</button></div></div></dialog>
@@ -1096,6 +1096,8 @@ return { make };
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const LV = { r: '수정 필요', y: '확인 필요', b: '다듬기' }, RK = { r: 0, y: 1, b: 2 }, LS = { r: '기재요령에 어긋나는 곳', y: '문맥을 보고 판단할 곳', b: '맞춤법과 문장부호' };
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('sgbu-' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('sgbu-' + k, JSON.stringify(v)); } catch {} } };
+/* 2026학년도 창체 활동표의 명칭 */
+const PLAN0 = [{"n":"입학식","g":[1],"d":["2026.03.03."]},{"n":"개학식","g":[1,2,3],"d":["2026.03.03.","2026.08.14."]},{"n":"학교 폭력(사이버 폭력 등) 및 청소년 범죄(딥페이크, 도박 등) 예방 교육","g":[1,2,3],"d":["2026.03.06."]},{"n":"학급 규칙 및 비전 정하기","g":[1,2,3],"d":["2026.03.06."]},{"n":"학급 자치 편성","g":[1,2,3],"d":["2026.03.13.","2026.08.21."]},{"n":"봉사 활동 소양 교육","g":[1,2,3],"d":["2026.03.13."]},{"n":"민방위 훈련","g":[1,2,3],"d":["2026.03.20."]},{"n":"학급 특색 활동","g":[1,2,3],"d":["2026.04.10.","2026.05.22.","2026.08.28.","2026.09.04.","2026.09.18.","2026.10.21."]},{"n":"환경 정화 활동","g":[1,2,3],"d":["2026.04.17.","2026.06.19.","2026.11.18.","2026.11.23.","2026.12.11."]},{"n":"지능정보서비스 과의존 예방교육","g":[1,2,3],"d":["2026.04.24.","2026.09.04."]},{"n":"생명존중교육","g":[1,2,3],"d":["2026.04.24."]},{"n":"교육과정 박람회","g":[1,2],"d":["2026.04.30."]},{"n":"합동 소방 훈련 및 학생인권교육 및 도박예방교육","g":[1,2,3],"d":["2026.05.06."]},{"n":"체육의 날","g":[1,2],"d":["2026.05.08."]},{"n":"체험학습","g":[3],"d":["2026.05.08."]},{"n":"영양교육","g":[1,2],"d":["2026.07.03."]},{"n":"장애 이해 교육","g":[1,2],"d":["2026.07.03.","2026.07.06."]},{"n":"통일 교육 통일 골든벨","g":[1],"d":["2026.07.03."]},{"n":"세계시민 교육","g":[2],"d":["2026.07.03."]},{"n":"세계시민교육","g":[3],"d":["2026.07.03."]},{"n":"탄소중립교육","g":[1,2],"d":["2026.07.06."]},{"n":"성폭력 예방 교육","g":[1,2],"d":["2026.07.06."]},{"n":"동아리 발표회","g":[1,2,3],"d":["2026.07.16."]},{"n":"여름방학 학생 생활 안전 교육 및 교외 학교 폭력 예방 교육","g":[1,2,3],"d":["2026.07.21."]},{"n":"방학식","g":[1,2,3],"d":["2026.07.21."]},{"n":"학교 폭력(사이버 폭력 등) 및 도박 예방 교육","g":[1,2,3],"d":["2026.08.14."]},{"n":"학급 자치 회의","g":[1,2,3],"d":["2026.08.14."]},{"n":"세계 시민 인성 교육","g":[1,2,3],"d":["2026.08.21."]},{"n":"학급별 '상호존중 약속' 만들기","g":[1,2,3],"d":["2026.08.28."]},{"n":"체험학습 안전교육","g":[1,2],"d":["2026.08.28.","2026.09.04."]},{"n":"수학여행","g":[2],"d":["2026.09.07.","2026.09.08.","2026.09.09."]},{"n":"체험 학습","g":[1],"d":["2026.09.09."]},{"n":"자체 소방 훈련","g":[1,2,3],"d":["2026.09.18."]},{"n":"찾아가는 자치경찰 아카데미","g":[1,2,3],"d":["2026.11.06."]},{"n":"마약 및 약물 오남용 예방 교육","g":[1,2,3],"d":["2026.11.06."]},{"n":"환경 정화 활동 (수능 대청소)","g":[1,2,3],"d":["2026.11.16."]},{"n":"존중 배려 활동","g":[1,2,3],"d":["2026.11.18."]},{"n":"양성평등 및 성인지 감수성 교육","g":[1,2,3],"d":["2026.12.11."]},{"n":"종업식","g":[1,2],"d":["2027.01.06."]},{"n":"졸업식","g":[3],"d":["2027.01.06."]}];
 let plan = store.get('plan', {}), mend = { off: {}, txt: {} };
 let files = [], data = { list: [], notices: [] }, done = store.get('done', {}), skip = store.get('skip', {}), opt = { words: store.get('words', []), style: store.get('style', false) };
 const F0 = () => ({ lv: new Set(['r', 'y', 'b']), num: null, place: null, cat: null, cls: null, q: '', state: 'open', view: 'rec', term: null });
@@ -1200,7 +1202,7 @@ addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('
 $('bNew').onclick = () => { files = []; keep.clear(); data = { list: [], notices: [] }; f = F0(); $('files').innerHTML = ''; $('out').innerHTML = ''; $('print').innerHTML = ''; $('aiText').value = ''; $('aiMap').innerHTML = ''; parts = []; $('priv').textContent = ''; history.replaceState(null, ''); show(false); toast('넣은 파일을 지웠습니다.'); };
 
 function run() {
-  data = Engine.checkAll(files, { ...opt, names: Plan.make(plan.items || [], plan.extra || []) });
+  data = Engine.checkAll(files, { ...opt, names: Plan.make(plan.items || PLAN0, plan.extra || []) });
   const pv = files.filter(x => x.privacy.length);
   $('priv').hidden = !pv.length; $('priv').innerHTML = pv.length ? `<b>엑셀에 개인정보가 남아 있습니다.</b> 검사에는 쓰지 않았지만, 학생 개인정보 보안을 위해 아래 부분을 적힌 순서대로 지우고 다시 넣어 주세요.<br>${pv.map(x => `${esc(x.name)}: <b>${x.privacy.map(esc).join(' → ')}</b>`).join('<br>')}` : '';
   const cs = [...new Set(data.list.map(r => r.cls))]; $('cls').hidden = cs.length < 2; $('cls').innerHTML = '<option value="">모든 반</option>' + cs.map(c => `<option>${esc(c)}</option>`).join('');
@@ -1284,8 +1286,7 @@ function homeHtml() {
   return `<section class="grp all"><div class="gh"><h3>${esc(clsName())} ${scope === 'all' ? '모든 영역' : '자율·진로·행발'}</h3><span>자동으로 고친 곳 ${a}개, 직접 보실 곳 ${b}개${own ? `, 직접 고친 문안 ${own}건` : ''}</span></div>
   <div class="two" role="group" aria-label="고칠 영역"><button data-scope="home" aria-pressed="${scope === 'home'}">담임 영역만</button><button data-scope="all" aria-pressed="${scope === 'all'}">동아리와 과세특까지</button></div>
   <p class="acts"><button class="btn main" data-xls>고친 엑셀 내려받기</button> <button class="btn" data-todo>고칠 목록 복사</button></p>
-  <p>맞춤법, 띄어쓰기, 따옴표, 활동 명칭처럼 답이 하나인 것만 자동으로 고칩니다. <b>금지어나 글자 수 초과는 직접 고쳐 주세요.</b> 나이스에는 저절로 들어가지 않으니 확인한 뒤 붙여넣으세요.</p>
-  ${plan.items ? '' : '<p class="note1"><b>활동 명칭은 아직 검사하지 않았습니다.</b> 창체 활동표 한글 파일(hwpx)을 이 화면에 끌어다 놓으면 자율의 활동 이름도 함께 봅니다.</p>'}</section>` + (rs.length ? rs.slice(0, shown).map(homeCard).join('') + (rs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${rs.length - shown}건 남음)</button>` : '') : '<div class="empty"><b>고칠 것이 없습니다.</b></div>');
+  <p>맞춤법, 띄어쓰기, 따옴표, 활동 명칭처럼 답이 하나인 것만 자동으로 고칩니다. <b>금지어나 글자 수 초과는 직접 고쳐 주세요.</b> 나이스에는 저절로 들어가지 않으니 확인한 뒤 붙여넣으세요.</p></section>` + (rs.length ? rs.slice(0, shown).map(homeCard).join('') + (rs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${rs.length - shown}건 남음)</button>` : '') : '<div class="empty"><b>고칠 것이 없습니다.</b></div>');
 }
 const homeTodo = () => homeRows().map(({ r, m, man }) => [`${r.num}번 ${r.place}${f.cls || $('cls').hidden ? '' : ' ' + r.cls}`, ...(m.own ? ['- 직접 고침'] : m.edits.filter(o => o.on).map(o => `- ${o.x.term || '빈칸'} → ${o.to.trim() || '빈칸 정리'}`)), ...man.map(x => `- [직접 확인] ${x.term.length > 40 ? x.term.slice(0, 38) + '…' : x.term} (${x.fix})`)].join('\n')).join('\n\n');
 function homeXls() {
@@ -1490,7 +1491,7 @@ $('gsSave').onclick = async () => {
 /* 받은 연결 주소로 들어온 경우: 선생님이 확인한 뒤 연결 */
 if (location.hash.startsWith('#sheet=')) { let u = ''; try { u = decodeURIComponent(location.hash.slice(7)); } catch {} history.replaceState(history.state, '', location.pathname + location.search);
   if ((okApi(u) || okSheet(u)) && u !== conn.api && u !== conn.sheet) { gsDlg(u); $('gsNow').textContent = '우리 학교 선생님께 받은 주소라면 ‘연결하기’를 눌러 주세요. 한 번만 하면 됩니다.'; } }
-function planDlg() { const it = plan.items || []; $('plInfo').textContent = it.length ? `${plan.file}에서 ${it.length}개를 읽었습니다.` : '아직 넣은 활동표가 없습니다.'; $('plOff').hidden = !it.length; $('plMore').value = (plan.extra || []).join('\n');
+function planDlg() { const it = plan.items || PLAN0; $('plInfo').textContent = plan.items ? `${plan.file}에서 읽은 ${it.length}개를 쓰고 있습니다.` : `2026학년도 창체 활동표의 ${it.length}개를 쓰고 있습니다.`; $('plOff').hidden = !plan.items; $('plMore').value = (plan.extra || []).join('\n');
   $('plList').innerHTML = it.length ? `<table class="terms"><thead><tr><th>활동 명칭</th><th>학년</th><th>날짜</th></tr></thead><tbody>${it.map(x => `<tr><td>${esc(x.n)}</td><td>${x.g.join(', ')}</td><td>${esc(x.d.map(d => d.slice(5, -1).split('.').map(Number).join('/')).join(', '))}</td></tr>`).join('')}</tbody></table>` : ''; if (!$('dPlan').open) $('dPlan').showModal(); }
 $('bPlan').onclick = planDlg; $('plPick').onclick = () => $('plFile').click();
 $('plFile').onchange = async e => { const x = e.target.files[0]; e.target.value = ''; if (!x) return; const b4 = $('files').innerHTML, ok = /\.hwpx$/i.test(x.name) && await takePlan(x); $('files').innerHTML = b4; planDlg(); if (!ok) $('plInfo').textContent = /\.hwp$/i.test(x.name) ? '옛 한글 형식(hwp)입니다. 한글에서 ‘다른 이름으로 저장’ → hwpx로 저장한 뒤 넣어 주세요.' : '활동표를 찾지 못했습니다. ‘활동 내용’ 칸이 있는 창체 활동표인지 확인해 주세요.'; };
