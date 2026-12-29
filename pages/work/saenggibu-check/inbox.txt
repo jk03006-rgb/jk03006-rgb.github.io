@@ -1,0 +1,58 @@
+/**
+ * 생기부 검토실 문의함
+ * 구글 시트나 드라이브에 접근하지 않습니다. 문의는 이 프로젝트의 저장소에만 남고, 비밀번호가 맞을 때만 보여 줍니다.
+ */
+var KIND = ['안 돼요', '불편해요', '추가 요청', '잘못된 지적'], MAX = 200;
+
+function doGet() { return out_({ ok: true, box: true }); }
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    var q = JSON.parse(e.postData.contents);
+    return out_(q.ask ? ask_(q.ask) : box_(q));
+  } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
+  finally { lock.releaseLock(); }
+}
+
+function ask_(a) {
+  var c = CacheService.getScriptCache(), n = Number(c.get('n') || 0) + 1; c.put('n', String(n), 60); if (n > 20) throw new Error('지금 문의가 많습니다. 1분 뒤에 다시 보내 주세요.');
+  var text = String(a.text == null ? '' : a.text).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000), kind = clean_(a.kind, 20);
+  if (KIND.indexOf(kind) < 0 || text.length < 4) throw new Error('문의 내용을 조금 더 적어 주세요.');
+  var p = store_(), all = list_();
+  if (all.length >= MAX) { var old = all.filter(function (x) { return x.done; }).pop(); if (!old) throw new Error('문의함이 가득 찼습니다.'); p.deleteProperty(old.id); }
+  try { p.setProperty('m' + Date.now() + Math.floor(Math.random() * 900 + 100), JSON.stringify({ at: Utilities.formatDate(new Date(), 'Asia/Seoul', 'M월 d일 HH:mm'), kind: kind, text: text, who: clean_(a.who, 40), env: clean_(a.env, 200) })); }
+  catch (err) { throw new Error('문의함이 가득 찼습니다.'); }
+  return { ok: true };
+}
+
+/* 문의함: 비밀번호 자체는 받지 않고, 브라우저에서 바꾼 값만 받아 한 번 더 바꿔 견줌 */
+function box_(q) {
+  var p = store_(); if (q.box === 'state') return { ok: true, set: !!p.getProperty('pw') };
+  var c = CacheService.getScriptCache(), f = Number(c.get('f') || 0); if (f >= 8) throw new Error('여러 번 틀려 잠겼습니다. 10분 뒤에 다시 해 주세요.');
+  if (!/^[0-9a-f]{64}$/.test(q.key || '')) throw new Error('비밀번호를 다시 적어 주세요.');
+  if (q.box === 'set') {
+    var code = p.getProperty('code'); if (!code || code !== hash_(clean_(q.code, 40))) { c.put('f', String(f + 1), 600); throw new Error('등록 번호가 맞지 않습니다.'); }
+    p.setProperty('pw', hash_(q.key)); p.deleteProperty('code');
+  } else if (!p.getProperty('pw') || p.getProperty('pw') !== hash_(q.key)) { c.put('f', String(f + 1), 600); throw new Error('비밀번호가 맞지 않습니다.'); }
+  c.remove('f');
+  if (q.box === 'done' || q.box === 'del') {
+    if (!/^m\d{10,20}$/.test(q.id || '')) throw new Error('문의를 찾지 못했습니다.'); var v = p.getProperty(q.id);
+    if (v && q.box === 'del') p.deleteProperty(q.id);
+    if (v && q.box === 'done') { v = JSON.parse(v); v.done = !!q.on; p.setProperty(q.id, JSON.stringify(v)); }
+  }
+  return { ok: true, list: list_() };
+}
+
+/* 비밀번호를 처음 정하거나 잊었을 때 편집기에서 실행. 실행 로그에 한 번만 쓰는 등록 번호가 나옴. 문의는 지워지지 않음 */
+function newCode() {
+  var s = Utilities.getUuid().replace(/-/g, '').slice(0, 10).toUpperCase(), p = store_(); p.setProperty('code', hash_(s)); p.deleteProperty('pw'); CacheService.getScriptCache().remove('f');
+  console.log('등록 번호: ' + s);
+}
+
+function list_() { var all = store_().getProperties(); return Object.keys(all).filter(function (k) { return /^m\d+$/.test(k); }).sort().reverse().map(function (k) { var x = JSON.parse(all[k]); x.id = k; return x; }); }
+function store_() { return PropertiesService.getScriptProperties(); }
+function clean_(v, n) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); }
+function hash_(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'sgbu:' + s).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }

@@ -229,7 +229,10 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 .ask{grid-column:auto}.ask ol,.how.ask ol{grid-template-columns:1fr}.start>.ask{align-self:stretch}
 @media(max-width:860px){.hero{height:440px}.hero .say{padding-top:44px}.hero p{font-size:18px}.how{padding:22px 18px}.how li{font-size:17px}}
 #home{font:inherit;color:inherit;background:none;border:0;padding:0}#home:hover{text-decoration:underline;text-underline-offset:6px}
-.noask .help,.noask #bAsk,.noask .bug{display:none!important}
+.noask .help,.noask #bAsk,.noask .bug,.noask #bBox{display:none!important}
+#bBox{display:block;margin:14px auto 0;border:0;background:none;font:inherit;font-size:14.5px;color:var(--sub);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#bxF{display:grid;gap:14px}#bxF [hidden]{display:none}#bxF input{font:inherit;width:100%;margin-top:6px;border:1.5px solid #b9ccc8;border-radius:10px;padding:9px 12px;background:#fff}
+#bxL .bar{display:flex;gap:8px;align-items:center;margin-bottom:12px}#bxL .bar b{margin-right:auto}#bxL ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-height:56vh;overflow:auto}#bxL li{border:1.5px solid var(--frost);border-radius:14px;padding:12px 16px}#bxL li.done{background:#f1f5f4;color:var(--sub)}#bxL li p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}#bxL small{color:var(--sub)}#bxL .kd{font-weight:700;color:var(--pine)}#bxL .r{display:flex;gap:8px;justify-content:flex-end}
 .now{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.now small{font-size:15.5px;color:var(--sub)}
 .roles{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;border:1.5px solid #cfdedb;border-radius:22px;padding:8px}.roles button{border:0;background:none;border-radius:15px;padding:13px 16px;color:#26362f}.roles b{display:block;font-size:20px}.roles small{font-size:15.5px}.roles button[aria-selected=true]{background:var(--pine);color:#fff}
 .reqs{grid-column:1/-1}.lead{font-size:18px;margin-bottom:18px}.grs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}.grs .btn{font-size:19px;padding:12px 32px;color:#fff}.ok3 span{background:#fff3cd;color:#5c4200}
@@ -299,7 +302,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
  <div id="notices"></div><div id="out"></div></main>
 </div>
 
-<footer class="made">2026 학교생활기록부 기재요령(고등학교) 기준<b>made by 고영빈T</b></footer>
+<footer class="made">2026 학교생활기록부 기재요령(고등학교) 기준<b>made by 고영빈T</b><button id="bBox">문의함 (제작자용)</button></footer>
 
 <dialog id="dSet"><div class="dlg"><h2>검사 설정</h2>
  <div><h3><label for="words">우리 학교를 알 수 있는 말</label></h3><p>학교 이름, 줄임말, 재단, 축제, 지역 이름처럼 문안에 나오면 안 되는 말을 한 줄에 하나씩 적으세요. 이 컴퓨터에만 저장됩니다.</p><textarea id="words" placeholder="예:&#10;○○고&#10;○○제"></textarea></div>
@@ -332,6 +335,12 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 <dialog id="dSend"><div class="dlg"><h2 id="seT"></h2><p>넣지 않을 것은 체크를 끄세요. 고칠 말만 들어가고 활동 내용은 들어가지 않습니다. <button class="lnk" id="seAll">모두 고르기·끄기</button></p><div id="seC"></div><div id="seL"></div><p class="err1" id="seE" role="alert"></p>
  <div class="end"><button class="btn" data-close>취소</button><button class="btn main" id="seGo"></button></div></div></dialog>
 <dialog id="dDl"><div class="dlg"><h2>고친 엑셀을 내려받을까요?</h2><p><b id="dlN"></b></p><p>자동 고침은 틀릴 수 있습니다. <b>색으로 표시된 곳을 확인한 뒤</b> 나이스에 붙여넣어 주세요. 금지어와 글자 수는 자동으로 고치지 않습니다.</p><div class="end"><button class="btn" data-close>더 확인하기</button><button class="btn main" id="dlGo">확인했어요, 내려받기</button></div></div></dialog>
+<dialog id="dBox"><div class="dlg"><h2 id="bxH">문의함</h2><form id="bxF"><p id="bxP"></p>
+ <div id="bxC"><h3><label for="bxCode">등록 번호</label></h3><input id="bxCode" maxlength="20" autocomplete="off"></div>
+ <div><h3><label for="bxPw">비밀번호</label></h3><input id="bxPw" type="password" maxlength="64" autocomplete="current-password"></div>
+ <div id="bxA"><h3><label for="bxPw2">비밀번호 한 번 더</label></h3><input id="bxPw2" type="password" maxlength="64" autocomplete="new-password"></div>
+ <p class="err1" id="bxE" role="alert"></p><div class="end"><button type="button" class="btn" data-close>닫기</button><button class="btn main" id="bxGo">열기</button></div></form>
+ <div id="bxL" hidden></div></div></dialog>
 <dialog id="dAsk"><div class="dlg"><h2>고객센터</h2><p>만든 선생님(고영빈T)만 볼 수 있습니다. <b>학생 이름이나 생기부 문안은 적지 말아 주세요.</b></p>
  <div class="hb" id="akK" role="group" aria-label="종류"><button class="btn" data-k="안 돼요">안 돼요</button><button class="btn" data-k="불편해요">불편해요</button><button class="btn" data-k="추가 요청">추가 요청</button><button class="btn" data-k="잘못된 지적">잘못된 지적</button></div>
  <div><h3><label for="akT">내용</label></h3><textarea id="akT" maxlength="1000" style="min-height:130px" placeholder="예: 동아리 엑셀을 넣었는데 ‘글이 들어 있지 않은 파일입니다’라고 나와요."></textarea></div>
@@ -1606,7 +1615,7 @@ function fillMsg() { $('msgT').textContent = `${gName(pv)} 수정 요청 글`; $
 let way = store.get('way', 'msg');
 /* ---------- 구글 시트 연결: 주소만 이 브라우저에 저장 ---------- */
 /* 우리 학교 공유 시트. 선생님이 따로 연결하지 않아도 이곳으로 들어감 */
-const SCHOOL = { api: 'https://script.google.com/macros/s/AKfycby4BszjsbyzlhXYX1t6EVt952e11QvHq1vvpUN6UumZOkx1SwuIfqBkaN1xWoyoFyeB/exec', sheet: 'https://docs.google.com/spreadsheets/d/1zduZhxDZ2hHcrMqe2PxGzIWTrFucVB8A51yemoPdToI/edit', name: '생기부 수정요청 모음', ask: '', tabs: { '1학년': 1499374670, '2학년': 714083435, '3학년': 149825566 } }, VER = '2026-12-29';
+const SCHOOL = { api: 'https://script.google.com/macros/s/AKfycby4BszjsbyzlhXYX1t6EVt952e11QvHq1vvpUN6UumZOkx1SwuIfqBkaN1xWoyoFyeB/exec', sheet: 'https://docs.google.com/spreadsheets/d/1zduZhxDZ2hHcrMqe2PxGzIWTrFucVB8A51yemoPdToI/edit', name: '생기부 수정요청 모음', ask: '', tabs: { '1학년': 1499374670, '2학년': 714083435, '3학년': 149825566, '현황': 1878623870 } }, VER = '2026-12-29';
 let conn = store.get('conn', {}), gsMsg = null, busy = false;
 const HOME = 'https://jk03006-rgb.github.io/work/saenggibu/';
 if (!conn.api) conn = { ...SCHOOL };
@@ -1800,6 +1809,36 @@ $('akGo').onclick = async () => {
   try { await call(SCHOOL.ask, { ask: { kind: askK, text, who: $('akW').value.trim(), env } }); $('dAsk').close(); $('akT').value = ''; toast('문의를 보냈습니다. 고맙습니다.'); }
   catch (e) { $('akE').textContent = e.said && e.message ? e.message : '보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
   b.disabled = false; b.textContent = '보내기';
+};
+/* 문의함: 비밀번호는 이 컴퓨터에서 바꾼 값으로만 보내고, 저장하지 않음 */
+let boxKey = '', boxSet = true, boxDel = '';
+const keyOf = async pw => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('icheon-saenggibu-inbox'), iterations: 300000 }, k, 256))].map(b => b.toString(16).padStart(2, '0')).join(''); };
+const box = o => call(SCHOOL.ask, { ...o, key: boxKey });
+async function openBox() {
+  boxKey = ''; $('bxF').reset(); $('bxF').hidden = false; $('bxL').hidden = true; $('bxL').innerHTML = ''; $('bxE').textContent = ''; $('bxP').textContent = '확인하고 있습니다…'; $('bxC').hidden = $('bxA').hidden = true; $('bxGo').disabled = true; $('dBox').showModal();
+  try { boxSet = (await call(SCHOOL.ask, { box: 'state' })).set; } catch { $('bxP').textContent = ''; $('bxE').textContent = '문의함에 닿지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; return; }
+  $('bxC').hidden = $('bxA').hidden = boxSet; $('bxP').textContent = boxSet ? '만든 선생님만 볼 수 있습니다.' : '처음 한 번, 비밀번호를 정합니다. 10자 이상으로 적어 주세요.'; $('bxGo').textContent = boxSet ? '열기' : '비밀번호 정하기'; $('bxGo').disabled = false; $(boxSet ? 'bxPw' : 'bxCode').focus();
+}
+$('bBox').onclick = openBox; if (SCHOOL.ask && location.hash === '#inbox') { history.replaceState(history.state, '', location.pathname + location.search); openBox(); }
+$('dBox').addEventListener('close', () => { boxKey = ''; $('bxF').reset(); $('bxL').innerHTML = ''; });
+$('bxF').onsubmit = async e => {
+  e.preventDefault(); const pw = $('bxPw').value; $('bxE').textContent = '';
+  if (!boxSet && pw.length < 10) { $('bxE').textContent = '비밀번호를 10자 이상으로 적어 주세요.'; return; } if (!boxSet && pw !== $('bxPw2').value) { $('bxE').textContent = '두 비밀번호가 서로 다릅니다.'; return; } if (!pw) { $('bxE').textContent = '비밀번호를 적어 주세요.'; return; }
+  $('bxGo').disabled = true;
+  try { boxKey = await keyOf(pw); const o = await box(boxSet ? { box: 'list' } : { box: 'set', code: $('bxCode').value.trim().toUpperCase() }); if ($('dBox').open) { $('bxF').reset(); $('bxF').hidden = true; $('bxL').hidden = false; boxList(o.list); } }
+  catch (x) { boxKey = ''; $('bxE').textContent = x.said && x.message ? x.message : '문의함에 닿지 못했습니다. 다시 눌러 주세요.'; }
+  $('bxGo').disabled = false;
+};
+function boxList(l) {
+  const n = l.filter(x => !x.done).length;
+  $('bxL').innerHTML = `<div class="bar"><b>남은 문의 ${n}건, 전체 ${l.length}건</b><button class="btn" data-bx="list">새로 고침</button><button class="btn" data-close>닫기</button></div>${l.length ? `<ul>${l.map(x => `<li data-id="${esc(x.id)}"${x.done ? ' class="done"' : ''}><span class="kd">${esc(x.kind)}</span> <small>${esc(x.at)}${x.who ? ', ' + esc(x.who) : ''}</small><p>${esc(x.text)}</p><small>${esc(x.env)}</small><div class="r"><button class="btn" data-bx="done" data-on="${x.done ? '' : 1}">${x.done ? '다시 열기' : '해결함'}</button><button class="btn" data-bx="del">${boxDel === x.id ? '정말 지우기' : '지우기'}</button></div></li>`).join('')}</ul>` : '<p>아직 문의가 없습니다.</p>'}`; $('bxL').list = l;
+}
+$('bxL').onclick = async e => {
+  if (e.target.closest('[data-close]')) { $('dBox').close(); return; }
+  const b = e.target.closest('[data-bx]'); if (!b) return; const id = b.closest('li')?.dataset.id, a = b.dataset.bx;
+  if (a === 'del' && boxDel !== id) { boxDel = id; boxList($('bxL').list); return; } boxDel = '';
+  $('bxL').querySelectorAll('[data-bx]').forEach(x => x.disabled = true);
+  try { boxList((await box({ box: a, id, on: !!b.dataset.on })).list); } catch (x) { boxList($('bxL').list); toast(x.said && x.message ? x.message : '처리하지 못했습니다. 다시 눌러 주세요.'); }
 };
 $('dlGo').onclick = () => { $('dDl').close(); homeXls(); };
 /* 함께 쓰는 컴퓨터: 30분 동안 쓰지 않으면 넣은 문안을 지움 (직접 고친 글이 있으면 2시간) */
