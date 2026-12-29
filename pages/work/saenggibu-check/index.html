@@ -225,12 +225,15 @@ dialog::backdrop{background:#0f2c36a6}
 .views{grid-template-columns:repeat(5,1fr)}.views [data-w=tip][aria-pressed=false]{color:#7a4a00}
 .roll .t{background:#bfe3cf;color:#12503a}
 .tipb{border-color:#e0b45c!important;color:#7a4a00!important;background:#fff8e6!important}.tipb[aria-expanded=true]{background:#ffe9b0!important}
-.tips{grid-column:1/-1;margin:0 26px 24px;padding:18px 20px;border-radius:16px;background:#fff8e6;color:#33280f}.tips ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:20px 30px}.tips li{display:grid;gap:7px;align-content:start;justify-items:start}
-.tips h5{margin:0;font-size:17px;color:#7a4a00}.tips p{margin:0}.tips q{color:#5e5335}.ph{display:grid;gap:6px;width:100%}.ph button{text-align:left;border:1.5px solid #ecd59a;background:#fff;border-radius:12px;padding:9px 13px;font-size:16px;line-height:1.7;color:#22201a}.ph button:hover{border-color:#c08a1e}.ph i{font-style:normal;background:#dff1e7;color:#12503a;border-radius:6px;padding:1px 5px}
+.tips{grid-column:1/-1;margin:0 26px 24px;padding:18px 20px;border-radius:16px;background:#fff8e6;color:#33280f}.tips ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px 34px}.tips li{display:grid;gap:7px;align-content:start;justify-items:start}
+.tips h5{margin:0;font-size:17px;color:#7a4a00}.tips p{margin:0}.tips q{color:#5e5335}.ph{display:grid;gap:6px;width:100%}.ph button{text-align:left;border:1.5px solid #ecd59a;background:#fff;border-radius:12px;padding:9px 13px;font-size:16px;line-height:1.7;color:#22201a}.ph button:hover{border-color:#c08a1e}.ph button{display:flex;align-items:end;justify-content:space-between;gap:14px}.ph button b{color:#0f5a41;background:#e4f4eb;border-radius:5px;padding:1px 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}.ph button small{flex:none;font-size:13px;color:#7a6a3c}.ba{display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 10px;width:100%}.ba em{font-style:normal;font-weight:700;font-size:15px;color:#7d6c43;padding-top:2px}.ba.new em{color:#0f5a41;padding-top:10px}.ba p{color:#5e5335;line-height:1.7}.ba .ph:first-child{grid-column:1/-1}.tk{font-size:14.5px;color:#7a4a00}
+.ph i{font-style:normal;background:#dff1e7;color:#12503a;border-radius:6px;padding:1px 5px}
 .ty{font-size:14.5px;color:#66593a}.ty .sr{color:#8a7a4e}.more1{margin-top:10px;border-top:1px solid #ecd9a8;padding-top:10px}.more1 summary{cursor:pointer;font-weight:700}.more1 ul{margin:8px 0;padding:0;list-style:none;display:grid;gap:6px}.more1 li b{display:inline-block;min-width:78px}.more1 small{display:block;color:#66593a;font-size:14px;padding-left:82px}.el{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:15px}.el span{border:1.5px dashed #c9a24d;border-radius:99px;padding:2px 12px;color:#7a4a00;background:#fff}.el span.on{border:1.5px solid #9fcdb5;background:#e4f4eb;color:#12503a}.el i{font-style:normal;color:#a08a55}
 .tipg{background:#fff8e6!important}.tipg dl{display:grid;gap:14px;margin:16px 0}.tipg dl>div{display:grid;grid-template-columns:74px 1fr;gap:12px}.tipg dt{font-weight:700;font-size:17px;padding-top:2px}.tipg dd{margin:0}.tipg dd .el{margin-bottom:5px}
 .rec.tipc{grid-template-columns:1fr}mark.t{background:#ffe9b0}
 @media(max-width:1100px){.views{grid-template-columns:repeat(3,1fr);border-radius:26px}}@media(max-width:860px){.views{grid-template-columns:1fr 1fr!important}.tips{margin:0 14px 16px;padding:14px}.tipg dl>div{grid-template-columns:1fr;gap:4px}}
+@media(max-width:600px){.ba{grid-template-columns:1fr}.ba.new em{padding-top:2px}.ph button{flex-direction:column;align-items:start;gap:4px}}
+.rb{display:flex;gap:8px;flex-wrap:wrap}
 #up{position:fixed;right:22px;bottom:26px;z-index:8;border:0;border-radius:99px;background:var(--pine);color:#fff;font-weight:700;padding:12px 18px;box-shadow:0 3px 12px #0003}#up[hidden]{display:none}
 @media(min-width:861px){.side{position:sticky;top:0;max-height:100vh;overflow:auto;padding-top:6px;scrollbar-width:thin}}
 @media(max-width:860px){body.working header.top{gap:6px}body.working header.top h1{width:100%;order:-3}body.working header.top .btn{padding:6px 11px;font-size:14px}body.working #bAdd,body.working #bXls,body.working #bNew{order:-2}body.working header.top .basis{display:none}#toast{bottom:18px;width:max-content;border-radius:20px}}
@@ -289,7 +292,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
  <div class="roles" role="tablist" aria-label="무엇을 하시나요"><button role="tab" data-role="check" aria-selected="true"><b>생기부 검토하기</b><small>담임 선생님</small></button><button role="tab" data-role="req" aria-selected="false"><b>수정 요청 확인하기</b><small>교과·동아리 담당 선생님</small></button></div>
  <section class="how reqs pre" id="schCard" hidden><div><h2>우리 학교용으로 바꾸기</h2><p>학교 이름과 구글 시트를 넣으면 선생님들께 보낼 우리 학교 주소가 만들어집니다. 바꾸지 않아도 검사는 바로 할 수 있습니다.</p></div><button class="btn main" id="schOpen">시작하기</button></section>
  <section data-for="check">
-  <div class="resume" id="resume" hidden><div><b>넣은 파일이 그대로 있습니다</b><p id="resInfo"></p></div><button class="btn main" id="goOn">검토 계속하기</button></div>
+  <div class="resume" id="resume" hidden><div><b>넣은 파일이 그대로 있습니다</b><p id="resInfo"></p></div><div class="rb"><button class="btn main" id="goOn">검토 계속하기</button><button class="btn" id="rmAll">파일 지우기</button></div></div>
   <div class="drop" id="drop"><div class="in"><svg viewBox="0 0 88 88" aria-hidden="true"><path d="M14 38h60v40H14z" fill="#c22f49"/><path d="M8 26h72v15H8z" fill="#d94a62"/><path d="M38 26h12v52H38z" fill="#ffd36e"/><path d="M44 26C24 26 20 8 31 7c8 0 12 10 13 19 1-9 5-19 13-19 11 1 7 19-13 19z" fill="none" stroke="#e6ab3c" stroke-width="6"/></svg>
   <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA, 엑셀 통합 문서, 한셀, CSV 모두 됩니다.<br>여러 파일을 한꺼번에 넣어도 됩니다.</p>
   <button class="btn main" id="pick">엑셀 파일 고르기</button><input type="file" id="file" multiple hidden></div></div>
@@ -318,7 +321,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 <div id="work" class="work" hidden>
  <aside class="side"><div class="box"><h2 id="clsH">번호</h2><select id="cls" aria-label="반" hidden style="width:100%;margin-bottom:12px"></select><div class="roll" id="roll"></div></div>
  <details class="box" open><summary><h2>항목과 과목</h2><em id="plNow"></em></summary><div class="list" id="places"></div></details><details class="box" open><summary><h2 id="ctH">지적 종류</h2><em id="ctNow"></em></summary><div class="list" id="cats"></div></details></aside>
- <main class="desk"><div class="prog" id="prog"></div><div class="views" id="view" role="group" aria-label="보기 방식"><button data-w="rec"><b>문안으로 보기</b><small>학생별로 읽기</small></button><button data-w="home"><b>담임이 고칠 것</b><small>자율, 진로, 행발 고치기</small></button><button data-w="area"><b>영역별로 모아 보기</b><small>담당 선생님께 요청하기</small></button><button data-w="term"><b>표현별로 모아 보기</b><small>같은 말 한꺼번에 처리</small></button><button data-w="tip"><b>더 좋게 쓰기</b><small>연수 자료 추천 문구</small></button></div><div class="levels" id="levels"></div>
+ <main class="desk"><div class="prog" id="prog"></div><div class="views" id="view" role="group" aria-label="보기 방식"><button data-w="rec"><b>문안으로 보기</b><small>학생별로 읽기</small></button><button data-w="home"><b>담임이 고칠 것</b><small>자율, 진로, 행발 고치기</small></button><button data-w="area"><b>영역별로 모아 보기</b><small>담당 선생님께 요청하기</small></button><button data-w="term"><b>표현별로 모아 보기</b><small>같은 말 한꺼번에 처리</small></button><button data-w="tip"><b>더 좋게 쓰기</b><small>추천 문장 보기</small></button></div><div class="levels" id="levels"></div>
  <div class="bar">
  <select id="state" aria-label="처리 상태"><option value="open">아직 처리하지 않은 것</option><option value="all">처리한 것까지 모두</option><option value="clean">지적이 없는 문안</option></select>
  <input type="search" id="q" placeholder="문안에서 찾기" aria-label="문안에서 찾기"><button class="btn" id="reset">조건 지우기</button><span class="cnt" id="cnt" aria-live="polite"></span></div>
@@ -338,7 +341,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
  <div><h3><span class="dot y"></span>확인 필요</h3><p>문맥에 따라 괜찮을 수도 있는 말입니다. 한글 프로그램의 굽은 따옴표(‘ ’), 영문 약어, 대체 표현 예시, 부모 직업 암시, 같은 문장, 자율과 진로에 겹친 활동 등을 표시합니다.</p></div>
  <div><h3><span class="dot b"></span>다듬기</h3><p>자주 틀리는 맞춤법, 띄어쓰기, 문장부호입니다. 정해 둔 규칙으로만 찾으므로 모든 오류를 잡지는 못합니다. 가운뎃점(·)도 여기에 들어가며, 고칠 말로 쉼표를 제안합니다.</p></div>
  <div><h3>글자 수</h3><p>한글 3바이트, 영문·숫자·빈칸·줄바꿈 1바이트로 셉니다. 자율·동아리·진로·과세특은 1,500바이트, 행발은 900바이트입니다. 1·2학년 공통과목은 1·2를 합쳐 1,500바이트입니다. 동아리 이름과 시간은 나이스가 자동으로 붙이므로 뺍니다. 엑셀에는 줄바꿈이 나타나지 않으므로, ‘함.학급’처럼 마침표 뒤가 바로 붙은 자리를 문단이 바뀐 곳으로 보고 1바이트씩 더합니다. 이런 자리는 띄어쓰기 오류로 표시하지 않고 문단을 나눠 보여 줍니다.</p></div>
- <div><h3>더 좋게 쓰기</h3><p>오류가 아니라 추천입니다. 2026 기재요령, 전국 시도교육청의 교과세특 기재 예시 자료, 학생부 내실화 연수 자료, 대학 학생부위주전형 가이드북이 권하는 요소를 글에서 찾아보고, 보이지 않는 것을 알려 드립니다. 낱말로 알아보는 방식이라 이미 잘 쓰신 글에도 나올 수 있습니다. 추천 문구는 이 기준으로 만든 틀이며, 수정 요청이나 엑셀에는 들어가지 않습니다.</p></div>
+ <div><h3>더 좋게 쓰기</h3><p>오류가 아니라 추천입니다. 2026 기재요령, 전국 시도교육청의 교과세특 기재 예시 자료, 학생부 내실화 연수 자료, 대학 학생부위주전형 가이드북이 권하는 요소를 글에서 찾아보고, 보이지 않는 것을 알려 드립니다. 낱말로 알아보는 방식이라 이미 잘 쓰신 글에도 나올 수 있습니다. 추천 문장은 그 학생의 글을 정해진 규칙으로 바꾸거나 더한 것이며, 더한 내용이 사실인지는 선생님이 확인하셔야 합니다. 수정 요청이나 엑셀에는 들어가지 않습니다.</p></div>
  <div><h3>선생님이 직접 보셔야 하는 것</h3><ul><li>활동이 사실인지, 과장하지 않았는지</li><li>학교교육계획에 있거나 학교장이 승인한 활동인지</li><li>강사 이름, 행사명이 계획서와 같은지</li><li>학생이 쓴 글이나 AI가 만든 글을 그대로 옮기지 않았는지</li></ul></div>
  <div class="end"><button class="btn main" data-close>닫기</button></div></div></dialog>
 
@@ -1456,14 +1459,14 @@ const Advise = (() => {
   /* 여러 영역이 함께 쓰는 추천 */
   const T = {
     act: { cat: '무엇을 했는지 더하기', w: '태도를 칭찬한 말', how: '그 태도가 드러난 활동을 하나 골라 구체적으로 적으면 더 좋아요', why: '활동 이름만 있고 어떤 활동을 했는지 알기 어려운 기록은 아쉬운 사례로 꼽힙니다.', ph: ['[활동 이름]에서 [한 일]을 하며 [태도]를 보임.'], src: D(51) },
-    last: { cat: '교사 평가로 맺기', w: '마지막 부분', how: '활동만 적지 말고 선생님이 관찰한 강점으로 맺으면 더 좋아요', why: '교사가 상시 관찰하고 평가한 내용을 바탕으로 쓰도록 안내합니다.', ph: ['[행동]하는 모습에서 [강점]이 엿보임.', '[한 일]을 이끌며 [태도]를 꾸준히 보임.'], src: G(79) } };
+    last: { cat: '교사 평가로 맺기', w: '마지막 부분', how: '이 문장을 관찰한 강점으로 맺으면 더 좋아요', why: '교사가 상시 관찰하고 평가한 내용을 바탕으로 쓰도록 안내합니다.', ph: ['[행동]하는 모습에서 [강점]이 엿보임.', '[한 일]을 이끌며 [태도]를 꾸준히 보임.'], src: G(79) } };
   /* 영역별 추천 형식: [이름, 알아보는 말, 추천] */
   const F = {
     과세특: { line: '성취기준에 비추어 어느 정도 해냈는지 쓰고, 그렇게 본 근거인 수행 과정과 결과를 적은 뒤 교과 역량과 선생님의 총평으로 맺습니다.', src: E(3), order: [2, 1, 3, 0], el: [
       ['성취수준', LV, { cat: '성취수준 더하기', w: '활동을 적은 부분', how: '배운 내용을 어느 정도 이해하고 해냈는지 한 문장 더하면 더 좋아요', why: '해당 교과에서 어떤 성취를 보였는지 판단할 근거가 없는 기록은 아쉬운 사례로 꼽힙니다.', ph: ['[단원의 개념]을 정확하게 이해하고 [설명하거나 해낸 일]을 함.'], src: D(61) }],
       ['수행 과정과 결과', PR, { cat: '과정 더하기', w: '결과만 적힌 부분', how: '어떻게 해냈는지 과정을 한 문장 더하면 더 좋아요', why: '수행 과정과 결과는 성취수준을 그렇게 판단한 근거가 됩니다.', ph: ['[수행평가]에서 [자료나 방법]을 활용해 [대상]을 비교하고, [근거]를 들어 [결론]을 이끌어 냄.'], src: E(3) }],
-      ['교과 역량', CO, { cat: '교과 역량 더하기', w: '마지막 부분', how: '한 일에서 드러난 교과 역량을 짚어 주면 더 좋아요', why: '사실만 적기보다 그 활동에서 본 역량을 함께 평가해 주도록 권합니다.', comp: 1, ph: ['[한 일]하는 과정에서 [교과 역량]이 돋보임.', '[한 일]하는 등 [교과 역량]을 발휘함.'], src: A(32) }],
-      ['교사 총평', SU, { cat: '교사 총평 더하기', w: '학생을 소개하는 말', how: '한 학기 동안 수업에서 꾸준히 본 모습을 한 문장 더하면 더 좋아요', why: '한 과제에 그치지 않고 수업에서 수시로 본 학생의 특성을 함께 쓰는 형식입니다.', ph: ['평소 [관심이나 습관]을 보이며 수업에 [참여하는 모습]을 보이는 학생임.', '모둠 활동에서 [맡은 역할]을 하며 [태도]를 꾸준히 보임.'], src: E(3) }]] },
+      ['교과 역량', CO, { cat: '교과 역량 더하기', w: '마지막 부분', how: '이 문장을 교과 역량으로 맺으면 더 좋아요', why: '사실만 적기보다 그 활동에서 본 역량을 함께 평가해 주도록 권합니다.', comp: 1, ph: ['[한 일]하는 과정에서 [교과 역량]이 돋보임.', '[한 일]하는 등 [교과 역량]을 발휘함.'], src: A(32) }],
+      ['교사 총평', SU, { cat: '교사 총평 더하기', w: '학생을 소개하는 말', how: '수업에서 꾸준히 본 모습을 한 문장 더하면 더 좋아요', why: '한 과제에 그치지 않고 수업에서 수시로 본 학생의 특성을 함께 쓰는 형식입니다.', ph: ['평소 [관심이나 습관]을 보이며 수업에 [참여하는 모습]을 보이는 학생임.', '모둠 활동에서 [맡은 역할]을 하며 [태도]를 꾸준히 보임.'], src: E(3) }]] },
     자율: { line: '참여한 사실은 짧게, 맡은 역할과 그 과정에서 노력한 점은 자세히 씁니다. 활동을 통해 발전하거나 학급에 기여한 점을 더합니다.', src: D(48), order: [3, 0, 1, 2], el: [
       ['활동 사실', AC, T.act],
       ['맡은 역할', RO, { cat: '역할 더하기', w: '참여했다는 말', how: '이 학생이 맡은 역할이나 직접 한 일을 붙이면 더 좋아요', why: '임원이 아니어도 맡은 역할과 노력한 과정이 구체적으로 드러나는 것이 중요합니다.', ph: ['[활동 이름]에서 [맡은 역할]을 맡아 [노력한 일]을 함.'], src: D(48) }],
@@ -1483,7 +1486,7 @@ const Advise = (() => {
       ['학습 태도', LE, { cat: '여러 면 고루 담기', w: '생활 이야기 위주인 글', how: '수업이나 공부할 때 본 모습도 한 가지 넣으면 더 좋아요', why: '학업, 진로, 인성에 걸쳐 학생을 종합적으로 보는 영역입니다.', ph: ['수업에서는 [학습 태도나 습관]을 꾸준히 보임.'], src: D(62) }],
       ['생활과 인성', HU, { cat: '여러 면 고루 담기', w: '학습 이야기 위주인 글', how: '친구 관계나 맡은 일에서 본 모습도 한 가지 넣으면 더 좋아요', why: '학업, 진로, 인성에 걸쳐 학생을 종합적으로 보는 영역입니다.', ph: ['학급에서 [맡은 일]을 거르지 않고 해내며 [장점]을 보임.'], src: D(62) }],
       ['성장', GR, { cat: '변화와 성장 더하기', w: '1년 동안 달라진 점', how: '학기 초와 견주어 달라진 모습을 한 문장 더하면 더 좋아요', why: '학생의 성장 정도를 고려해 성장을 지원하는 관점에서 쓰도록 안내합니다.', ph: ['학기 초에는 [모습]이었으나 점차 [달라진 모습]을 보임.'], src: G(158) }],
-      ['발전 가능성', HO, { cat: '가능성으로 맺기', w: '마지막 문장', how: '앞으로 기대되는 점으로 맺으면 더 좋아요', why: '발전 가능성을 고려한 교육적 관점에서 쓰도록 안내합니다.', ph: ['[강점]을 바탕으로 앞으로의 성장이 기대됨.'], src: G(158) }]] } };
+      ['발전 가능성', HO, { cat: '가능성으로 맺기', w: '마지막 문장', how: '이 문장을 앞으로의 가능성으로 맺으면 더 좋아요', why: '발전 가능성을 고려한 교육적 관점에서 쓰도록 안내합니다.', ph: ['[강점]을 바탕으로 앞으로의 성장이 기대됨.'], src: G(158) }]] } };
   const kind = r => r.area === '세특' ? '과세특' : /^행/.test(r.area) ? '행발' : /^진로/.test(r.area) ? '진로' : /^동아리/.test(r.area) ? '동아리' : '자율';
   /* 문장 나누기: [시작, 끝, 글] */
   const sents = r => { const t = r.text, cut = new Set([0, t.length, ...(r.paras || [])]); for (const m of t.matchAll(/[가-힣)'"’”]\.(?=\s|$)/g)) cut.add(m.index + 2); const c = [...cut].sort((a, b) => a - b), o = []; for (let i = 0; i + 1 < c.length; i++) { let a = c[i], b = c[i + 1]; while (a < b && /\s/.test(t[a])) a++; while (b > a && /\s/.test(t[b - 1])) b--; if (b - a > 5) o.push([a, b, t.slice(a, b).replace(/\.$/, '')]); } return o; };
@@ -1496,24 +1499,102 @@ const Advise = (() => {
     if (t.length < 25 || /없음\.?\s*$/.test(t)) return { ...base, tips: [] };
     const room = r.limit ? r.limit - r.bytes : 999, add = (o, x) => out.some(y => y.cat === o.cat) || out.push({ s: x ? x[0] : 0, e: x ? x[1] : 0, ...o }), hit = re => ss.filter(x => re.test(x[2]));
     /* 문장을 짚어 주는 추천이 먼저 */
-    { const a = hit(SELF); if (a.length) add({ cat: '관찰한 모습으로 바꾸기', w: '학생의 느낌이나 다짐으로 끝난 문장', how: '느낀 점 대신 선생님이 본 행동이나 태도로 끝내면 더 좋아요', why: '깨달음, 느낌, 다짐함은 고민해 볼 서술어로 꼽히며, 스스로 말한 듯한 표현은 피하도록 권합니다.', ph: ['[느낀 점]을 바탕으로 [실제로 한 행동]을 실천하는 모습을 보임.', '[생각]을 근거를 들어 설명하며 [태도]를 드러냄.'], src: `${A(37)}, ${C(46)}` }, a[0]); }
-    { const a = hit(/할 수 있음$|수 있는 (능력|힘)을 (갖춤|지님)$/); if (a.length) add({ cat: '한 일로 바꾸기', w: '‘~할 수 있음’으로 끝난 문장', how: '‘~을 함’처럼 실제로 한 일로 쓰면 더 좋아요', why: '성취기준을 옮길 때는 ‘~할 수 있음’이 아니라 ‘~을 함’으로 쓰도록 권합니다.', ph: ['[개념]을 이용해 [문제]를 해결함.'], src: C(46) }, a[0]); }
+    { const a = hit(SELF); if (a.length) add({ cat: '관찰한 모습으로 바꾸기', w: '학생의 느낌이나 다짐으로 끝난 문장', how: '이 문장을 관찰한 모습으로 바꾸면 더 좋아요', why: '깨달음, 느낌, 다짐함은 고민해 볼 서술어로 꼽히며, 스스로 말한 듯한 표현은 피하도록 권합니다.', ph: ['[느낀 점]을 바탕으로 [실제로 한 행동]을 실천하는 모습을 보임.', '[생각]을 근거를 들어 설명하며 [태도]를 드러냄.'], src: `${A(37)}, ${C(46)}` }, a[0]); }
+    { const a = hit(/할 수 있음$|수 있는 (능력|힘)을 (갖춤|지님)$/); if (a.length) add({ cat: '한 일로 바꾸기', w: '‘~할 수 있음’으로 끝난 문장', how: '이 문장을 실제로 한 일로 바꾸면 더 좋아요', why: '성취기준을 옮길 때는 ‘~할 수 있음’이 아니라 ‘~을 함’으로 쓰도록 권합니다.', ph: ['[개념]을 이용해 [문제]를 해결함.'], src: C(46) }, a[0]); }
     if (k === '과세특') {
-      const know = hit(/((다는|라는|하는|되는|이라는) (것|점|사실)|[음임됨함])[을를] (이해함|알아봄|배움|학습함|앎)$/); if (know.length) add({ cat: '한 일로 바꾸기', w: '배운 지식을 그대로 옮긴 문장', how: '그 지식으로 학생이 해낸 일을 쓰면 더 좋아요', why: '성취기준이나 일반화된 지식만 적은 문장은 피하도록 안내합니다.', ph: ['[배운 개념]을 [실제 상황]에 적용해 [해낸 일]을 함.'], src: N(199) }, know[0]);
+      const know = hit(/((다는|라는|하는|되는|이라는) (것|점|사실)|[음임됨함])[을를] (이해함|알아봄|배움|학습함|앎)$/); if (know.length) add({ cat: '한 일로 바꾸기', w: '배운 지식을 그대로 옮긴 문장', how: '이 문장에 학생의 역량을 드러내면 더 좋아요', why: '성취기준이나 일반화된 지식만 적은 문장은 피하도록 안내합니다.', ph: ['[배운 개념]을 [실제 상황]에 적용해 [해낸 일]을 함.'], src: N(199) }, know[0]);
       const car = hit(CAREER); if (car.length > 1 && car.length >= n * .4) add({ cat: '교과 내용 먼저 쓰기', w: `진로 이야기가 든 문장 ${car.length}개`, how: '이 과목에서 배운 내용과 성취를 먼저 쓰면 더 좋아요', why: '진로를 지나치게 강조해 해당 과목의 학업 역량이 보이지 않는 기록은 아쉬운 사례로 꼽힙니다.', ph: ['[단원의 개념]을 바탕으로 [관심 분야]의 [문제]를 분석함.'], src: D(59) }, car[0]);
-      const wk = hit(WEAK); if (n > 1 && wk.length && !ss.some(x => DEEP.test(x[2]))) add({ cat: '탐구 서술어로 바꾸기', w: '정리하거나 참여한 것으로 끝난 문장', how: '실제로 비교하거나 분석한 것이 있다면 그 서술어로 바꾸면 더 좋아요', why: '설명함, 정리함 같은 학습 서술어보다 분석함, 대안을 제시함 같은 탐구 서술어가 사고 수준을 더 잘 보여 줍니다.', ph: ['[대상 둘]을 비교해 [차이와 까닭]을 분석함.', '[문제]의 한계를 짚고 [대안]을 제시함.'], src: A(34) }, wk[0]);
+      const wk = hit(WEAK); if (n > 1 && wk.length && !ss.some(x => DEEP.test(x[2]))) add({ cat: '탐구 서술어로 바꾸기', w: '정리하거나 참여한 것으로 끝난 문장', how: '이 문장을 생각하고 해낸 일로 바꾸면 더 좋아요', why: '설명함, 정리함 같은 학습 서술어보다 분석함, 대안을 제시함 같은 탐구 서술어가 사고 수준을 더 잘 보여 줍니다.', ph: ['[대상 둘]을 비교해 [차이와 까닭]을 분석함.', '[문제]의 한계를 짚고 [대안]을 제시함.'], src: A(34) }, wk[0]);
     }
     if (/자율|동아리|진로/.test(k)) {
-      const a = hit(/(참여|참가|활동|체험|학습|수강|시청|이수)함$/).filter(x => x[2].length < 75 && !/맡|역할|주도|이끌|제안|조율|성실|적극|꾸준/.test(x[2])); if (a.length > 1 && a.length >= n * .3) add({ cat: '역할 더하기', w: `‘참여함’처럼 활동만 적은 문장 ${a.length}개`, how: '활동을 줄이고 하나를 골라 맡은 역할과 모습을 자세히 쓰면 더 좋아요', why: '개별적 특성이 드러나지 않는 활동의 단순한 나열은 피하도록 안내합니다.', ph: ['[활동 이름]에서 [맡은 역할]을 맡아 [한 일]을 하고, [드러난 모습]을 보임.'], src: G(82) }, a[0]);
+      const a = hit(/(참여|참가|활동|체험|학습|수강|시청|이수)함$/).filter(x => x[2].length < 75 && !/맡|역할|주도|이끌|제안|조율|성실|적극|꾸준/.test(x[2])); if (a.length > 1 && a.length >= n * .3) add({ cat: '역할 더하기', w: `‘참여함’처럼 활동만 적은 문장 ${a.length}개`, how: '이 문장에 맡은 역할을 넣으면 더 좋아요', why: '개별적 특성이 드러나지 않는 활동의 단순한 나열은 피하도록 안내합니다.', ph: ['[활동 이름]에서 [맡은 역할]을 맡아 [한 일]을 하고, [드러난 모습]을 보임.'], src: G(82) }, a[0]);
       const of1 = hit(/(회장|부장|차장|반장|총무|서기)(\(|으로|로서|을 맡)/); if (of1.length && !/제안|기획|해결|조율|운영|개선|마련|이끌|이끎|주도|도맡|챙[기겨]|건의|설득|정돈|정리|점검|수리|관리|격려|청소|돕|도와/.test(of1[0][2])) add({ cat: '역할 더하기', w: '임원을 맡았다고 적은 문장', how: '직책 뒤에 실제로 이끌거나 해결한 일을 적으면 더 좋아요', why: '직책에 맞는 깊이 있는 활동과 과정이 보이지 않으면 아쉬운 사례로 꼽힙니다.', ph: ['[직책]으로서 [학급의 문제]를 해결하려고 [한 일]을 제안하고 이끎.'], src: D(49) }, of1[0]);
-      if (k === '진로') { const p = hit(/(계획|포부|목표|의지)[을를].{0,14}(세움|밝힘|작성함|명시함|표현함|다짐함|정립함|드러냄)$/); if (p.length && p.length >= n * .34) add({ cat: '구체화 과정 더하기', w: '계획이나 포부로 끝난 문장', how: '계획 뒤에 실제로 찾아보거나 해 본 일을 이어 쓰면 더 좋아요', why: '계획을 세우는 데 그치고 탐구한 내용과 노력 과정이 보이지 않으면 아쉬운 사례로 꼽힙니다.', ph: ['[목표]를 위해 [찾아본 자료나 해 본 활동]을 하며 [알게 된 점]을 정리함.'], src: D(55) }, p[0]); }
+      if (k === '진로') { const p = hit(/(계획|포부|목표|의지)[을를].{0,14}(세움|밝힘|작성함|명시함|표현함|다짐함|정립함|드러냄)$/); if (p.length && p.length >= n * .34) add({ cat: '구체화 과정 더하기', w: '계획이나 포부로 끝난 문장', how: '이 문장 뒤에 실제로 해 본 일을 이으면 더 좋아요', why: '계획을 세우는 데 그치고 탐구한 내용과 노력 과정이 보이지 않으면 아쉬운 사례로 꼽힙니다.', ph: ['[목표]를 위해 [찾아본 자료나 해 본 활동]을 하며 [알게 된 점]을 정리함.'], src: D(55) }, p[0]); }
     }
-    if (k === '행발' && !GR.test(t)) { const a = hit(NEG); if (a.length) add({ cat: '변화 가능성 함께 쓰기', w: '아쉬운 점을 적은 문장', how: '달라지고 있는 모습이나 가능성을 함께 쓰면 더 좋아요', why: '부정적인 내용을 쓸 때는 변화 가능성도 함께 쓰도록 안내합니다.', ph: ['[아쉬운 점]이 있었으나 [노력]하며 나아지는 모습을 보임.'], src: C(58) }, a[0]); }
+    if (k === '행발' && !GR.test(t)) { const a = hit(NEG); if (a.length) add({ cat: '변화 가능성 함께 쓰기', w: '아쉬운 점을 적은 문장', how: '이 문장에 나아지는 모습을 함께 쓰면 더 좋아요', why: '부정적인 내용을 쓸 때는 변화 가능성도 함께 쓰도록 안내합니다.', ph: ['[아쉬운 점]이 있었으나 [노력]하며 나아지는 모습을 보임.'], src: C(58) }, a[0]); }
     /* 추천 형식에서 빠진 요소 */
     const ev = hit(EV).length, last = ss[n - 1];
     for (const i of f.order) { const [, , o] = f.el[i]; if (have[i].ok || o === T.act && ev < n * .6) continue; const tail = /맺기$|교과 역량/.test(o.cat) && last; add(o.comp && cp ? { ...o, comp: cp } : o, tail ? last : null); }
     if (k === '과세특' && !out.length && room >= 200 && !GR.test(t)) add({ cat: '변화와 성장 더하기', w: '활동 뒤에 달라진 점', how: '스스로 노력해 달라지거나 넓혀 간 점을 한 문장 더하면 더 좋아요', why: '수업에 적극적으로 참여하는 모습과 학습에 의한 성장 과정을 봅니다.', ph: ['처음에는 [어려웠던 점]이 있었으나, [노력]을 거듭하며 [달라진 모습]을 보임.', '활동을 마친 뒤에도 [더 궁금해한 점]을 찾아보며 배움을 넓혀 감.'], src: `${G(117)}, ${D(59)}` });
-    return { ...base, tight: room < 120, tips: out.slice(0, 2) };
+    return { ...base, tight: room < 120, tips: out.map(x => finish(r, x, ss, k, cp)).filter(Boolean).slice(0, 2) };
+  }
+  /* ---------- 완성된 문장 만들기: 그 학생의 문장을 바탕으로 ---------- */
+  const cd = c => { const n = (c || '').charCodeAt(0) - 44032; return n < 0 || n > 11171 ? -1 : n % 28; }, setc = (c, j) => String.fromCharCode(c.charCodeAt(0) - cd(c) + j);
+  const iga = w => w + (cd(w.slice(-1)) > 0 ? '이' : '가'), eul = w => w + (cd(w.slice(-1)) > 0 ? '을' : '를');
+  /* 명사형 끝을 '~는'으로: 분석함 → 분석하는, 찾음 → 찾는, 만듦 → 만드는. 바꿀 수 없으면 null */
+  const ADJ = /(뛰어남|남다름|우수함|탁월함|성실함|훌륭함|부족함|적절함|능숙함|충실함|분명함|명확함|강함|대단함|필요함|가능함|중요함|좋음|많음|높음|깊음|큼|[적감]임|학생임|편임|[았었였겠]음|없음|있음|도움|드러남|나타남|[가-힣]짐|기대됨|보임|돋보임|엿보임)$/;
+  const adn = x => { if (ADJ.test(x)) return null; const l = x.slice(-1), h = x.slice(0, -1); if (l === '음') { const q = h.slice(-1); return cd(q) > 0 ? (q === '들' ? h.slice(0, -1) + '듣' : q === '물' ? null : h) && (q === '들' ? h.slice(0, -1) + '듣는' : q === '물' ? null : h + '는') : null; } const c = cd(l); return c === 16 || c === 10 ? h + setc(l, 0) + '는' : null; };
+  /* '~겠다고' → '~려는' */
+  const want = x => { const m = x.match(/^(.*)(.)겠다(고|는)/s); if (!m) return null; const irr = { 돕: '도우려는', 듣: '들으려는', 묻: '물으려는', 줍: '주우려는', 눕: '누우려는' }[m[2]]; return m[1] + (irr || (cd(m[2]) === 0 || cd(m[2]) === 8 ? m[2] + '려는' : m[2] + '으려는')); };
+  const SELF2 = x => { let m;
+    if (/겠다(고|는)[^,]{0,22}$/.test(x)) { const w = want(x); if (w) return w + (/선언/.test(x.slice(w.length - 3)) ? ' 다짐을 밝히고 실천하려는 태도를 보임' : ' 의지를 보임'); }
+    if (m = x.match(/^(.*[가-힣])고 싶다(고|는)[^,]{0,22}$/s)) return m[1] + '고자 하는 의지를 보임';
+    if (m = x.match(/^(.*?)깨닫는 (계기.{0,12}|.{0,6}소감.{0,10})$/s)) return m[1] + '이해하는 모습을 보임';
+    if (m = x.match(/^(.*는) 계기(가 됨|로 삼음|가 되었음을 .{1,8}|가 되었다고 .{1,8})$/s)) return m[1] + ' 모습을 보임';
+    if (m = x.match(/^(.*는) 소감을 [가-힣 ]{1,8}$/s)) return /다는$/.test(m[1]) ? m[1] + ' 생각을 분명하게 표현함' : m[1] + ' 모습을 보임';
+    if (m = x.match(/^(.*?)(얻었|느꼈|배웠|알았|되었)음을 [가-힣 ]{0,8}$/s)) return m[1] + { 얻었: '얻은', 느꼈: '느낀', 배웠: '배운', 알았: '파악한', 되었: '된' }[m[2]] + ' 모습을 보임';
+    if (m = x.match(/^(.*?)느낀 점을 (.{1,8})$/s)) return m[1] + '자신의 생각을 분명하게 ' + m[2];
+    if (m = x.match(/^(.*[을를]) (깨달음|깨닫게 됨)$/s)) return m[1] + ' 이해하는 모습을 보임';
+    if (m = x.match(/^(.*[을를]) 알게 됨$/s)) return m[1] + ' 파악함';
+    if (m = x.match(/^(.*(?:흥미|관심)[을를]) 가짐$/s)) return m[1] + ' 보임';
+    if (m = x.match(/^(.*)자신감을 얻음$/s)) return m[1] + '자신감 있는 태도를 보임';
+    if (m = x.match(/^(.*)매력을 느낌$/s)) return m[1] + '매력에 주목하는 모습을 보임';
+    if (m = x.match(/^(.*[을를]) 느낌$/s)) return m[1] + ' 느끼는 모습을 보임';
+    if (m = x.match(/^(.*[을를]) 다짐함$/s)) return m[1] + ' 실천하려는 의지를 보임';
+    return null; };
+  /* 과목과 문장에 맞는 역량 이름 */
+  const WORD = { 과학: [[/판단|주장|찬성|반대|토론|선택/, '과학적 의사 결정 능력'], [/./, '과학적 탐구와 문제 해결 능력']], 과학3: [[/제안|해결|대안|설계|개선/, '과학적 문제 해결력'], [/발표|토론|표현/, '과학적 의사소통 능력'], [/실험|측정|관찰|조사|탐구/, '과학적 탐구 능력'], [/./, '과학적 사고력']],
+    수학: [[/일상|실생활|사회|스포츠|연결|사례/, '수학적 연결 역량'], [/자료|데이터|통계|그래프/, '정보 처리 역량'], [/증명|까닭|이유|추론|분석|파악|일반화/, '수학적 추론 역량'], [/발표|표현|설명/, '수학적 의사소통 역량'], [/./, '수학적 문제 해결 역량']],
+    국어: [[/발표|토론|대화|면담/, '의사소통 역량'], [/영상|매체|뉴스/, '미디어 역량'], [/비판|분석|비평|주장|근거|논술|제안|지적|찬성|반대/, '비판적이고 창의적인 사고 역량'], [/작품|시|소설|감상/, '문화 향유 역량'], [/./, '의사소통 역량']], 영어: [[/./, '영어 의사소통 역량']],
+    사회: [[/제안|해결|대안|방안|개선/, '문제 해결력'], [/비판|분석|비교|지적|찬성|반대|원인/, '비판적 사고력'], [/토론|모둠|발표/, '의사소통 및 협업 능력'], [/조사|자료|통계/, '정보 활용 능력'], [/./, '비판적 사고력']],
+    역사: [[/사료|자료|유물/, '역사 자료를 분석하고 해석하는 능력'], [/오늘날|현재|비교|평가|비판|의의|한계/, '역사적 판단력'], [/발표|제작|카드|신문/, '역사 정보를 활용하는 능력'], [/./, '역사 사실을 깊이 이해하는 능력']], 도덕: [[/토론|모둠/, '도덕적 공동체 의식'], [/./, '도덕 판단 능력']],
+    음악: [[/감상|분위기|작곡가/, '음악적 감성 역량'], [/창작|편곡|만들/, '음악적 창의성'], [/./, '음악적 소통 역량']], 미술: [[/디자인|아이콘|기호|전달|간판/, '시각적 소통 역량'], [/감상|미술사|작가|산수화|백자|유백/, '심미적 감성 역량'], [/./, '창의 융합 역량']], 체육: [[/건강|체력|식단/, '건강 관리 역량'], [/./, '움직임 수행 역량']],
+    '기술·가정': [[/식|의복|주거|가족|생활/, '자립 역량'], [/./, '문제 해결 역량']], 정보: [[/모둠|협력|협업/, '협력적 문제 해결력'], [/./, '컴퓨팅 사고력']], 제2외국어: [[/문화/, '세계 시민 의식'], [/./, '의사소통 능력']], 한문: [[/./, '의사소통 능력']] };
+  const wordOf = (cp, x, g) => cp ? (g === 3 && WORD[cp.k + '3'] || WORD[cp.k]).find(w => w[0].test(x))[1] : '문제 해결력';
+  const TRAIT = [[/계획|진로|관심|직업/, '진로를 스스로 찾아가는 적극성'], [/제안|기획|해결|개선|제작|설계|만들|만듦/, '문제 해결력'], [/탐구|분석|조사|비교|설정/, '탐구력'], [/청소|정돈|정리|맡|관리|매일|담당/, '책임감'], [/친구|배려|나누|나눔|도와|돕/, '배려심'], [/./, '성실함']];
+  const seed = r => { let h = +r.num || 0; for (const c of r.place || r.area || '') h += c.charCodeAt(0); return h; }, rot = (a, n) => a.map((_, i) => a[(i + n) % a.length]);
+  const actOf = t => { const m = [...t.matchAll(/(?:^|[.,] ?|\s)((?:[가-힣A-Za-z]+ ){0,3}(?:활동|프로젝트|실험|탐구|글쓰기|논술하기|발표|수행평가))에서/g)].map(x => x[1].trim().replace(/^(특히|또한|그리고|이후|다음) /, '')).filter(x => x.length > 4 && x.length < 26 && !/[은는을를의]$/.test(x.split(' ')[0]) && !/^(및|이|그|또한|위해|통해|다양한)/.test(x)); return m[m.length - 1] || ''; };
+  /* 총평으로 고를 문장: 글에 나온 활동에 맞는 것만 */
+  const SUM = [[/분석|비교|근거|자료|조사/, ['자료를 꼼꼼히 살피고 근거를 찾아 설명하는 태도가 돋보이는 학생임', '근거를 하나씩 확인하며 생각을 정리해 가는 신중함이 돋보이는 학생임', '배운 개념을 자료와 견주어 보며 스스로 이해를 넓혀 가는 학생임']],
+    [/제안|해결|대안|방안|설계/, ['문제를 발견하면 해결 방법까지 찾아보려는 적극성이 돋보이는 학생임', '배운 내용을 실제 문제에 적용해 보려는 의욕이 높은 학생임', '여러 방법을 생각해 보고 더 나은 답을 찾으려는 끈기가 있는 학생임']],
+    [/주장|논술|비평|찬성|반대|비판/, ['사회 문제에 관심이 많고 자신의 생각을 논리적으로 펼치는 학생임', '다른 입장도 살피며 자신의 주장을 탄탄하게 다듬어 가는 학생임', '글로 생각을 정리하는 데 익숙하고 근거를 갖추려 노력하는 학생임']],
+    [/발표|설명|표현/, ['자신의 생각을 분명하게 표현하며 수업에 활발하게 참여하는 학생임', '배운 내용을 알기 쉽게 풀어 설명하는 데 강점이 있는 학생임', '발표를 차분히 준비하고 듣는 사람을 배려해 전달하는 학생임']],
+    [/제작|작품|완성|디자인|연주|노래|만들/, ['맡은 작품을 끝까지 완성하려는 꾸준함이 돋보이는 학생임', '표현하고 싶은 바를 분명히 정하고 정성껏 다듬어 가는 학생임', '작은 부분까지 세심하게 살피며 완성도를 높이려 노력하는 학생임']],
+    [/연습|동작|자세|경기|훈련/, ['연습을 거듭하며 스스로 나아지려는 태도가 돋보이는 학생임', '설명을 귀담아듣고 자신의 동작을 고쳐 가며 꾸준히 노력하는 학생임', '친구를 격려하며 함께 연습하는 분위기를 만드는 학생임']],
+    [/./, ['수업 활동에 성실하게 참여하며 배운 내용을 스스로 정리하는 습관을 지닌 학생임', '궁금한 점을 그냥 넘기지 않고 끝까지 알아보려는 학생임', '맡은 과제를 미루지 않고 차근차근 해내는 성실한 학생임']]];
+  const ADD = {
+    '성취수준 더하기': a => [`${a ? a + '에서 ' : ''}배운 개념을 정확하게 이해하고 이를 자신의 말로 설명함`, '핵심 내용을 바르게 파악하고 새로운 상황에 적용함', '단원의 주요 개념을 이해하고 서로의 관계를 구분하여 설명함'],
+    '과정 더하기': a => [`${a ? a + '에서 ' : ''}필요한 자료를 스스로 찾아 비교하고 근거를 들어 결론을 이끌어 냄`, '여러 자료를 견주어 보며 자신의 생각을 뒷받침할 근거를 마련함', '처음 세운 방법을 점검하고 고쳐 가며 결과를 완성함'],
+    '변화와 성장 더하기': (a, k) => k === '행발' ? ['학기 초보다 친구들과 활발히 어울리며 한결 적극적으로 참여하는 모습을 보임', '자신의 습관을 돌아보고 꾸준히 고쳐 가며 한층 성숙해진 모습을 보임', '맡은 일을 거듭하며 책임감 있게 해내는 힘이 점차 자라남'] : k === '과세특' ? ['활동을 거듭하며 설명이 점차 구체적이고 분명해지는 모습을 보임', '처음에는 어려워했으나 스스로 다시 살펴보며 이해를 넓혀 감', '활동을 마친 뒤에도 관련 내용을 더 찾아보며 배움을 이어 감'] : ['처음에는 조심스러웠으나 활동을 거듭하며 의견을 적극적으로 내는 모습을 보임', '활동 뒤에도 배운 점을 학급 생활에서 꾸준히 실천함', '맡은 일을 끝까지 해내며 학급 분위기를 좋게 바꾸는 데 기여함'],
+    '과정과 태도 더하기': () => ['예상과 다른 결과가 나오면 방법을 바꾸어 다시 시도하는 끈기를 보임', '부족한 부분을 스스로 점검하고 고쳐 가며 결과를 완성하는 모습을 보임', '교과에서 배운 개념을 활동에 적용하며 탐구를 한층 깊이 있게 이어 감'],
+    '구체화 과정 더하기': () => ['활동을 거치며 막연했던 관심이 한 분야로 좁혀지고 구체화되는 모습을 보임', '활동에서 생긴 궁금증을 관련 자료로 더 찾아보며 관심 분야를 넓혀 감', '여러 분야를 견주어 보며 자신에게 맞는 진로를 신중하게 찾아가는 모습을 보임'],
+    '계기 더하기': () => ['수업에서 생긴 관심을 바탕으로 활동에 스스로 참여함', '평소 궁금해하던 분야를 직접 알아보고자 활동에 참여함'],
+    '역할 더하기': () => ['모둠에서 자료를 모으고 정리하는 역할을 맡아 끝까지 책임감 있게 해냄', '친구들의 의견을 모아 조율하며 활동이 원활하게 이루어지도록 이끎', '활동에 필요한 준비를 도맡아 하며 모둠에 도움을 줌'],
+    '무엇을 했는지 더하기': () => ['맡은 활동을 처음부터 끝까지 계획하고 직접 실행함', '활동에서 다룬 내용을 정리해 친구들에게 설명함'],
+    학습: () => ['수업 시간에는 설명을 귀담아듣고 중요한 내용을 꼼꼼히 정리하는 습관을 보임', '모르는 내용은 질문하거나 다시 찾아보며 끝까지 이해하려는 학습 태도를 보임', '자신에게 맞는 공부 방법을 찾아 꾸준히 실천하는 모습을 보임'],
+    생활: () => ['친구의 이야기를 끝까지 들어 주고 어려운 일을 함께 나누려는 배려심을 보임', '학급에서 맡은 일을 거르지 않고 해내며 친구들에게 믿음을 줌', '누구에게나 먼저 인사하고 편안하게 대하며 학급 분위기를 밝게 만듦'] };
+  /* 체육 / 음악·미술 */
+  const BODY = { '성취수준 더하기': [['기본 동작의 원리를 이해하고 안정된 자세로 정확하게 수행함', '경기 규칙과 기본 기술을 익혀 상황에 맞게 활용함', '동작의 순서와 힘 조절을 이해하고 자연스럽게 이어서 수행함'], ['표현 방법의 특징을 이해하고 자신의 표현에 알맞게 활용함', '작품에 담긴 특징을 바르게 파악하고 자신의 말로 설명함', '기본 기법을 익혀 의도한 느낌이 드러나게 표현함']],
+    '과정 더하기': [['자신의 동작에서 부족한 점을 찾아 고치며 반복해 연습함', '설명을 듣고 자세를 하나씩 바로잡으며 기술을 익혀 감', '친구와 서로 동작을 봐 주며 더 나은 방법을 찾아감'], ['여러 표현을 시도해 보고 알맞은 방법을 골라 완성도를 높임', '어려운 부분을 나누어 연습하며 정확하게 표현해 감', '표현하려는 느낌에 맞게 방법을 바꾸어 가며 작품을 다듬음']],
+    '변화와 성장 더하기': [['연습을 거듭하며 동작이 점차 안정되고 자연스러워지는 모습을 보임', '처음에는 서툴렀으나 꾸준히 연습하며 자신감 있게 수행함', '부족한 점을 스스로 찾아 고치며 실력이 눈에 띄게 향상됨'], ['활동을 거듭하며 표현이 점차 섬세하고 자연스러워지는 모습을 보임', '처음에는 어려워했으나 꾸준히 연습하며 자신감 있게 표현함', '다른 작품에서 얻은 느낌을 자신의 표현에 살리며 폭을 넓혀 감']] };
+  /* 추천에 완성된 문장을 붙임. sw: 문장 바꾸기, add: 문장 더하기 */
+  function finish(r, x, ss, k, cp) {
+    const t = r.text, n = seed(r), cur = x.e ? t.slice(x.s, x.e).replace(/\.$/, '') : '', sw = (from, to, keep, seg) => { let i = 0; while (i < from.length && from[i] === to[i]) i++; while (i > 0 && /[가-힣]/.test(from[i - 1] || '') && !/\s/.test(from[i - 1])) i--; return { ...x, ...(seg ? { s: seg[0], e: seg[1] } : {}), mode: 'sw', keep, now: from + '.', to: [{ a: to.slice(0, i), b: to.slice(i) + '.' }] }; }, add = a => ({ ...x, mode: 'add', to: rot(a, n).slice(0, 3).map(b => ({ a: '', b: b + '.' })) });
+    const tail = f => { for (const q of [...ss].reverse().slice(0, 4)) { if (SELF.test(q[2]) || /[었았였]다고 [가-힣]{2,4}$/.test(q[2])) continue; const o = f(q[2]); if (o) return [q, o]; } return null; };
+    if (x.cat === '관찰한 모습으로 바꾸기') { for (const q of ss.filter(q => SELF.test(q[2]))) { const o = SELF2(q[2]); if (o) return sw(q[2], o, 1, q); } return null; }
+    if (x.cat === '한 일로 바꾸기') { const m = cur.match(/^(.*)(.) 수 있음$/s); if (m && cd(m[2]) === 8 && !/[풀열만들알살길]/.test(m[2])) return sw(cur, m[1] + setc(m[2], 16), 1); const o = adn(cur); return o ? sw(cur, o.replace(/는$/, '') + '며 ' + eul(wordOf(cp, cur, r.grade)) + ' 드러냄') : null; }
+    if (x.cat === '교과 역량 더하기') { const o = tail(adn); if (!o) return add([`수업 활동 전반에서 ${iga(wordOf(cp, t, r.grade))} 돋보임`]); const w = wordOf(cp, o[0][2], +((r.cls || '').match(/^([1-3])학년/) || [])[1]); return sw(o[0][2], o[1] + [` 과정에서 ${iga(w)} 돋보임`, ` 모습에서 ${iga(w)} 엿보임`, ` 등 ${eul(w)} 발휘함`][n % 3], 0, o[0]); }
+    if (x.cat === '교사 총평 더하기') { const c = SUM.filter(q => q[0].test(t)).slice(0, 3); while (c.length < 3) c.push(SUM[SUM.length - 1 - c.length % 2]); return { ...x, mode: 'add', to: [...new Set(c.map((q, i) => q[1][(n + i) % 3]))].map(b => ({ a: '', b: b + '.' })) }; }
+    if (x.cat === '교사 평가로 맺기') { const o = tail(adn); if (!o) return null; const w = TRAIT.find(q => q[0].test(o[0][2]))[1]; return sw(o[0][2], o[1] + ` 모습에서 ${iga(w)} ${n % 2 ? '돋보임' : '엿보임'}`, 0, o[0]); }
+    if (x.cat === '가능성으로 맺기') { const V = [[/보임$/, '보여'], [/관찰됨$/, '관찰되어'], [/학생임$/, '학생으로'], [/좋음$/, '좋아'], [/느껴짐$/, '느껴져'], [/뛰어남$/, '뛰어나']], z = ['앞으로의 성장이 기대됨', '앞으로 더 크게 발전할 모습이 기대됨', '다음 학년에서의 성장이 더욱 기대됨'][n % 3], v = V.find(q => q[0].test(cur)), o = v ? cur.replace(v[0], v[1]) : !/모습/.test(cur) && adn(cur) && adn(cur) + ' 모습에서'; return o ? sw(cur, o + ' ' + z) : add([z]); }
+    if (x.cat === '변화 가능성 함께 쓰기') { const o = /함$/.test(cur) ? cur.slice(0, -1) + '하나' : /임$/.test(cur) ? cur.slice(0, -1) + '이나' : null; return o ? sw(cur, o + ', 스스로 돌아보고 노력하며 점차 나아지는 모습을 보임') : null; }
+    if (x.cat === '탐구 서술어로 바꾸기') { const o = adn(cur); return o ? sw(cur, /참[여가]함$/.test(cur) ? cur.slice(0, -1) + '하여 부족한 점을 스스로 점검하고 고쳐 감' : o.replace(/는$/, '') + '고, 그렇게 생각한 까닭을 근거를 들어 설명함') : null; }
+    if (x.cat === '교과 내용 먼저 쓰기') return add(['이 단원에서 배운 개념을 정확하게 이해하고 관심 분야의 사례를 분석하는 데 활용함', '수업에서 다룬 원리를 바탕으로 관심 분야의 문제를 구체적으로 설명함']);
+    if (x.cat === '역할 더하기' && cur) { if (/회장|부장|차장|반장|총무|서기/.test(cur)) return add(['친구들의 의견을 모아 학급에 필요한 일을 제안하고 함께 실천하도록 이끎', '학급에 의견이 엇갈릴 때 양쪽의 이야기를 듣고 조율하는 역할을 해냄', '맡은 일을 미루지 않고 먼저 챙기며 친구들의 참여를 이끌어 냄']); const m = cur.match(/^(.*)함$/s); if (m) return sw(cur, m[1] + '하여 맡은 역할을 끝까지 책임감 있게 해냄'); }
+    if (x.cat === '구체화 과정 더하기' && cur) { const o = adn(cur); if (o) return sw(cur, o.replace(/는$/, '') + '고, 관련 자료를 찾아보며 관심 분야를 구체화함'); }
+    if (x.cat === '여러 면 고루 담기') return add(ADD[/학습 이야기/.test(x.w) ? '생활' : '학습']());
+    const B = cp && /체육|음악|미술/.test(cp.k) && BODY[x.cat]; if (B) return add(B[cp.k === '체육' ? 0 : 1]);
+    return ADD[x.cat] ? add(ADD[x.cat](actOf(t), k)) : null;
   }
   /* 서술어 고르기 */
   const VERB = [['기억', '나열, 정의, 기술, 확인'], ['이해', '해석, 요약, 구분, 예를 듦'], ['적용', '적용, 실험, 예측, 연결'], ['분석', '분석, 비교, 분류, 조사'], ['평가', '평가, 검토, 논증, 비판'], ['창조', '설계, 재구성, 제안, 해결']];
@@ -1644,10 +1725,10 @@ function put1(fs) {
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
 const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
 /* 프로그램이 바뀌면 전에 읽어 둔 글은 쓰지 않음 */
-const BUILD = '33a67a2d62', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
+const BUILD = 'f31d91fc12', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
   load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (o.v !== BUILD) { this.clear(); setTimeout(() => toast('프로그램이 새로 바뀌었습니다. 엑셀을 다시 넣어 주세요.'), 400); return []; } if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
-function show(work) {
+function show(work) { $('toast').hidden = true;
   document.body.classList.toggle('working', work); $('start').hidden = work; $('work').hidden = !work; $('priv').hidden = !work || !$('priv').textContent; document.querySelectorAll('.res').forEach(b => b.hidden = !work);
   $('resume').hidden = work || !files.length; if (files.length) $('resInfo').textContent = files.map(x => x.name).join(', ');
   document.querySelectorAll('dialog[open]').forEach(d => d.close()); scrollTo(0, 0);
@@ -1668,6 +1749,7 @@ addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.r
 addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); pickMode = ''; put1([...e.dataTransfer.files]); });
 $('bNew').onclick = () => { $('clN').textContent = Object.keys(mend.on).length + Object.keys(mend.txt).length ? `체크한 제안 ${Object.keys(mend.on).length}개와 직접 고친 문안 ${Object.keys(mend.txt).length}건도 함께 지워집니다. 필요하면 먼저 ‘고친 엑셀 받기’로 저장해 주세요.` : '이 화면에서만 지워집니다. 컴퓨터에 있는 엑셀은 그대로입니다.'; $('dClr').showModal(); };
 $('clGo').onclick = () => wipeAll();
+$('rmAll').onclick = () => $('bNew').onclick();
 function wipeAll() { files = []; keep.clear(); data = { list: [], notices: [] }; f = F0(); $('files').innerHTML = ''; $('out').innerHTML = ''; $('print').innerHTML = ''; $('aiText').value = ''; $('aiMap').innerHTML = ''; parts = []; $('priv').textContent = ''; history.replaceState(null, ''); show(false); toast('넣은 파일을 지웠습니다.'); }
 
 function run() {
@@ -1732,14 +1814,17 @@ function card({ r, xs }) {
 let tipOn = new Set();
 const tipN = r => r.tips.filter(x => !st(x)).length;
 const tipBtn = r => tipN(r) ? `<button class="mini tipb" data-tip="${esc(r.key)}" aria-expanded="${tipOn.has(r.key)}">더 좋게 쓰기 ${tipN(r)}</button>` : '';
-const tipOne = (r, x) => `<li><h5>${esc(x.how)}</h5>${x.e ? `<p class="tw">${esc(x.w)}: <q>${esc(x.e - x.s > 60 ? '…' + r.text.slice(x.e - 52, x.e) : r.text.slice(x.s, x.e))}</q></p>` : ''}<div class="ph">${x.ph.map(p => `<button data-ph="${esc(p)}" title="누르면 복사됩니다">${esc(p).replace(/\[[^\]]*\]/g, m => `<i>${m.slice(1, -1)}</i>`)}</button>`).join('')}</div>${x.comp && x.comp.list ? `<p class="ty"><b>${esc(x.comp.k)} 교과 역량</b> ${esc(x.comp.list)}</p>` : ''}<p class="ty">${esc(x.why)} <span class="sr">${esc(x.src)}</span></p><button class="lnk" data-tipok="${x.hash}">${st(x) ? '추천 다시 보기' : '지금 글이 좋아요'}</button></li>`;
+/* 고친 문장: 바뀐 곳만 굵게. 긴 문장은 뒷부분만 보이고 복사하면 전체가 담김 */
+const tail1 = (t, n) => t.length > n ? '… ' + t.slice(-n).replace(/^\S*\s/, '') : t;
+const tipOne = (r, x) => { const sw = x.mode === 'sw', sz = o => Engine.bytes(o.a + o.b) - (sw ? Engine.bytes(x.now) : -1);
+  return `<li><h5>${esc(x.how)}</h5>${sw ? `<div class="ba"><em>지금</em><p>${esc(tail1(x.now, 90))}</p></div>` : x.to.length > 1 ? '<p class="tw">실제로 보신 모습과 맞는 것을 하나 고르세요.</p>' : ''}<div class="ba new">${sw ? '<em>이렇게</em>' : ''}<div class="ph">${x.to.map(o => `<button data-ph="${esc(o.a + o.b)}" title="누르면 문장 전체가 복사됩니다"><span>${esc(tail1(o.a, 70))}<b>${esc(o.b)}</b></span><small>복사 ${sz(o) > 0 ? '+' : ''}${sz(o)}바이트</small></button>`).join('')}</div></div>${x.keep ? '' : '<p class="tk"><b>굵은 글씨</b>는 새로 더한 내용입니다. 실제로 보신 모습일 때만 쓰세요.</p>'}<p class="ty">${esc(x.why)} <span class="sr">${esc(x.src)}</span></p><button class="lnk" data-tipok="${x.hash}">${st(x) ? '추천 다시 보기' : '지금 글이 좋아요'}</button></li>`; };
 const tipBox = (r, xs) => `<div class="tips"><p class="el" aria-label="추천 형식">${r.adv.have.map(o => `<span class="${o.ok ? 'on' : ''}">${o.ok ? '✓ ' : ''}${esc(o.n)}</span>`).join('<i aria-hidden="true">→</i>')}</p><ul>${xs.map(x => tipOne(r, x)).join('')}</ul>${r.adv.tight ? '<p class="ty">글자 수가 거의 찼습니다. 문장을 더하기보다 덜 중요한 문장과 바꿔 주세요.</p>' : ''}</div>`;
 const tipIn = r => tipOn.has(r.key) && tipN(r) ? tipBox(r, r.tips.filter(x => !st(x))) : '';
 function tipCard({ r, xs }) { return `<article class="rec tipc"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by">${r.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트</span></div><div class="txt">${paint(r, xs)}</div>${tipBox(r, xs)}</article>`; }
 function tipHtml(rs) {
   const ks = Object.keys(Advise.F).filter(k => data.list.some(r => r.adv.kind === k && (!f.place || r.place === f.place))), n = rs.reduce((a, o) => a + o.xs.length, 0);
   $('cnt').textContent = `문안 ${rs.length}건에 추천 ${n}개`;
-  return `<section class="grp all tipg"><h3>이렇게 쓰면 더 좋아요</h3><p>고쳐야 하는 오류가 아닙니다. 생기부 연수 자료와 기재요령이 권하는 형식에 견주어, 더하면 좋은 점을 한 문안에 두 개까지만 보여 드립니다.</p><dl>${ks.map(k => { const o = Advise.F[k]; return `<div><dt>${k}</dt><dd><p class="el">${o.el.map(e => `<span class="on">${esc(e[0])}</span>`).join('<i aria-hidden="true">→</i>')}</p>${esc(o.line)}</dd></div>`; }).join('')}</dl><p class="ty">추천 문구를 누르면 복사됩니다. 색이 있는 빈칸은 <b>선생님이 실제로 보신 내용</b>으로만 채워 주세요.</p>
+  return `<section class="grp all tipg"><h3>이렇게 쓰면 더 좋아요</h3><p>고쳐야 하는 오류가 아닙니다. 생기부 연수 자료와 기재요령이 권하는 형식에 견주어, 더하면 좋은 점을 한 문안에 두 개까지만 보여 드립니다.</p><dl>${ks.map(k => { const o = Advise.F[k]; return `<div><dt>${k}</dt><dd><p class="el">${o.el.map(e => `<span class="on">${esc(e[0])}</span>`).join('<i aria-hidden="true">→</i>')}</p>${esc(o.line)}</dd></div>`; }).join('')}</dl><p class="ty">문장을 누르면 복사됩니다. 굵은 글씨로 더해진 내용은 <b>선생님이 실제로 보신 모습</b>일 때만 써 주세요.</p>
   <details class="more1"><summary>서술어 고르기</summary><p>아래로 갈수록 깊이 생각한 활동을 보여 줍니다. 학생이 실제로 한 일에 맞는 것을 고르세요.</p><ul>${Advise.VERB.map(([a, b]) => `<li><b>${a}</b> ${b}</li>`).join('')}</ul><p class="ty">언급함, 참여함, 깨달음, 알게 됨, 정리함, 흥미를 가짐, 다짐함은 한 번 더 고민해 볼 서술어입니다. ${esc(Advise.verbSrc)}, 37쪽</p></details>
   ${ks.includes('과세특') ? `<details class="more1"><summary>교과별 역량 보기</summary><ul>${Object.keys(Advise.R15).map(k => `<li><b>${esc(k)}</b> ${esc(Advise.R22[k] || Advise.R15[k])}${Advise.R22[k] ? `<small>3학년(2015 개정): ${esc(Advise.R15[k])}</small>` : ''}</li>`).join('')}</ul><p class="ty">1·2학년은 2022 개정, 3학년은 2015 개정 교육과정 기준입니다. ${esc(Advise.compSrc)}</p></details>` : ''}</section>` + (rs.length ? rs.slice(0, shown).map(tipCard).join('') + (rs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${rs.length - shown}건 남음)</button>` : '') : '<div class="empty"><b>더할 추천이 없습니다.</b></div>');
 }
@@ -1988,7 +2073,7 @@ $('out').onclick = e => {
   if (e.target.id === 'more') { shown += 25; body(); return; }
   { const tb = e.target.closest('[data-tip]'), ph = e.target.closest('[data-ph]'), ok = e.target.closest('[data-tipok]');
     if (tb) { const k = tb.dataset.tip; tipOn.has(k) ? tipOn.delete(k) : tipOn.add(k); body(); return; }
-    if (ph) { copy(ph.dataset.ph, '추천 문구를 복사했습니다. 빈칸은 실제로 보신 내용으로 채워 주세요.'); return; }
+    if (ph) { copy(ph.dataset.ph, '문장을 복사했습니다. 나이스에서 바꿀 자리에 붙여넣으세요.'); return; }
     if (ok) { const back = snap(), h = ok.dataset.tipok; done[h] ? delete done[h] : done[h] = 'ok'; store.set('done', done); toast('이 추천은 접어 두었습니다.', back); side(); body(); return; }
     if (f.view === 'tip') return; }
   if (f.view === 'home') { homeClick(e); return; }
