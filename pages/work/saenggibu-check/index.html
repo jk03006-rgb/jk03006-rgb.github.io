@@ -625,7 +625,7 @@ function parseParts(kind, parts, fileName, manySheets) {
     key = `${cls ?? ''}|${turn}|${key}`; let r = map.get(key);
     if (!r) { r = { ...base, cls, turn, hk: `${cls ?? ''}|${turn}|${num}`, text: '', joints: [] }; map.set(key, r); }
     if (!text) return;
-    if (r.text) { if (broke || !/[.!?)]\s*$/.test(r.text)) r.joints.push(r.text.length); else r.text += '\n'; }
+    if (r.text) { if (broke || !/[가-힣)]\.["'”’)]*\s*$|["'”’]\.\s*$/.test(r.text)) r.joints.push(r.text.length); else if (!/\s$/.test(r.text)) r.text += '\n'; }
     r.text += text.replace(/\r\n?/g, '\n');
   };
   const setCls = (g, b) => { const v = `${g}학년 ${b}반`; if (v !== cls) { cls = v; } grade = +g; };
@@ -676,7 +676,7 @@ function parseParts(kind, parts, fileName, manySheets) {
         add([area, num].join('|'), { area, num, grade }, raw);
       } else if (kind === '세특') {
         if (unit) { if (num == null || !raw.trim()) continue; add([unit, num].join('|'), { area: '세특', subj: unit, num, grade }, raw); broke = false; continue; }
-        const sc = at('subj'); if (sc >= 0 && c[sc]) subj = S(row[sc]).trim();
+        const sc = at('subj'); if (sc >= 0 && c[sc] && !/학년\d{1,2}반|^\d{4}학년도|교사명|동아리명/.test(c[sc])) subj = S(row[sc]).trim();
         if (col.subj === undefined) subj = /^(sheet|시트)?\s*\d*$/i.test(sh.name.trim()) ? fileName.replace(/\.[^.]+$/, '') : sh.name.trim();
         if ((m = v('sem').match(/^([12])(학기)?$/))) sem = +m[1];
         if (num == null || !subj || !raw.trim()) continue;
@@ -1051,7 +1051,7 @@ function html(t) {
     const base = rows.length, held = new Set();
     [...tb.rows].forEach((tr, i) => { const r = rows[base + i] = []; let c = 0;
       for (const td of tr.cells) { while (held.has(i + ',' + c)) c++; const cs = Math.min(td.colSpan || 1, 200), rs = Math.min(td.rowSpan || 1, 2000);
-        r[c] = td.textContent.replace(/\u00a0/g, ' ').trim() || null;
+        r[c] = td.textContent.replace(/\u00a0/g, ' ').replace(/^\s*\n\s*|\s*\n\s*$/g, '').replace(/^\s+$/, '') || null;
         if (cs > 1 || rs > 1) { merges.push({ s: { r: base + i, c }, e: { r: base + i + rs - 1, c: c + cs - 1 } }); for (let a = 1; a < rs; a++) for (let b = 0; b < cs; b++) held.add((i + a) + ',' + (c + b)); }
         c += cs; } });
   }
@@ -1205,7 +1205,8 @@ const noteOf = v => HD.text.test(v) && v.length < 40;
 function headOf(R) { let best = null; R.slice(0, 60).forEach((r, i) => { const h = {}; let n = 0; r.forEach((x, c) => { const v = N(x).replace(/\(.*?\)/g, ''); if (!v || v.length > 30) return; for (const k of Object.keys(HD)) if (h[k] === undefined && HD[k].test(v)) { h[k] = c; n++; break; } }); if (n >= 2 && (!best || n > best.n)) best = { ...h, n, i }; }); return best || { n: 0, i: -1 }; }
 function person(v) { let m; if ((m = v.match(/^([1-3])(\d{2})(\d{2})$/)) || (m = v.match(/^([1-3])([1-9])(\d{2})$/))) return { g: +m[1], b: +m[2], n: +m[3] }; if ((m = v.match(/^(?:([1-3])학년)?(\d{1,2})반?[\/-](\d{1,3})번?$/))) return { g: m[1] ? +m[1] : null, b: +m[2], n: +m[3] }; if ((m = v.match(/^([1-3])[-\/](\d{1,2})[-\/](\d{1,3})$/)) || (m = v.match(/^([1-3])학년(\d{1,2})반(\d{1,3})번$/))) return { g: +m[1], b: +m[2], n: +m[3] }; if ((m = v.match(/^(\d{1,3})번?$/))) return { n: +m[1] }; return null; }
 /* 한 학생의 글이 옆 칸이나 다른 열의 아랫줄로 나뉜 표를 한 칸으로 모음 */
-const done = t => /[.!?。)"'”’]\s*$/.test(t), NOISE = /^(희망분야|동아리명|과목명?|교과|학교|학년|담당|지도교사|사용자명|출력|인쇄|발행|페이지|쪽|비고|합계)|^\d{4}[.\-\/년]|^[\d.,%\/\s:-]+$|고등학교$|[1-3]학년\d{1,2}반/;
+/* 문장이 끝난 자리: 한글 뒤의 마침표. '2026.'이나 '…인가?'는 아직 이어지는 글 */
+const done = t => /[가-힣)]\.["'”’)]*\s*$|["'”’]\.\s*$/.test(t), NZ = /^(희망분야|동아리명|과목명?|교과|학교|학년|담당|지도교사|사용자명|출력|인쇄|발행|페이지|쪽|비고|합계)|^\d{4}[.\-\/년]|^[\d.,%\/\s:-]+$|고등학교$|[1-3]학년\d{1,2}반/, TITLE = /^[<〈《\[【(].*[>〉》\]】)]$|조회된데이터|^개인별세부능력|^(창의적)?체험활동(상황)?$|^교과학습발달상황$|^세부능력(및특기사항)?$|^행동특성및종합의견$|^(동아리활동|자율활동|진로활동)?학생부자료$|^(교양|보통|전문)교과$/, NOISE = { test: v => v.length < 25 && NZ.test(v) || v.length < 45 && TITLE.test(v) };
 function gather(sh) {
   const R = sh.rows, h = headOf(R); if (h.i < 0 || h.num === undefined) return sh; const line = [h.i, h.i - 1, h.i + 1].find(i => R[i] && R[i].some(x => noteOf(N(x)) && !/^(자율|진로|동아리)/.test(N(x)))); if (line === undefined) return sh;
   const tcs = R[line].map((x, c) => noteOf(N(x)) && !/^(자율|진로|동아리)/.test(N(x)) ? c : -1).filter(c => c >= 0); if (tcs.length !== 1) return sh;
@@ -1217,7 +1218,7 @@ function gather(sh) {
   for (let i = s0; i < out.length; i++) { const r = out[i]; if (isH(r)) continue; const no = N(r[h.num]);
     if (S(r[tc]).trim()) for (const c of has) if (S(r[c]).trim() && !NOISE.test(N(r[c]))) { r[tc] = S(r[tc]) + S(r[c]); r[c] = null; }
     if (NO.test(no) || S(r[tc]).trim()) { if (S(r[tc]).trim()) cur = r[tc]; else if (NO.test(no)) cur = null; continue; }
-    const fill = r.map((x, c) => N(x) ? c : -1).filter(c => c >= 0); if (cur != null && fill.length === 1 && !done(cur) && /[가-힣]/.test(S(r[fill[0]])) && !NOISE.test(N(r[fill[0]])) && !noteOf(N(r[fill[0]]))) { const c = fill[0]; r[tc] = r[c]; r[c] = null; cur = r[tc]; } }
+    const fill = r.map((x, c) => N(x) ? c : -1).filter(c => c >= 0); if (cur != null && fill.length === 1 && (!done(cur) || N(r[fill[0]]).length > 11) && /[가-힣]/.test(S(r[fill[0]])) && !NOISE.test(N(r[fill[0]])) && !noteOf(N(r[fill[0]]))) { const c = fill[0]; r[tc] = r[c]; r[c] = null; cur = r[tc]; } }
   return { ...sh, rows: out };
 }
 /* 쪽 번호 줄을 빼고, 앞 쪽의 글이 이어지는 시트는 앞 시트에 붙임 */
@@ -1249,6 +1250,7 @@ function records(list, fileName) {
       let pn = '', pt = '', pc = 0, pu = 0; if (h.num !== undefined) R.forEach((r, i) => { if (i <= h.i) return; const a = N(r[h.num]), t = S(r[c]).trim(); if (!a || !t) return; if (a === pn) { pc++; if (!done(pt)) pu++; } pn = a; pt = t; }); const rep = pc > 0 && pu >= pc * .3;
       R.forEach((r, i) => {
         if (i <= h.i && h.i >= 0) return; const v = key => h[key] === undefined ? '' : N(r[h[key]]), t = S(r[c]).trim(); if (v('num') && NUM.test(v('num')) || noteOf(N(t)) && t.length < 20) return;
+        if (!t && r.filter(x => N(x)).length < 3 && r.some(x => /[1-3]학년\d{1,2}반|^\d{4}학년도|교사명/.test(N(x)))) return;
         const part = ['subj', 'club', 'area'].some(k => v(k) && keep[k] !== undefined && N(keep[k]) !== v(k)); for (const key of ['subj', 'club', 'area', 'sem', 'gr', 'bn', 'hour']) if (v(key)) keep[key] = key === 'subj' || key === 'club' ? S(r[h[key]]).trim() : v(key);
         const p = v('num') ? person(v('num')) : part && cur ? { n: cur.num } : null; if (!t && !(p && h.i >= 0 && texted.includes(c))) return; if (h.num !== undefined && v('num') && !p && t.length <= min) return;
         if (h.num !== undefined && !v('num') && cur && t && !part) { glue(cur, r[c]); return; }
@@ -1530,7 +1532,7 @@ function put1(fs) {
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
 const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
 /* 프로그램이 바뀌면 전에 읽어 둔 글은 쓰지 않음 */
-const BUILD = 'e6c3729fe5', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
+const BUILD = 'e562a35258', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
   load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (o.v !== BUILD) { this.clear(); setTimeout(() => toast('프로그램이 새로 바뀌었습니다. 엑셀을 다시 넣어 주세요.'), 400); return []; } if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
 function show(work) {
