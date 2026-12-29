@@ -824,7 +824,7 @@ pairs({
   '나렬': '나열', '배렬': '배열', '분렬': '분열', '진렬': '진열',
   '컨텐츠': '콘텐츠', '메세지': '메시지', '(리더|멤버|파트너|인턴|스폰서)쉽': '$1십', '워크샵': '워크숍', '프리젠테이션': '프레젠테이션', '악세사리': '액세서리', '앙케이트': '앙케트', '심포지움': '심포지엄', '시물레이션|씨뮬레이션': '시뮬레이션', '플[랭랜]카드': '플래카드', '데이타': '데이터', '디지탈': '디지털', '스케쥴': '스케줄', '케릭터': '캐릭터', '팜플렛': '팸플릿', '네비게이션': '내비게이션', '타겟': '타깃', '라이센스': '라이선스', '레포트': '보고서, 리포트', '미스테리': '미스터리', '컨셉': '콘셉트', '컨퍼런스': '콘퍼런스', '[매메][커카]니[즘슴](?<!메커니즘)': '메커니즘', '알콜': '알코올', '타블렛|테블릿': '태블릿', '비쥬얼': '비주얼', '팀웍': '팀워크', '네트웍(?!크)': '네트워크', '넌센스': '난센스', '카톨릭': '가톨릭', '악셀레': '액셀러', '아이덴터티': '아이덴티티', '커뮤니케이숀': '커뮤니케이션', '어플(?!리)': '앱, 애플리케이션',
   '(?<![가-힣])구지(?= )': '굳이', '않하': '안 하', '않되': '안 되', '않된': '안 된', '(?<![가-힣])들어나(?=[는지며고 ]|게)': '드러나', '(?<![가-힣])들어남(?=[ .])': '드러남', '(?<![가-힣])들어내(?=[는며고 ]|었)': '드러내', '(?<![가-힣])들어냄': '드러냄', '가르키': '가리키, 가르치', '바꼈': '바뀌었', '치뤄': '치러', '치루': '치르', '담궈': '담가', '잠궈': '잠가', '띄어난|띄어나': '뛰어난', '받아드리|받아드려|받아드림': '받아들이', '뒤쳐지|뒤쳐진': '뒤처지', '추스리': '추스르', '서슴치': '서슴지', '삼가하': '삼가', '익숙치': '익숙지', '생각치': '생각지', '넉넉치': '넉넉지', '무릎쓰': '무릅쓰', '눈쌀': '눈살', '북돋아주': '북돋아 주', '어줍잖': '어쭙잖', '널부러': '널브러', '내노라': '내로라', '유래없': '유례없', '유래 없': '유례없',
-  '(학생|회장|반장|부장|부원|도우미|리더|조장|팀장|일원|구성원|발표자|진행자|사회자|교사|시민)(으)?로써': '$1$2로서 (자격은 ‘로서’)', '(함|됨)으로서': '$1으로써 (수단은 ‘로써’)',
+  '(학생|회장|반장|부장|부원|도우미|리더|조장|팀장|일원|구성원|발표자|진행자|사회자|교사|시민)(으)?로써': '$1$2로서 (자격은 ‘로서’)', '(함|됨|시킴)으로서': '$1으로써 (수단은 ‘로써’)', '디지인': '디자인', '건전기(?=[ ,.와를의로]|$)': '건전지',
   '(보여|잊혀|쓰여|나뉘어|불려)(진|짐|졌|지[는며고])': '‘보임, 잊힘, 쓰임, 나뉨’처럼 짧은 피동으로', '되어[지진짐졌]': '‘됨, 되는, 된’', '불리우|불리운': '불리, 불린',
   '매(일|주|달|번|년)마다': '매$1 또는 ‘마다’ 하나만', '과반수 이상': '과반수',
 });
@@ -1532,7 +1532,7 @@ function put1(fs) {
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
 const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
 /* 프로그램이 바뀌면 전에 읽어 둔 글은 쓰지 않음 */
-const BUILD = 'e562a35258', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
+const BUILD = '5cf658206b', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
   load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (o.v !== BUILD) { this.clear(); setTimeout(() => toast('프로그램이 새로 바뀌었습니다. 엑셀을 다시 넣어 주세요.'), 400); return []; } if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
 function show(work) {
@@ -1871,7 +1871,7 @@ $('out').onclick = e => {
     side(); body(); return;
   }
   const el = e.target.closest('mark,.note .t'); if (!el) return;
-  const h = el.dataset.h || el.closest('.note').dataset.h, rec = el.closest('.rec'); document.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
+  const h = el.dataset.h || el.closest('.note')?.dataset.h, rec = el.closest('.rec'); if (!h || !rec) return; document.querySelectorAll('.on').forEach(x => x.classList.remove('on'));
   rec.querySelectorAll(`[data-h="${h}"]`).forEach(x => x.classList.add('on'));
   const other = rec.querySelector(el.matches('mark') ? `.note[data-h="${h}"]` : `mark[data-h="${h}"]`); if (other) other.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 };
