@@ -237,6 +237,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 .sk{display:inline-block;border-radius:99px;padding:2px 11px;font-size:14px;font-weight:700;background:#e3edf5;color:#27506f}.sk.ok{background:#d8efe2;color:#14573a}.sk.ing{background:#ffedbf;color:#6b4a00}.sum{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:12px;padding:10px 14px}.same{border:1.5px solid var(--frost);border-radius:16px;padding:12px 16px;margin-bottom:14px}.same h4{margin:0 0 6px;color:var(--pine)}.fxs .sk,.note .sk{justify-self:start;margin-top:5px}
 .pre:not([hidden]){display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between}.pre h2{margin-bottom:4px!important}.pre p{font-size:17px}.pre>div{flex:1 1 380px}
 .fld{font:inherit;width:100%;margin-top:6px;border:1.5px solid #b9ccc8;border-radius:10px;padding:9px 12px;background:#fff}
+.rec.home .sw.no{background:#f1f5f4}.grp.all>.note1{margin:12px 0}
 .roles{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;border:1.5px solid #cfdedb;border-radius:22px;padding:8px}.roles button{border:0;background:none;border-radius:15px;padding:13px 16px;color:#26362f}.roles b{display:block;font-size:20px}.roles small{font-size:15.5px}.roles button[aria-selected=true]{background:var(--pine);color:#fff}
 .reqs{grid-column:1/-1}.lead{font-size:18px;margin-bottom:18px}.grs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}.grs .btn{font-size:19px;padding:12px 32px;color:#fff}.ok3 span{background:#fff3cd;color:#5c4200}
 .help{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:#eaf4fb;border-color:#bcd6e8}.help h2{margin-bottom:4px!important}.help p{font-size:17px}.hb{display:flex;flex-wrap:wrap;gap:8px}.hb .btn[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
@@ -285,7 +286,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
   <p class="tip">열과 행의 위치는 파일마다 다르니 <b>적힌 글자를 보고</b> 지우세요. 검토가 끝나면 내려받은 엑셀도 지워 주세요.</p>
  </section>
  <section class="how ask" data-for="check"><h2>담임 선생님이 직접 고칠 때</h2>
-  <ol><li><b>담임이 고칠 것</b>을 누릅니다. 자율, 진로, 행발만 모입니다.</li><li>자동으로 고친 곳을 확인합니다.</li><li><b>고친 엑셀 내려받기</b>를 누르거나 문안을 복사해 나이스에 붙여넣습니다.</li></ol></section>
+  <ol><li><b>담임이 고칠 것</b>을 누릅니다. 자율, 진로, 행발만 모입니다.</li><li>고칠 말 제안을 보고 맞는 것만 체크합니다.</li><li><b>고친 엑셀 받기</b>를 누르거나 문안을 복사해 나이스에 붙여넣습니다.</li></ol></section>
  <section class="how ask" data-for="check"><h2>담당 선생님께 요청할 때</h2>
   <ol><li><b>영역별로 모아 보기</b>를 누릅니다.</li><li>고칠 필요가 없는 것은 <b>문제없음</b>으로 뺍니다.</li><li><b>메신저로 보내기</b> 또는 <b>구글 시트에 모으기</b>를 고릅니다.</li></ol><p class="now"><a class="btn" data-gr="현황" target="_blank" rel="noopener noreferrer">우리 반 진행 상황 보기</a><small>학교 구글 계정으로 열립니다</small></p></section>
  <section class="how reqs" data-for="req" hidden><h2>우리 과목 수정 요청 확인하기</h2>
@@ -319,7 +320,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 <dialog id="dHelp"><div class="dlg"><h2>검사 기준</h2>
  <div><h3><span class="dot r"></span>수정 필요</h3><p>기재요령이 금지한 말이나 형식입니다. 대회·수상, 공인어학시험, 모의고사, 대학·기관·상호 이름, 방과후학교, 글자 수 초과, 빈칸, 똑같은 문안 등을 찾습니다.</p></div>
  <div><h3><span class="dot y"></span>확인 필요</h3><p>문맥에 따라 괜찮을 수도 있는 말입니다. 한글 프로그램의 굽은 따옴표(‘ ’), 영문 약어, 대체 표현 예시, 부모 직업 암시, 같은 문장, 자율과 진로에 겹친 활동 등을 표시합니다.</p></div>
- <div><h3><span class="dot b"></span>다듬기</h3><p>자주 틀리는 맞춤법, 띄어쓰기, 문장부호입니다. 정해 둔 규칙으로만 찾으므로 모든 오류를 잡지는 못합니다. 가운뎃점(·)도 여기에 들어가며, 자동 고침은 쉼표로 바꿉니다.</p></div>
+ <div><h3><span class="dot b"></span>다듬기</h3><p>자주 틀리는 맞춤법, 띄어쓰기, 문장부호입니다. 정해 둔 규칙으로만 찾으므로 모든 오류를 잡지는 못합니다. 가운뎃점(·)도 여기에 들어가며, 고칠 말로 쉼표를 제안합니다.</p></div>
  <div><h3>글자 수</h3><p>한글 3바이트, 영문·숫자·빈칸·줄바꿈 1바이트로 셉니다. 자율·동아리·진로·과세특은 1,500바이트, 행발은 900바이트입니다. 1·2학년 공통과목은 1·2를 합쳐 1,500바이트입니다. 동아리 이름과 시간은 나이스가 자동으로 붙이므로 뺍니다. 엑셀에는 줄바꿈이 나타나지 않으므로, ‘함.학급’처럼 마침표 뒤가 바로 붙은 자리를 문단이 바뀐 곳으로 보고 1바이트씩 더합니다. 이런 자리는 띄어쓰기 오류로 표시하지 않고 문단을 나눠 보여 줍니다.</p></div>
  <div><h3>선생님이 직접 보셔야 하는 것</h3><ul><li>활동이 사실인지, 과장하지 않았는지</li><li>학교교육계획에 있거나 학교장이 승인한 활동인지</li><li>강사 이름, 행사명이 계획서와 같은지</li><li>학생이 쓴 글이나 AI가 만든 글을 그대로 옮기지 않았는지</li></ul></div>
  <div class="end"><button class="btn main" data-close>닫기</button></div></div></dialog>
@@ -340,7 +341,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
  <div class="end"><button class="btn" data-close>닫기</button></div></div></dialog>
 <dialog id="dSend"><div class="dlg"><h2 id="seT"></h2><p>넣지 않을 것은 체크를 끄세요. 고칠 말만 들어가고 활동 내용은 들어가지 않습니다. <button class="lnk" id="seAll">모두 고르기·끄기</button></p><div id="seC"></div><div id="seL"></div><p class="err1" id="seE" role="alert"></p>
  <div class="end"><button class="btn" data-close>취소</button><button class="btn main" id="seGo"></button></div></div></dialog>
-<dialog id="dDl"><div class="dlg"><h2>고친 엑셀을 내려받을까요?</h2><p><b id="dlN"></b></p><p>자동 고침은 틀릴 수 있습니다. <b>색으로 표시된 곳을 확인한 뒤</b> 나이스에 붙여넣어 주세요. 금지어와 글자 수는 자동으로 고치지 않습니다.</p><div class="end"><button class="btn" data-close>더 확인하기</button><button class="btn main" id="dlGo">확인했어요, 내려받기</button></div></div></dialog>
+<dialog id="dDl"><div class="dlg"><h2>고친 엑셀을 내려받을까요?</h2><p><b id="dlN"></b></p><p><b>색으로 표시된 곳을 확인한 뒤</b> 나이스에 붙여넣어 주세요. 고르지 않은 제안은 원문 그대로이고(나이스 엑셀에서 붙어 나온 문단만 다시 나눔), 엑셀의 ‘직접 확인할 것’ 칸에 적힙니다.</p><div class="end"><button class="btn" data-close>더 확인하기</button><button class="btn main" id="dlGo">확인했어요, 내려받기</button></div></div></dialog>
 <dialog id="dSch"><div class="dlg"><h2>우리 학교용으로 바꾸기</h2><p>한 분만 하시면 됩니다. 다른 선생님들은 만들어진 주소로 들어오기만 하면 됩니다.</p>
  <div><h3><label for="scN">1. 학교 이름</label></h3><input id="scN" class="fld" maxlength="30" placeholder="예: 가상고등학교" autocomplete="off"></div>
  <div><h3>2. 구글 시트 연결 (선택)</h3><p id="scS"></p><button class="btn" id="scSheet">구글 시트 연결하기</button><p>연결하지 않아도 검사와 메신저로 보내기는 됩니다. 연결하면 수정 요청을 학년별로 한곳에 모을 수 있습니다.</p></div>
@@ -1350,15 +1351,16 @@ function auto(x, t) {
   if (/^(치루|추스리)$/.test(w) && /[어었]/.test(nx)) return null;
   return fix === w ? null : fix;
 }
-/* hidden: 문제없음으로 넘긴 지적, off: 끈 고침 */
-function build(r, hidden, off) {
+/* hidden: 이미 처리한 지적, on: 선생님이 고른 고침. 고르지 않은 것은 원문 그대로 두고 자리만 표시 */
+function build(r, hidden, pick) {
   const t = r.text, ed = [], man = [];
-  for (const x of r.finds) { if (hidden(x)) continue; const to = auto(x, t); if (to == null || to === t.slice(x.s, x.e)) man.push(x); else ed.push({ x, s: x.s, e: x.e, to, on: !off(x) }); }
+  for (const x of r.finds) { if (hidden(x)) continue; const to = auto(x, t); if (to == null || to === t.slice(x.s, x.e)) man.push(x); else ed.push({ x, s: x.s, e: x.e, to, on: pick(x) }); }
   ed.sort((a, b) => a.s - b.s || b.e - a.e); let end = -1; for (const o of ed) if (o.on) { if (o.s < end) { o.on = false; o.clash = true; } else end = o.e; }
-  const cut = ed.filter(o => o.on), br = r.paras.filter(p => !cut.some(o => o.s < p && p < o.e)), seg = []; let i = 0;
+  const act = ed.filter(o => o.on), cut = [...act]; for (const x of [...ed.filter(o => !o.on).map(o => o.x), ...man].sort((a, b) => (a.e - a.s) - (b.e - b.s))) if (x.e > x.s && !cut.some(o => o.s < x.e && x.s < o.e) && !r.paras.some(p => x.s < p && p < x.e)) cut.push({ s: x.s, e: x.e, x, hint: true }); cut.sort((a, b) => a.s - b.s);
+  const br = r.paras.filter(p => !cut.some(o => o.s < p && p < o.e)), seg = []; let i = 0;
   const plain = to => { let a = i; for (const p of br) if (p > a && p <= to && p > i) { seg.push({ t: t.slice(a, p) }, { t: '\n' }); a = p; } if (to > a) seg.push({ t: t.slice(a, to) }); i = to; };
-  for (const o of cut) { plain(o.s); seg.push({ was: t.slice(o.s, o.e), t: o.to, x: o.x }); i = o.e; } plain(t.length);
-  return { seg, text: seg.map(s => s.t).join(''), edits: ed, manual: man, n: cut.length };
+  for (const o of cut) { plain(o.s); if (o.hint) seg.push({ t: t.slice(o.s, o.e), hint: o.x }); else seg.push({ was: t.slice(o.s, o.e), t: o.to, x: o.x }); i = o.e; } plain(t.length);
+  return { seg, text: seg.map(s => s.t).join(''), edits: ed, manual: man, n: act.length };
 }
 return { auto, build };
 })();
@@ -1398,7 +1400,7 @@ const LV = { r: '수정 필요', y: '확인 필요', b: '다듬기' }, RK = { r:
 const PRE = OPEN ? 'sgbo-' : 'sgbu-', store = { get(k, d) { try { return JSON.parse(localStorage.getItem(PRE + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(PRE + k, JSON.stringify(v)); } catch {} } };
 /* 2026학년도 창체 활동표의 명칭 */
 const PLAN0 = [];
-let plan = store.get('plan', {}), mend = { off: {}, txt: {} };
+let plan = store.get('plan', {}), mend = { on: {}, txt: {} };
 let files = [], data = { list: [], notices: [] }, done = store.get('done', {}), skip = store.get('skip', {}), opt = { words: store.get('words', []), style: store.get('style', false) };
 /* 교육과정 편제표: 과목 → [학년, 학기] */
 const COURSE = {};
@@ -1481,7 +1483,7 @@ function put1(fs) {
 }
 /* 넣은 문안을 이 탭에만 보관: 뒤로가기, 새로 고침을 해도 남고 탭을 닫거나 지우면 사라짐 */
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
-const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { off: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { off: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
+const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
 const HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
   load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
@@ -1518,11 +1520,12 @@ function run() {
 }
 /* 걸러 보기: except에 적은 조건은 빼고 계산 */
 const okF = (x, ex) => (ex === 'lv' || f.lv.has(x.lv)) && (ex === 'cat' || !f.cat || x.cat === f.cat) && (!f.term || x.tkey === f.term) && (f.state === 'all' || !st(x));
-const okR = (r, ex) => (!f.cls || r.cls === f.cls) && (ex === 'num' || !f.num || r.num === f.num) && (ex === 'place' || !f.place || r.place === f.place) && (!f.q || r.text.includes(f.q));
+const okR = (r, ex) => (f.view !== 'home' || scope === 'all' || HOMEA(r)) && (!f.cls || r.cls === f.cls) && (ex === 'num' || !f.num || r.num === f.num) && (ex === 'place' || !f.place || r.place === f.place) && (!f.q || r.text.includes(f.q));
 const pick = (r, ex) => r.finds.filter(x => okF(x, ex));
 
 function draw() { shown = 25; side(); body(); }
 function side() {
+  $('state').hidden = f.view === 'home';
   document.querySelectorAll('#view button').forEach(b => b.setAttribute('aria-pressed', b.dataset.w === f.view));
   const worst = {}, pl = new Map(), ct = new Map(), lv = { r: new Set(), y: new Set(), b: new Set() }, ns = new Set();
   for (const r of data.list) {
@@ -1581,29 +1584,31 @@ const cn = xs => new Set(xs.map(o => o.x.gk)).size;
 const cntBy = xs => Object.keys(LV).filter(k => xs.some(o => o.x.lv === k)).map(k => `<span class="chip ${k}">${LV[k]} ${cn(xs.filter(o => o.x.lv === k))}</span>`).join(' ');
 /* ---------- 담임이 고칠 것 ---------- */
 const HOMEA = r => /^(자율|진로활동|행동)/.test(r.area); let scope = store.get('scope', 'home');
-const mendOf = r => { const b = Mend.build(r, x => ['ok', 'skip'].includes(st(x)), x => mend.off[x.hash]), own = mend.txt[r.key]; if (own != null) { b.own = true; b.auto = b.text; b.text = own; } b.bytes = Engine.bytes(Engine.bodyOf({ area: r.area, text: b.text })); return b; };
+const mendOf = r => { const b = Mend.build(r, x => !!st(x) && !mend.on[x.hash], x => !!mend.on[x.hash]), own = mend.txt[r.key]; if (own != null) { b.own = true; b.auto = b.text; b.text = own; } b.bytes = Engine.bytes(Engine.bodyOf({ area: r.area, text: b.text })); return b; };
 const homeAll = () => data.list.filter(r => (scope === 'all' || HOMEA(r)) && (!f.cls || r.cls === f.cls));
-const homeRows = () => homeAll().filter(r => okR(r)).map(r => ({ r, m: mendOf(r) })).map(o => ({ ...o, man: o.m.manual.filter(x => f.lv.has(x.lv)) })).filter(o => o.m.own || o.m.edits.length || o.man.length).sort((a, b) => GO(a.r) - GO(b.r) || a.r.cls.localeCompare(b.r.cls, 'ko', { numeric: true }) || a.r.place.localeCompare(b.r.place, 'ko') || a.r.num - b.r.num);
+const homeRows = () => homeAll().filter(r => okR(r)).map(r => ({ r, m: mendOf(r) })).map(o => ({ ...o, man: o.m.manual.filter(x => okF(x, 'state')), sug: o.m.edits.filter(e => e.on || okF(e.x, 'state')) })).filter(o => o.m.own || o.sug.length || o.man.length).sort((a, b) => GO(a.r) - GO(b.r) || a.r.cls.localeCompare(b.r.cls, 'ko', { numeric: true }) || a.r.place.localeCompare(b.r.place, 'ko') || a.r.num - b.r.num);
+const swap0 = o => `${o.x.term || '빈칸'} → ${o.to.trim() || '빈칸 정리'}`;
 const swap = o => `${esc(o.x.id === 'lead' ? '맨 앞 빈칸' : !o.x.term || /^빈칸/.test(o.x.term) ? o.x.term : o.x.e - o.x.s > 40 ? '…' : o.x.term)} → ${esc(o.to.trim() ? o.to : o.to ? '빈칸 1칸' : '삭제')}`;
-function homeCard({ r, m, man }) {
-  const over = m.bytes > r.limit, body1 = m.own ? `<textarea class="own" data-own="${esc(r.key)}" aria-label="${r.num}번 ${esc(r.place)} 직접 고치기">${esc(m.text)}</textarea>` : `<div class="txt">${m.seg.map(s => s.was != null ? `<del>${esc(s.was)}</del><ins>${esc(s.t)}</ins>` : s.t === '\n' ? '<span class="pbr"></span>' : esc(s.t)).join('')}</div>`;
-  return `<article class="rec home" data-key="${esc(r.key)}"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by ${over ? 'over' : ''}">${m.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트</span><span class="mm"><button class="btn" data-own1>${m.own ? '자동 고침으로 되돌리기' : '직접 고치기'}</button><button class="btn main" data-cpy>고친 문안 복사</button></span></div>${body1}<div class="notes">${m.own ? '<p class="nt">직접 고친 글입니다. 고친 내용은 바로 저장되고, 엑셀에도 이 글이 들어갑니다.</p>' : m.edits.length ? `<h4>자동으로 고친 곳</h4>${m.edits.map(o => `<label class="sw"><input type="checkbox" data-off="${o.x.hash}"${o.on ? ' checked' : ''}${o.clash ? ' disabled' : ''}><span><b>${swap(o)}</b><small>${esc(o.x.why)}</small></span></label>`).join('')}` : ''}${man.length ? `<h4>직접 보실 곳</h4><ul>${man.map(x => `<li class="note ${x.lv}"><span class="chip">${esc(x.cat)}</span><b class="t">${esc(x.term.length > 46 ? x.term.slice(0, 44) + '…' : x.term)}</b><span class="fx">${esc(x.fix)}</span><span class="why">${esc(x.why)}</span></li>`).join('')}</ul>` : ''}</div></article>`;
+function homeCard({ r, m, man, sug }) {
+  const over = m.bytes > r.limit, body1 = m.own ? `<textarea class="own" data-own="${esc(r.key)}" aria-label="${r.num}번 ${esc(r.place)} 직접 고치기">${esc(m.text)}</textarea>` : `<div class="txt">${m.seg.map(s => s.was != null ? `<del>${esc(s.was)}</del><ins>${esc(s.t)}</ins>` : s.t === '\n' ? '<span class="pbr"></span>' : s.hint && f.lv.has(s.hint.lv) ? `<mark class="${s.hint.lv}">${esc(s.t).replace(/ /g, '&nbsp;')}</mark>` : esc(s.t)).join('')}</div>`;
+  return `<article class="rec home" data-key="${esc(r.key)}"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by ${over ? 'over' : ''}">${m.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트</span><span class="mm"><button class="btn" data-own1>${m.own ? '제안 고르기로 되돌리기' : '직접 고치기'}</button><button class="btn main" data-cpy>고친 문안 복사</button></span></div>${body1}<div class="notes">${m.own ? '<p class="nt">직접 고친 글입니다. 고친 내용은 바로 저장되고, 엑셀에도 이 글이 들어갑니다.</p>' : sug.length ? `<h4>고칠 말 제안 <button class="lnk" data-pick1>${sug.every(o => o.on || o.clash) ? '모두 풀기' : '이 문안 모두 고르기'}</button></h4>${sug.map(o => `<label class="sw${o.on ? '' : ' no'}"><input type="checkbox" data-on="${o.x.hash}"${o.on ? ' checked' : ''}><span><b>${swap(o)}</b><small>${o.clash ? '바로 옆의 다른 고침과 겹쳐 함께 고칠 수 없습니다.' : esc(o.x.why)}</small></span></label>`).join('')}` : ''}${man.length ? `<h4>직접 보실 곳</h4><ul>${man.map(x => `<li class="note ${x.lv}"><span class="chip">${esc(x.cat)}</span><b class="t">${esc(x.term.length > 46 ? x.term.slice(0, 44) + '…' : x.term)}</b><span class="fx">${esc(x.fix)}</span><span class="why">${esc(x.why)}</span></li>`).join('')}</ul>` : ''}</div></article>`;
 }
 function homeHtml() {
-  const rs = homeRows(), a = rs.reduce((n, o) => n + (o.m.own ? 0 : o.m.n), 0), b = rs.reduce((n, o) => n + o.man.length, 0), own = rs.filter(o => o.m.own).length;
+  const rs = homeRows(), sg = rs.flatMap(o => o.m.own ? [] : o.sug), a = cn(sg), on = sg.filter(o => o.on).length, b = cn(rs.flatMap(o => o.man.map(x => ({ x })))), etc = scope === 'all' ? 0 : cn(data.list.filter(r => !HOMEA(r) && (!f.cls || r.cls === f.cls)).flatMap(r => r.finds.filter(x => f.lv.has(x.lv) && !st(x)).map(x => ({ x })))), own = rs.filter(o => o.m.own).length;
   $('cnt').textContent = `문안 ${rs.length}건`;
-  return `<section class="grp all"><div class="gh"><h3>${esc(clsName())} ${scope === 'all' ? '모든 영역' : '자율·진로·행발'}</h3><span>자동으로 고친 곳 ${a}개, 직접 보실 곳 ${b}개${own ? `, 직접 고친 문안 ${own}건` : ''}</span></div>
+  return `<section class="grp all"><div class="gh"><h3>${esc(clsName())} ${scope === 'all' ? '모든 영역' : '자율·진로·행발'}</h3><span>고칠 말 제안 ${a}개, 직접 보실 곳 ${b}개${own ? `, 직접 고친 문안 ${own}건` : ''}</span></div>
   <div class="two" role="group" aria-label="고칠 영역"><button data-scope="home" aria-pressed="${scope === 'home'}">담임 영역만</button><button data-scope="all" aria-pressed="${scope === 'all'}">동아리와 과세특까지</button></div>
-  <p class="acts"><button class="btn main" data-xls>고친 엑셀 내려받기</button> <button class="btn" data-todo>고칠 목록 복사</button></p>
-  <p>맞춤법, 띄어쓰기, 따옴표, 활동 명칭처럼 답이 하나인 것만 자동으로 고칩니다. <b>금지어나 글자 수 초과는 직접 고쳐 주세요.</b> 나이스에는 저절로 들어가지 않으니 확인한 뒤 붙여넣으세요.</p></section>` + (rs.length ? rs.slice(0, shown).map(homeCard).join('') + (rs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${rs.length - shown}건 남음)</button>` : '') : '<div class="empty"><b>고칠 것이 없습니다.</b></div>');
+  ${etc ? `<p class="note1">동아리와 과세특에 <b>${etc}개</b>가 더 있습니다. 담당 선생님께 요청할 것이라 여기서는 뺐습니다. <button class="lnk" data-scope="all">함께 보기</button></p>` : ''}
+  <p class="acts"><button class="btn" data-pickall${a ? '' : ' disabled'}>${sg.length && sg.every(o => o.on || o.clash) ? '고른 것 모두 풀기' : '제안 모두 고르기'}</button> <button class="btn main" data-xls>고른 대로 고친 엑셀 받기${on ? ` (${on}곳)` : ''}</button> <button class="btn" data-todo>고칠 목록 복사</button></p>
+  <p><b>저절로 고치지 않습니다.</b> 제안을 보고 맞는 것만 체크하면 그 부분만 바뀝니다. 금지어나 글자 수 초과는 ‘직접 고치기’로 고쳐 주세요. 나이스에는 저절로 들어가지 않으니 확인한 뒤 붙여넣으세요.</p></section>` + (rs.length ? rs.slice(0, shown).map(homeCard).join('') + (rs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${rs.length - shown}건 남음)</button>` : '') : '<div class="empty"><b>고칠 것이 없습니다.</b></div>');
 }
-const homeTodo = () => homeRows().map(({ r, m, man }) => [`${r.num}번 ${r.place}${f.cls || $('cls').hidden ? '' : ' ' + r.cls}`, ...(m.own ? ['- 직접 고침'] : m.edits.filter(o => o.on).map(o => `- ${o.x.term || '빈칸'} → ${o.to.trim() || '빈칸 정리'}`)), ...man.map(x => `- [직접 확인] ${x.term.length > 40 ? x.term.slice(0, 38) + '…' : x.term} (${x.fix})`)].join('\n')).join('\n\n');
+const homeTodo = () => homeRows().map(({ r, m, man, sug }) => [`${r.num}번 ${r.place}${f.cls || $('cls').hidden ? '' : ' ' + r.cls}`, ...(m.own ? ['- 직접 고침'] : sug.map(o => `- ${o.x.term || '빈칸'} → ${o.to.trim() || '빈칸 정리'}`)), ...man.map(x => `- [직접 확인] ${x.term.length > 40 ? x.term.slice(0, 38) + '…' : x.term} (${x.fix})`)].join('\n')).join('\n\n');
 function homeXls() {
   const all = homeAll().map(r => ({ r, m: mendOf(r) })), log = [], T = r => /^자율/.test(r.area) ? '자율·자치활동' : r.area === '진로활동' ? '진로활동' : /^행동/.test(r.area) ? '행발' : r.area === '동아리활동' ? '동아리활동' : '과세특', by = new Map();
   for (const o of all) { const k = T(o.r); if (!by.has(k)) by.set(k, []); by.get(k).push(o); }
   const names = ['자율·자치활동', '진로활동', '행발', '동아리활동', '과세특'].filter(k => by.has(k));
   const sheets = names.map(k => { const sub = k === '과세특'; return { name: k, head: ['반', '번호', ...(sub ? ['과목', '학기'] : []), '고친 문안', '바이트', '바꾼 곳', '직접 확인할 것', '원래 문안'], width: [12, 7, ...(sub ? [16, 8] : []), 80, 9, 34, 36, 60], center: sub ? [0, 1, 2, 3, 5] : [0, 1, 3],
-    rows: by.get(k).map(({ r, m }) => { const ch = m.own ? (m.text !== r.text ? ['직접 고침'] : []) : m.edits.filter(o => o.on).map(o => `${o.x.term || '빈칸'} → ${o.to.trim() || (o.to ? '빈칸 1칸' : '삭제')}`), man = m.manual.filter(x => x.lv !== 'y').map(x => `${x.term.length > 30 ? x.term.slice(0, 28) + '…' : x.term}: ${x.fix}`); if (m.bytes > r.limit) man.unshift(`한도 ${r.limit}바이트를 ${m.bytes - r.limit}바이트 넘음`);
+    rows: by.get(k).map(({ r, m }) => { const ch = m.own ? (m.text !== r.text ? ['직접 고침'] : []) : m.edits.filter(o => o.on).map(o => `${o.x.term || '빈칸'} → ${o.to.trim() || (o.to ? '빈칸 1칸' : '삭제')}`), man = m.manual.filter(x => x.lv !== 'y').map(x => `${x.term.length > 30 ? x.term.slice(0, 28) + '…' : x.term}: ${x.fix}`); if (!m.own) man.unshift(...m.edits.filter(o => !o.on).map(o => `고르지 않은 제안: ${swap0(o)}`)); if (m.bytes > r.limit) man.unshift(`한도 ${r.limit}바이트를 ${m.bytes - r.limit}바이트 넘음`);
       if (!m.own) m.edits.filter(o => o.on).forEach(o => log.push({ v: [r.cls, r.num, r.place, o.x.cat, o.x.term || '빈칸', o.to.trim() ? o.to : o.to ? '빈칸 1칸' : '삭제', o.x.why] })); else if (ch.length) log.push({ v: [r.cls, r.num, r.place, '직접 고침', '', '', '선생님이 직접 고친 문안'] });
       return { mark: ch.length > 0, v: [r.cls, r.num, ...(sub ? [r.subj, r.sem ? r.sem + '학기' : ''] : []), m.own ? m.text : m.seg.map(s => ({ t: s.t, on: s.was != null })), m.bytes, ch.join('\n'), man.join('\n'), r.text] }; }) }; });
   if (!sheets.length) return toast('내려받을 문안이 없습니다.');
@@ -1611,12 +1616,15 @@ function homeXls() {
   const u = URL.createObjectURL(new Blob([Uint8Array.from(Xout.make(sheets))], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })), a = document.createElement('a'); a.href = u; a.download = `생기부_고친문안_${clsName().replace(/\s+/g, '_')}_${day()}.xlsx`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9e3);
   toast(`바꾼 곳 ${log.length}개를 반영한 엑셀을 만들었습니다.`);
 }
+function pickAll(a) { const off = a.every(o => o.on || o.clash); a.forEach(o => off ? delete mend.on[o.x.hash] : mend.on[o.x.hash] = 1); hold.save(); draw(); toast(off ? '모두 풀었습니다. 원문 그대로입니다.' : '제안대로 고치도록 골랐습니다. 색으로 표시된 곳을 확인해 주세요.'); }
 function homeClick(e) {
   const t = e.target, art = t.closest('[data-key]'), r = art && data.list.find(x => x.key === art.dataset.key);
-  if (t.closest('[data-scope]')) { scope = t.closest('[data-scope]').dataset.scope; store.set('scope', scope); shown = 25; body(); return true; }
-  if (t.closest('[data-xls]')) { const n = homeAll().reduce((a, r) => { const m = mendOf(r); return a + (m.own ? 1 : m.n); }, 0); $('dlN').textContent = `자동으로 고친 곳을 포함해 ${n}곳이 바뀝니다.`; $('dDl').showModal(); return true; }
+  if (t.closest('[data-scope]')) { scope = t.closest('[data-scope]').dataset.scope; store.set('scope', scope); draw(); return true; }
+  if (t.closest('[data-pickall]')) { pickAll(homeRows().flatMap(o => o.m.own ? [] : o.sug)); return true; }
+  if (t.closest('[data-xls]')) { const n = homeAll().reduce((a, r) => { const m = mendOf(r); return a + (m.own ? 1 : m.n); }, 0); if (!n) { toast('아직 고른 것이 없습니다. 맞는 제안에 체크하거나 직접 고친 뒤 눌러 주세요.'); return true; } $('dlN').textContent = `선생님이 고른 ${n}곳만 바뀝니다.`; $('dDl').showModal(); return true; }
   if (t.closest('[data-todo]')) { copy(homeTodo(), '고칠 목록을 복사했습니다.'); return true; }
   if (!r) return false;
+  if (t.closest('[data-pick1]')) { pickAll(homeRows().find(o => o.r === r).sug); return true; }
   if (t.closest('[data-cpy]')) { copy(mendOf(r).text, `${r.num}번 고친 문안을 복사했습니다. 나이스에 붙여넣으세요.`); return true; }
   if (t.closest('[data-own1]')) { if (mend.txt[r.key] != null) delete mend.txt[r.key]; else mend.txt[r.key] = mendOf(r).text; hold.save(); body(); const el = $('out').querySelector(`[data-key="${CSS.escape(r.key)}"] textarea`); if (el) el.focus(); return true; }
   return false;
@@ -1784,7 +1792,7 @@ $('view').onclick = e => { const b = e.target.closest('button'); if (b) { setVie
 let qt; $('q').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { f.q = e.target.value.trim(); draw(); }, 200); };
 $('reset').onclick = () => { const c = f.cls, v = f.view; f = F0(); f.cls = c; setView(v); $('state').value = 'open'; $('q').value = ''; draw(); };
 const find = h => { for (const r of data.list) for (const x of r.finds) if (x.hash === h) return x; };
-$('out').addEventListener('change', e => { const h = e.target.dataset?.off; if (!h) return; if (e.target.checked) delete mend.off[h]; else mend.off[h] = 1; hold.save(); body(); });
+$('out').addEventListener('change', e => { const h = e.target.dataset?.on; if (!h) return; if (e.target.checked) mend.on[h] = 1; else delete mend.on[h]; hold.save(); body(); });
 $('out').addEventListener('input', e => { const k = e.target.dataset?.own; if (k == null) return; mend.txt[k] = e.target.value; hold.save(); const r = data.list.find(x => x.key === k), b = Engine.bytes(Engine.bodyOf({ area: r.area, text: e.target.value })), el = e.target.closest('.rec').querySelector('.by'); el.textContent = `${b.toLocaleString()} / ${r.limit.toLocaleString()}바이트`; el.classList.toggle('over', b > r.limit); });
 $('out').onclick = e => {
   if (e.target.id === 'more') { shown += 25; body(); return; }
@@ -1926,7 +1934,7 @@ $('bxL').onclick = async e => {
 $('dlGo').onclick = () => { $('dDl').close(); homeXls(); };
 /* 함께 쓰는 컴퓨터: 30분 동안 쓰지 않으면 넣은 문안을 지움 (직접 고친 글이 있으면 2시간) */
 let used = Date.now(); ['pointerdown', 'keydown', 'wheel'].forEach(k => addEventListener(k, () => { if (Date.now() - used < idleMax()) used = Date.now(); }, { passive: true, capture: true }));
-const idleMax = () => (Object.keys(mend.txt).length ? 120 : 30) * 6e4;
+const idleMax = () => (Object.keys(mend.txt).length || Object.keys(mend.on).length ? 120 : 30) * 6e4;
 const idle = () => { if (files.length && Date.now() - used >= idleMax()) { $('bNew').click(); toast('오래 쓰지 않아 넣은 문안을 지웠습니다.'); used = Date.now(); } }; setInterval(idle, 3e4); addEventListener('visibilitychange', () => { if (!document.hidden) idle(); });
 $('bSet').onclick = () => { $('words').value = opt.words.join('\n'); $('style').checked = opt.style; info(); $('dSet').showModal(); };
 $('wipe').onclick = () => { done = {}; skip = {}; sent = {}; store.set('sent', sent); store.set('done', done); store.set('skip', skip); info(); if (files.length) draw(); toast('처리 기록을 지웠습니다.'); };
