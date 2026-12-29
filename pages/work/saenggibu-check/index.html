@@ -1615,7 +1615,7 @@ function fillMsg() { $('msgT').textContent = `${gName(pv)} 수정 요청 글`; $
 let way = store.get('way', 'msg');
 /* ---------- 구글 시트 연결: 주소만 이 브라우저에 저장 ---------- */
 /* 우리 학교 공유 시트. 선생님이 따로 연결하지 않아도 이곳으로 들어감 */
-const SCHOOL = { api: 'https://script.google.com/macros/s/AKfycby4BszjsbyzlhXYX1t6EVt952e11QvHq1vvpUN6UumZOkx1SwuIfqBkaN1xWoyoFyeB/exec', sheet: 'https://docs.google.com/spreadsheets/d/1zduZhxDZ2hHcrMqe2PxGzIWTrFucVB8A51yemoPdToI/edit', name: '생기부 수정요청 모음', ask: '', tabs: { '1학년': 1499374670, '2학년': 714083435, '3학년': 149825566, '현황': 1878623870 } }, VER = '2026-12-29';
+const SCHOOL = { api: 'https://script.google.com/macros/s/AKfycby4BszjsbyzlhXYX1t6EVt952e11QvHq1vvpUN6UumZOkx1SwuIfqBkaN1xWoyoFyeB/exec', sheet: 'https://docs.google.com/spreadsheets/d/1zduZhxDZ2hHcrMqe2PxGzIWTrFucVB8A51yemoPdToI/edit', name: '생기부 수정요청 모음', ask: 'https://script.google.com/macros/s/AKfycby6EtXygEOLAVa8Zo9eoutPqXDJMtRFaTsJEuYCtFtU1vmlSfnjijGneMJHAKiI-r_7/exec', tabs: { '1학년': 1499374670, '2학년': 714083435, '3학년': 149825566, '현황': 1878623870 } }, VER = '2026-12-29';
 let conn = store.get('conn', {}), gsMsg = null, busy = false;
 const HOME = 'https://jk03006-rgb.github.io/work/saenggibu/';
 if (!conn.api) conn = { ...SCHOOL };
