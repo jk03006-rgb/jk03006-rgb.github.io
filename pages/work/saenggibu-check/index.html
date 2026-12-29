@@ -231,7 +231,7 @@ dialog::backdrop{background:#0f2c36a6}
  <section>
   <div class="resume" id="resume" hidden><div><b>넣은 파일이 그대로 있습니다</b><p id="resInfo"></p></div><button class="btn main" id="goOn">검토 계속하기</button></div>
   <div class="drop" id="drop"><div class="in"><svg viewBox="0 0 88 88" aria-hidden="true"><path d="M14 38h60v40H14z" fill="#c22f49"/><path d="M8 26h72v15H8z" fill="#d94a62"/><path d="M38 26h12v52H38z" fill="#ffd36e"/><path d="M44 26C24 26 20 8 31 7c8 0 12 10 13 19 1-9 5-19 13-19 11 1 7 19-13 19z" fill="none" stroke="#e6ab3c" stroke-width="6"/></svg>
-  <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA, 엑셀 통합 문서, 한셀, CSV 모두 됩니다.<br>창체, 과세특, 행발을 한꺼번에 넣어도 알아서 구분합니다.<br>자율의 활동 명칭이 2026학년도 창체 활동표와 맞는지도 함께 봅니다.</p>
+  <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA, 엑셀 통합 문서, 한셀, CSV 모두 됩니다.<br>창체, 과세특, 행발을 한꺼번에 넣어도 알아서 구분합니다.<br>자율에 적힌 교육 이름이 창체 활동표와 똑같은지도 함께 봅니다.</p>
   <button class="btn main" id="pick">엑셀 파일 고르기</button><input type="file" id="file" multiple accept=".xlsx,.xls,.xlsm,.xlsb,.xltx,.xltm,.xlt,.cell,.ods,.fods,.csv,.tsv,.txt,.xml,.html,.htm,.mht,.mhtml,.hwpx,.hwp" hidden></div></div>
   <ul class="files" id="files" aria-live="polite"></ul>
   <p class="safe">파일은 이 컴퓨터 안에서만 검사하고 문안은 어디로도 보내지 않습니다. 선생님이 ‘구글 시트에 바로 넣기’를 누를 때만 과목, 반, 번호, 고칠 말이 연결한 시트로 갑니다. 넣은 문안은 이 탭에만 잠시 보관합니다. 함께 쓰는 컴퓨터라면 끝난 뒤 ‘파일 지우고 처음으로’를 눌러 주세요.</p>
@@ -288,7 +288,7 @@ dialog::backdrop{background:#0f2c36a6}
  <div><h3>기호와 번호 맞춰 보기</h3><p class="map" id="aiMap"></p></div>
  <div class="end"><button class="btn" data-close>닫기</button></div></div></dialog>
 <dialog id="dPlan"><div class="dlg"><h2>창체 활동 명칭</h2>
- <p>자율·자치활동의 활동 이름이 아래 표와 똑같은지 검사합니다. <b>표는 이미 들어 있으니 파일을 넣지 않아도 됩니다.</b></p>
+ <p>자율·자치활동에 적힌 <b>교육 이름</b>이 아래 표와 띄어쓰기까지 똑같은지 검사합니다. 학급 특색 활동처럼 교육이 아닌 활동은 이름이 조금 달라도 지적하지 않습니다. <b>표는 이미 들어 있으니 파일을 넣지 않아도 됩니다.</b></p>
  <p id="plInfo"></p><div class="end" style="justify-content:flex-start"><button class="btn" id="plPick">바뀐 활동표로 교체 (hwpx)</button><button class="btn" id="plOff">기본 활동표로 되돌리기</button></div><input type="file" id="plFile" accept=".hwpx,.hwp" hidden>
  <div class="scroll" id="plList"></div>
  <div><h3><label for="plMore">표에 없지만 맞는 이름</label></h3><p>교내 프로그램처럼 활동표에 없는 이름을 한 줄에 하나씩 적으세요. 이 이름과 띄어쓰기가 다르면 알려 드립니다.</p><textarea id="plMore" style="min-height:110px"></textarea></div>
@@ -987,25 +987,31 @@ function fromDocs(docs) {
 /* 괄호 밖 쉼표로 나뉜 활동 */
 function cutUp(t) { const out = []; let d = 0, s = ''; for (const c of t) { if (c === '(') d++; if (c === ')') d--; if (c === ',' && d <= 0) { out.push(s); s = ''; } else s += c; } out.push(s); return out.map(one).filter(Boolean); }
 const TAIL = /(예방교육|안전교육|교육|활동|훈련|프로그램|캠페인|회의|편성|박람회|발표회|만들기)$/, GEN = '(?:예방|안전|실천|체험)?(?:교육|활동|훈련|프로그램|캠페인|회의|편성|행사|시간|수업|연수|특강|주간|약속|박람회|발표회)';
+const dice = (a, b) => { const g = s => { const m = new Map(); for (let i = 0; i + 1 < s.length; i++) { const k = s.slice(i, i + 2); m.set(k, (m.get(k) || 0) + 1); } return m; }, x = g(a), y = g(b); let n = 0; for (const [k, c] of x) n += Math.min(c, y.get(k) || 0); return 2 * n / Math.max(1, a.length + b.length - 2); };
 function make(items, extra = []) {
   const list = [...items, ...extra.map(n => ({ n: one(n), g: [1, 2, 3], d: [] }))].filter(x => x.n).map(x => ({ ...x, k: norm(x.n) }));
   if (!list.length) return null;
   const keys = new Map(); for (const x of list) { if (!keys.has(x.k)) keys.set(x.k, []); keys.get(x.k).push(x); }
   /* 앞부분만 같은 이름을 찾기 위한 줄기 */
   const stems = new Map(), stem = (s, x, part) => { if (s.length < 3 || /^(동아리|학급|학교|안전|예방)$/.test(s)) return; if (!stems.has(s)) stems.set(s, { part: true, xs: new Set() }); const o = stems.get(s); if (!part) o.part = false; o.xs.add(x); };
-  for (const x of list) { const bare = x.n.replace(/\([^)]*\)/g, ' '), seg = bare.split(/ 및 /).map(norm); if (seg.length < 2 && norm(bare) === x.k) stem(x.k.replace(TAIL, ''), x, false); else seg.forEach(s => stem(s.replace(TAIL, ''), x, true)); if (/활동$/.test(x.k)) stem(x.k.replace(/활동$/, ''), x, seg.length > 1); }
+  /* 이름이 ‘교육’으로 끝나는 활동만 표와 똑같아야 함 */
+  const edu = x => /교육$/.test(x.k), EDU = list.filter(edu);
+  for (const x of EDU) { const bare = x.n.replace(/\([^)]*\)/g, ' '), seg = bare.split(/ 및 /).map(norm); if (seg.length < 2 && norm(bare) === x.k) stem(x.k.replace(TAIL, ''), x, false); else seg.forEach(s => stem(s.replace(TAIL, ''), x, true)); }
   return r => {
     if (!/^자율/.test(r.area) || !r.text) return [];
     const t = r.text, F = [], at = []; let nt = ''; for (let i = 0; i < t.length; i++) if (!DROP.test(t[i]) || t[i] === '.') { nt += t[i]; at.push(i); }
     const used = [], free = (a, b) => !used.some(([s, e]) => a < e && s < b), mine = x => !r.grade || x.g.includes(r.grade), src = '창체 활동표';
     const push = (lv, s, e, why, fix, to) => F.push({ id: 'name', lv, cat: '활동 명칭', s, e, term: t.slice(s, e), why, fix, src, to });
+    /* 후보가 여럿이면 문안의 날짜로 하나를 고름 */
+    const wrong = (a, b, cand, part) => { const d = (t.slice(b).match(/^\s*\((20\d\d)\.\s?(\d{1,2})\.\s?(\d{1,2})/) || []).slice(1), day = d.length ? `${d[0]}.${d[1].padStart(2, 0)}.${d[2].padStart(2, 0)}.` : '', hit = day ? EDU.filter(x => cand.includes(x.n) && x.d.includes(day)) : [], to = hit.length === 1 ? hit[0].n : cand.length === 1 && !part ? cand[0] : undefined;
+      push('r', a, b, `창체 활동표의 교육 이름과 다릅니다. 활동표에는 ${cand.slice(0, 4).map(n => `‘${n}’`).join(', ')}${cand.length > 4 ? ' 등' : ''}${cand.length > 1 ? '이 있습니다. 어느 교육인지 보고 똑같이 적어 주세요.' : '로 되어 있습니다.'}`, to || cand.slice(0, 4).join(' / '), to); };
     const dates = (xs, e) => { const m = t.slice(e).match(/^\s*\((20\d\d)\.\s?(\d{1,2})\.\s?(\d{1,2})\.?(?=[)\/])/), ds = [...new Set(xs.flatMap(x => x.d))].sort(); if (!m || !ds.length) return; const d = `${m[1]}.${m[2].padStart(2, 0)}.${m[3].padStart(2, 0)}.`; if (!ds.includes(d)) { const i = e + m[0].indexOf(m[1]); push('y', i, e + m[0].length, `활동표에는 이 활동이 ${ds.join(', ')}로 되어 있습니다.`, '날짜 확인: ' + ds.join(', ')); } };
     for (const k of [...keys.keys()].sort((a, b) => b.length - a.length)) {
       const xs = keys.get(k); let i = -1;
       while ((i = nt.indexOf(k, i + 1)) >= 0) {
         const a = at[i]; let b = at[i + k.length - 1] + 1; const forms = xs.map(x => x.n), ex = forms.find(n => t.startsWith(n, a)); if (ex) b = a + ex.length; else if (/\)$/.test(xs[0].n) && t[b] === ')') b++;
         if (!free(a, b) || /[가-힣]/.test(t[a - 1] || '') && k.length < 6) continue; const raw = t.slice(a, b);
-        if (!ex && (k.length < 5 || /학급자치회의$/.test(k) && /^\s*(부?회장|임원|부원|일원|구성원)/.test(t.slice(b)))) continue;
+        if (!ex && (k.length < (xs.some(edu) ? 4 : 5) || !xs.some(edu))) { used.push([a, b]); continue; }
         used.push([a, b]);
         if (!ex) push('r', a, b, `활동표의 명칭과 띄어쓰기나 부호가 다릅니다: ‘${forms[0]}’`, forms[0], forms[0]);
         else if (!xs.some(mine)) push('y', a, b, `활동표에서는 ${[...new Set(xs.flatMap(x => x.g))].join(', ')}학년 활동입니다.`, '우리 학년 활동인지 확인');
@@ -1015,10 +1021,15 @@ function make(items, extra = []) {
     for (const [s, o] of [...stems].sort((a, b) => b[0].length - a[0].length)) {
       const cand = [...new Set([...o.xs].filter(mine).map(x => x.n))]; if (!cand.length) continue;
       for (const m of nt.matchAll(new RegExp(s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + GEN, 'g'))) {
-        const a = at[m.index], b = at[m.index + m[0].length - 1] + 1, w = t.slice(a, b); if (!free(a, b) || /[가-힣]/.test(t[a - 1] || '') && s.length < 5 || /[.\n]/.test(w)) continue; if (/회의$/.test(w) && /^\s*(부?회장|임원|부원|일원|구성원)/.test(t.slice(b))) continue;
-        used.push([a, b]); const uniq = cand.length === 1 && !o.part;
-        push(uniq ? 'r' : 'y', a, b, `활동표의 명칭과 다릅니다. 활동표에는 ${cand.slice(0, 4).map(n => `‘${n}’`).join(', ')}${cand.length > 4 ? ' 등' : ''}로 되어 있습니다.`, uniq ? cand[0] : cand.slice(0, 4).join(' / '), uniq ? cand[0] : undefined);
+        const a = at[m.index], b = at[m.index + m[0].length - 1] + 1, w = t.slice(a, b); if (!free(a, b) || /[가-힣]/.test(t[a - 1] || '') && s.length < 5 || /[.\n]/.test(w)) continue;
+        if (!/교육$/.test(m[0])) continue; used.push([a, b]); wrong(a, b, cand, o.part);
       }
+    }
+    /* 말이 조금 다른 교육 이름: ‘스마트폰 과의존 예방교육’ */
+    for (const m of t.matchAll(/교육(?![가-힣]*(?:과정|청|부|감|학|자|실|원|적|기관|공학|봉사))/g)) {
+      const b = m.index + 2; if (!free(m.index, b)) continue; const head = t.slice(Math.max(0, b - 60), b).split(/[.\n]/).pop(), from = b - head.length; let best = null;
+      for (const g of head.matchAll(/(?<=^|[\s'"(])\S/g)) { const a = from + g.index, k = norm(t.slice(a, b)); if (k.length < 5 || !free(a, b)) continue; for (const x of EDU.filter(mine)) { const v = dice(k, x.k); if (!best || v > best.v) best = { v, a, x }; } }
+      if (best && best.v >= .62) { used.push([best.a, b]); wrong(best.a, b, [best.x.n], true); }
     }
     for (const m of t.matchAll(/([^.,\n()]{2,60}?)\s*\((?=20\d\d\.)/g)) {
       const e = m.index + m[1].length; let s = m.index + m[1].length - m[1].trimStart().length; if (e - s > 24) s = e - 24 + Math.max(0, t.slice(e - 24, e).indexOf(' ') + 1); const w = t.slice(s, e);
