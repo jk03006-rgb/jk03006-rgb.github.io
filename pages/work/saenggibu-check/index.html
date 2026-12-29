@@ -239,7 +239,7 @@ dialog::backdrop{background:#0f2c36a6}
  <section class="how"><h2>엑셀 준비하는 방법</h2>
   <p class="why0"><b>이름과 학교명을 지우는 이유는 학생 개인정보를 보호하기 위해서입니다.</b> 문안과 번호만 있어도 검사할 수 있으니, 누구의 기록인지 알 수 있는 정보는 넣기 전에 지워 주세요.</p>
   <div class="tabs" role="tablist" id="tabs"></div><div id="howto" role="tabpanel"></div>
-  <p class="tip"><b>열과 행의 위치는 내려받은 파일마다 다릅니다.</b> B열, J열처럼 외워서 지우지 말고 적힌 글자를 보고 하나씩 지우세요. 남은 것이 있으면 파일을 읽지 않고, 몇 열, 몇 행을 지워야 하는지 알려 드립니다. 검토가 끝나면 내려받은 엑셀도 지워 주세요.</p>
+  <p class="tip"><b>열과 행의 위치는 내려받은 파일마다 다릅니다.</b> B열, J열처럼 외워서 지우지 말고 적힌 글자를 보고 하나씩 지우세요. 남은 것이 있으면 어디인지 알려 드립니다. 검토가 끝나면 내려받은 엑셀도 지워 주세요.</p>
  </section>
  <section class="how ask"><h2>담임 선생님이 직접 고칠 때</h2>
   <ol><li><b>담임이 고칠 것</b>을 누르면 자율, 진로, 행발만 모입니다.</li><li>자동으로 고친 곳을 확인하고, 맞지 않으면 체크를 끕니다. 나머지는 <b>직접 고치기</b>로 고칩니다.</li><li><b>고친 엑셀 내려받기</b>를 누르거나, 문안마다 복사해 <b>나이스에 붙여넣습니다</b>.</li></ol>
@@ -406,6 +406,8 @@ function headKind(c) {
   if (c.some(v => /^(세부능력(및특기사항.{0,12})?|(교과|과)?세특)$/.test(v))) return '세특';
   return null;
 }
+/* 진짜 이름처럼 생긴 값만 참. 가린 이름(○○○, 김**, 학생1, 코드)은 괜찮음 */
+const isName = x => { const v = S(x).trim(), n = N(v); if (/^[가-힣]{2,5}$/.test(n)) return !/^(.)\1+$/.test(n) && !/^(학생|익명|비공개|비공개처리|삭제|삭제함|삭제됨|지움|가림|가림처리|비식별|비식별화|가명|무명|이름|이름없음|성명|홍길동|아무개|없음|해당없음|미기재|개인정보|보호|정보보호|보안|보안처리|마스킹)$/.test(n); return /^[A-Za-z][a-z]+([ -][A-Za-z][a-z]+)+$/.test(v); };
 /* 문서 전체를 항목별 줄 묶음으로 나눔 */
 function split(sheets) {
   const out = new Map(), skipped = []; let last = null;
@@ -467,7 +469,7 @@ function parseParts(kind, parts, fileName, manySheets) {
       const at = key => { if (col[key] === undefined) return -1; for (let i = col[key]; i <= (col.span[key] ?? col[key]); i++) if (c[i]) return i; return col[key]; };
       const v = key => c[at(key)] || '', raw = S(row[at('text')]), numCell = v('num');
       if (!raw.trim() && c.some(x => /^\d+\/\d+$|^-\d+-$/.test(x)) && !/\//.test(numCell)) { broke = true; continue; }
-      if (v('name')) left('이름', '열', off + at('name')); if (v('pid')) left('학생개인번호', '열', off + at('pid'));
+      if (isName(v('name'))) left('이름', '열', off + at('name'));
       let m; if ((m = v('grade').match(/^([1-3])(학년)?$/))) grade = +m[1];
       if ((m = v('ban').match(/^(\d{1,2})반?$/)) && grade) setCls(grade, +m[1]);
       const was = num;
@@ -823,7 +825,7 @@ function checkAll(files, opt = {}) {
   return { list, notices };
 }
 function hash(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36); }
-return { parse, read, check, checkAll, bytes, bodyOf, place, paras };
+return { isName, parse, read, check, checkAll, bytes, bodyOf, place, paras };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
 </script>
@@ -891,14 +893,16 @@ const NUM = /^(번호|번|학번|반\/?번호|학급번호|출석번호|학생�
 const AR = [[/^자율([·･.,\/]?자치)?(활동)?(특기사항)?$/, '자율·자치활동'], [/^동아리(활동)?(특기사항)?$/, '동아리활동'], [/^진로(활동)?(특기사항)?$/, '진로활동']];
 const areaOf = v => (AR.find(([re]) => re.test(v)) || [])[1], HB = /^(행동특성|행특|행발|종합의견)/, KEY = /^(학년도?|반|학급|학기|연번|순번|비고|메모|학교명?|과목명?|시간|이수시간|학생개인번호|희망분야|진로희망)$|바이트|글자|byte/i;
 const clsOf = t => { const m = N(t).match(/(?<!\d)([1-3])학년(\d{1,2})반/) || N(t).match(/(?<!\d)([1-3])[-_](\d{1,2})반?(?!\d)/); return m ? `${m[1]}학년 ${+m[2]}반` : ''; };
-/* 제목 아래, 다음 제목이 나오기 전까지 이름처럼 생긴 값이 있는지 */
-function named(R, i, c) { for (let r = i + 1; r < R.length; r++) { const row = R[r].map(N); if (row.some(v => NUM.test(v) || NAME.test(v))) return false; if (/^[가-힣]{2,5}$|^[A-Za-z][A-Za-z .]{2,}$/.test(S(R[r][c]).trim().replace(/\s+/g, m => /[A-Za-z]/.test(R[r][c]) ? ' ' : ''))) return true; } return false; }
-/* 남아 있는 개인정보 칸 */
+/* 남아 있는 개인정보 칸: 어느 칸에 무엇이 남았는지 함께 알려 줌 */
+const veil = v => N(v)[0] + '○'.repeat(Math.max(1, Math.min(4, N(v).length - 1)));
+function spot(sh, c, rs, what) { const L = col(sh.at.c + c); return { c, t: `${L}열(${what})`, cells: rs.map(r => [L + (sh.at.r + r + 1), veil(sh.rows[r][c])]) }; }
+/* 제목 아래, 다음 제목이 나오기 전까지 이름처럼 생긴 값이 있는 줄. 모두 같은 값이면 가린 것으로 봄 */
+function named(R, i, c) { const out = []; for (let r = i + 1; r < R.length; r++) { if (R[r].some(x => NUM.test(N(x)) || NAME.test(N(x)))) break; if (Engine.isName(R[r][c])) out.push(r); } return out.length > 1 && new Set(out.map(r => N(R[r][c]))).size === 1 ? [] : out; }
 function left(sh) {
-  const o = new Map();
+  const o = new Map(), add = x => { const p = o.get(x.t); if (p) p.cells.push(...x.cells); else o.set(x.t, x); };
   sh.rows.forEach((r, i) => r.forEach((x, c) => { const v = N(x); if (!v || v.length > 25) return; const L = col(sh.at.c + c);
-    if (NAME.test(v) && named(sh.rows, i, c)) o.set(L + '열(이름)', c); else if (/^(성명|이름|학생명)[:：]?[가-힣]{2,4}$/.test(v) && /[:：]/.test(v)) o.set(`${L}${sh.at.r + i + 1}칸(이름)`, c); else if (/[가-힣]{2,}고등학교$/.test(v)) o.set(L + '열(학교명)', c); else if (/^사용자명[:：]?./.test(v)) o.set(`${sh.at.r + i + 1}행(사용자명)`, -1); }));
-  return [...o].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+    if (NAME.test(v)) { const rs = named(sh.rows, i, c); if (rs.length) add(spot(sh, c, rs, '이름')); } else if (/^(성명|이름|학생명)[:：][가-힣]{2,4}$/.test(v) && Engine.isName(v.replace(/^.*[:：]/, ''))) add({ c, t: `${L}${sh.at.r + i + 1}칸(이름)`, cells: [] }); else if (/[가-힣]{2,}고등학교$/.test(v)) add({ c, t: L + '열(학교명)', cells: [] }); else if (/^사용자명[:：]?./.test(v) && !/^사용자명[:：]?[○*OX□-]+$/.test(v)) add({ c: -1, t: `${sh.at.r + i + 1}행(사용자명)`, cells: [] }); }));
+  return [...o.values()].sort((a, b) => b.c - a.c);
 }
 /* 한 학생이 한 줄이고 영역이나 과목이 옆으로 늘어선 표를 풀어 줌 */
 function widen(list) {
@@ -921,7 +925,7 @@ function widen(list) {
           push('', ['영역', '특기사항'], r => area.filter(([, c]) => N(r[c])).map(([a, c]) => [...lead(r), a, r[c]]));
           push('', ['과목', '세부능력 및 특기사항'], r => subj.filter(([, c]) => N(r[c])).map(([v, c]) => { const m = v.match(/^(.+?)\(?([12])학기\)?$/); return [...lead(r), m ? m[1] : v, r[c]]; }));
           if (hb >= 0) push('', ['행동특성 및 종합의견'], r => N(r[hb]) ? [[...lead(r), r[hb]]] : []);
-          priv.push(...left(sh)); made = true;
+          priv.push(...left(sh).map(x => x.t)); made = true;
         }
       }
     }
@@ -950,7 +954,7 @@ function build(list, m) {
     for (const r of sh.rows) { const t = S(r[m.text]).trim(), no = m.num < 0 ? '' : N(r[m.num]); if (m.group >= 0 && N(r[m.group]) && t.length > 5) keep = S(r[m.group]).trim();
       const ok = m.num < 0 ? t.length > 25 : /^\d{1,5}번?$|^\d{1,2}[\/-]\d{1,2}$/.test(no) || !no && body.length; if (!ok || !t) continue;
       const v = m.group >= 0 ? keep : m.fixed; body.push([m.num < 0 ? ++i : no.replace(/^([1-3])([1-9]\d\d)$/, '$10$2') || null, m.sem || null, m.gr >= 0 ? r[m.gr] : null, m.bn >= 0 ? r[m.bn] : null, ...(g ? [m.kind === '창체' ? areaOf(N(v)) || v : v] : []), t]); }
-    if (body.length) { out.push({ name: sh.name, rows: [...(m.cls ? [[m.cls]] : []), ['번호', '학기', '학년', '반', ...(g ? [g] : []), cap], ...body], at: { r: 0, c: 0 }, merges: [] }); priv.push(...left(sh)); }
+    if (body.length) { out.push({ name: sh.name, rows: [...(m.cls ? [[m.cls]] : []), ['번호', '학기', '학년', '반', ...(g ? [g] : []), cap], ...body], at: { r: 0, c: 0 }, merges: [] }); priv.push(...left(sh).map(x => x.t)); }
   }
   return { sheets: out, priv: [...new Set(priv)] };
 }
@@ -959,7 +963,7 @@ const SUR = '김이박최정강조윤장임한오서신권황안송류유전홍�
 function secret(list) {
   const out = [];
   for (const sh of list) { const a = left(sh), W = Math.max(0, ...sh.rows.map(r => r.length));
-    for (let c = 0; c < W; c++) { const v = sh.rows.map(r => N(r[c])).filter(x => x && !NAME.test(x)), nm = v.filter(x => /^[가-힣]{2,4}$/.test(x) && SUR.includes(x[0]) && !/(반|부|과|학|영어|수학|활동|검사|정보|미술|음악|체육)$/.test(x)); if (nm.length >= 5 && nm.length / v.length > .8 && new Set(nm).size / nm.length > .8) { const t = col(sh.at.c + c) + '열(이름)'; if (!a.includes(t)) a.push(t); } }
+    for (let c = 0; c < W; c++) { const all = sh.rows.map((r, i) => i).filter(i => N(sh.rows[i][c]) && !NAME.test(N(sh.rows[i][c]))), nm = all.filter(i => { const x = N(sh.rows[i][c]); return /^[가-힣]{2,4}$/.test(x) && Engine.isName(x) && SUR.includes(x[0]) && !/(반|부|과|학|영어|수학|활동|검사|정보|미술|음악|체육)$/.test(x); }); if (nm.length >= 5 && nm.length / all.length > .8 && new Set(nm.map(i => N(sh.rows[i][c]))).size / nm.length > .8) { const t = spot(sh, c, nm, '이름'); if (!a.some(x => x.t === t.t)) a.push(t); } }
     if (a.length) out.push({ sheet: list.length > 1 ? sh.name : '', at: a }); }
   return out;
 }
@@ -1200,11 +1204,10 @@ async function load(fs) {
     if (/\.hwpx$/i.test(file.name)) { await takePlan(file); continue; }
     try {
       const raw = Intake.sheets(new Uint8Array(await file.arrayBuffer())), hid = Intake.secret(raw);
-      if (hid.length) { line(`<b>${esc(file.name)}: 개인정보가 들어 있어 읽지 않았습니다.</b><br>학생 개인정보 보안을 위해 아래 부분을 지우고 다시 올려 주세요.<br>${hid.slice(0, 4).map(h => `${h.sheet ? `‘${esc(h.sheet)}’ 시트: ` : ''}<b>${h.at.map(esc).join(', ')}</b>`).join('<br>')}${hid.length > 4 ? `<br>그 밖의 시트 ${hid.length - 4}장도 같은 방법으로 지워 주세요.` : ''}`, true); continue; }
       const w = Intake.widen(raw); let got = Engine.read(w.sheets, file.name); const rest = got.files.length ? raw.filter(x => got.skipped.includes(x.name)) : raw, more = Intake.auto(rest, file.name);
       for (const x of more) for (const p of Engine.read([x], file.name).files) { const o = got.files.find(y => y.kind === p.kind); if (!o) got.files.push(p); else { if (o.cls !== p.cls) { o.records.forEach(r => r.cls ||= o.cls); o.cls = null; } o.records.push(...p.records); o.privacy = [...o.privacy, ...p.privacy]; } }
-      const pv = got.files.flatMap(p => p.privacy);
-      if (pv.length) { line(`<b>${esc(file.name)}: 개인정보가 들어 있어 읽지 않았습니다.</b><br>학생 개인정보 보안을 위해 아래 부분을 지우고 다시 올려 주세요.<br><b>${[...new Set(pv)].map(esc).join(', ')}</b>`, true); continue; }
+      /* 개인정보가 있어도 읽되, 어디에 남았는지 알려 줌 */
+      const pv = hid.flatMap(h => h.at.map(a => `${h.sheet ? `‘${h.sheet}’ 시트 ` : ''}${a.t}${a.cells.length && a.cells.length < 4 ? ` ${a.cells.map(x => x[0]).join(', ')}칸` : ''}`)); got.files.forEach(p => { p.privacy = pv.length > 6 ? [...pv.slice(0, 6), `그 밖에 ${pv.length - 6}곳`] : pv; });
       take(got, file.name, old).forEach(t => line(t));
       if (!got.files.length) line(`${esc(file.name)}: 생기부 문안을 찾지 못했습니다. 번호와 문안이 들어 있는 파일인지 확인하세요.`, true);
     } catch (e) { line(`${esc(file.name)}: ${WHY[e.code] || WHY.kind}`, true); }
@@ -1235,7 +1238,7 @@ $('bNew').onclick = () => { files = []; keep.clear(); data = { list: [], notices
 function run() {
   data = Engine.checkAll(files, { ...opt, names: Plan.make(plan.items || PLAN0, plan.extra || []) });
   const pv = files.filter(x => x.privacy.length);
-  $('priv').hidden = !pv.length; $('priv').innerHTML = pv.length ? `<b>엑셀에 개인정보가 남아 있습니다.</b> 검사에는 쓰지 않았지만, 학생 개인정보 보안을 위해 아래 부분을 적힌 순서대로 지우고 다시 넣어 주세요.<br>${pv.map(x => `${esc(x.name)}: <b>${x.privacy.map(esc).join(' → ')}</b>`).join('<br>')}` : '';
+  $('priv').hidden = !pv.length; $('priv').innerHTML = pv.length ? `<b>이름, 학교명 같은 개인정보가 들어 있습니다.</b> 학생 개인정보 보안을 위해 지워 주세요.<br>${[...new Map(pv.map(x => [x.name, x])).values()].map(x => `${esc(x.name)}: <b>${x.privacy.map(esc).join(', ')}</b>`).join('<br>')}` : '';
   const cs = [...new Set(data.list.map(r => r.cls))]; $('cls').hidden = cs.length < 2; $('cls').innerHTML = '<option value="">모든 반</option>' + cs.map(c => `<option>${esc(c)}</option>`).join('');
   $('clsH').textContent = cs.length === 1 ? cs[0] + ' 번호' : '번호';
   if (cs.length > 1 && !f.cls) f.cls = cs[0]; $('cls').value = f.cls || ''; draw();
