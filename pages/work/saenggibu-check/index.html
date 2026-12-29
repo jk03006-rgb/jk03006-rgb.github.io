@@ -1483,7 +1483,7 @@ $('gsSave').onclick = async () => {
   if (!api && !sh) { $('gsErr').textContent = '구글 웹 앱 주소(…/exec로 끝남)나 구글 시트 주소를 넣어 주세요.'; return; }
   let c = { sheet: sh };
   if (api) { b.disabled = true; b.textContent = '확인하고 있습니다…';
-    try { const o = await call(api); c = { api, sheet: okSheet(o.url), name: String(o.name || '').slice(0, 80) }; } catch (e) { $('gsErr').textContent = e.said && e.message ? e.message : '바로 연결하지 못했습니다. 배포할 때 액세스 권한이 ‘모든 사용자’인지 확인해 주세요. 학교 설정 때문에 ‘이천고’처럼 학교 이름만 고를 수 있다면 아래 ‘학교 계정으로 연결’을 누르세요.'.replace('‘이천고’처럼 ', ''); $('gsForm').hidden = !!e.said; c = null; }
+    try { const o = await call(api); c = { api, sheet: okSheet(o.url), name: String(o.name || '').slice(0, 80) }; } catch (e) { $('gsErr').textContent = e.said && e.message ? e.message : '바로 연결하지 못했습니다. 배포할 때 액세스 권한이 ‘모든 사용자’인지 확인해 주세요. 학교 설정 때문에 학교 이름만 고를 수 있다면 아래 ‘학교 계정으로 연결’을 누르세요.'; $('gsForm').hidden = !!e.said; c = null; }
     b.disabled = false; b.textContent = '연결하기'; if (!c) return; }
   conn = c; gsMsg = null; way = 'sheet'; store.set('conn', conn); store.set('way', way); $('dGs').close(); if (files.length) body(); toast('구글 시트를 연결했습니다.');
 };
