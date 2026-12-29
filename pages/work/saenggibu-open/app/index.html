@@ -1229,6 +1229,7 @@ function stitch(list) {
   return out;
 }
 /* 모양을 모르는 표를 한 줄씩 읽어 문안으로 만듦. 어떤 표든 글이 있으면 읽음 */
+const glue = (r, x) => { const raw = S(x), gap = r.gap || /^\s/.test(raw); if (done(r.text)) r.text += '\n'; else if (r.text) { (r.joints ||= []).push(r.text.length); if (gap) r.text += ' '; } r.text += raw.trim(); r.gap = /\s$/.test(raw); };
 function records(list, fileName) {
   const base = fileName.replace(/\.[^.]+$/, ''), recs = [], keys = new Set();
   for (let sh of stitch(list).map(gather)) { try {
@@ -1250,12 +1251,12 @@ function records(list, fileName) {
         if (i <= h.i && h.i >= 0) return; const v = key => h[key] === undefined ? '' : N(r[h[key]]), t = S(r[c]).trim(); if (v('num') && NUM.test(v('num')) || noteOf(N(t)) && t.length < 20) return;
         const part = ['subj', 'club', 'area'].some(k => v(k) && keep[k] !== undefined && N(keep[k]) !== v(k)); for (const key of ['subj', 'club', 'area', 'sem', 'gr', 'bn', 'hour']) if (v(key)) keep[key] = key === 'subj' || key === 'club' ? S(r[h[key]]).trim() : v(key);
         const p = v('num') ? person(v('num')) : part && cur ? { n: cur.num } : null; if (!t && !(p && h.i >= 0 && texted.includes(c))) return; if (h.num !== undefined && v('num') && !p && t.length <= min) return;
-        if (h.num !== undefined && !v('num') && cur && t && !part) { if (/[.!?)]\s*$/.test(cur.text)) cur.text += '\n'; else if (cur.text) cur.joints.push(cur.text.length); cur.text += t; return; }
+        if (h.num !== undefined && !v('num') && cur && t && !part) { glue(cur, r[c]); return; }
         if (h.num === undefined && t.length <= min) return; seq++;
         const gm = (keep.gr || '').match(/^([1-3])/), bm = (keep.bn || '').match(/^(?:([1-3])(?:학년|[-\/]))?(\d{1,2})반?$/), g1 = p?.g || (bm && +bm[1]) || (gm ? +gm[1] : gr0), b1 = p?.b || (bm ? +bm[2] : null), cls = b1 ? (g1 ? `${g1}학년 ` : '') + `${b1}반` : cls0;
-        const a = kind === '영역' ? areaOf(keep.area || '') || (/자율/.test(keep.area) ? '자율·자치활동' : /진로/.test(keep.area) ? '진로활동' : '동아리활동') : kind, rec = { cls, grade: g1 || null, num: p ? p.n : seq, text: t, joints: [], file: fileName, turn: 0 };
+        const a = kind === '영역' ? areaOf(keep.area || '') || (/자율/.test(keep.area) ? '자율·자치활동' : /진로/.test(keep.area) ? '진로활동' : '동아리활동') : kind, rec = { cls, grade: g1 || null, num: p ? p.n : seq, text: t, gap: /\s$/.test(S(r[c])), joints: [], file: fileName, turn: 0 };
         if (a === '행특') rec.area = '행동특성 및 종합의견'; else if (a === '세특') { rec.area = '세특'; rec.subj = keep.subj || subj0; const sm = (keep.sem || '').match(/^([12])/); if (sm || sem0) rec.sem = +(sm ? sm[1] : sem0); } else { rec.area = a; if (a === '동아리활동') rec.club = keep.club || club0; }
-        if (cur && p && h.num !== undefined && t && [cur.cls, cur.area, cur.subj, cur.sem, cur.club, cur.num].join('|') === [rec.cls, rec.area, rec.subj, rec.sem, rec.club, rec.num].join('|') && (cls && b1 || rep || !done(cur.text))) { if (done(cur.text)) cur.text += '\n'; else cur.joints.push(cur.text.length); cur.text += t; return; }
+        if (cur && p && h.num !== undefined && t && [cur.cls, cur.area, cur.subj, cur.sem, cur.club, cur.num].join('|') === [rec.cls, rec.area, rec.subj, rec.sem, rec.club, rec.num].join('|') && (cls && b1 || rep || !done(cur.text))) { glue(cur, r[c]); return; }
         const id = () => [rec.cls, rec.area, rec.subj, rec.sem, rec.num, rec.uid].join('|'); while (keys.has(id())) rec.uid = (rec.uid || 1) + 1; keys.add(id()); recs.push(rec); cur = rec;
       });
     });
@@ -1273,7 +1274,7 @@ function sweep(src, files) {
         const at = v.length >= 12 ? recs.findIndex((o, k) => o.n.includes(v)) : -1; if (at >= 0) { const near = last && last.o.n.includes(v) ? last.o : recs[at]; last = { o: near, v, i, sh, end: near.n.endsWith(v) }; return; }
         const name = h.i >= 0 ? N(sh.rows[h.i][c]) : '', open = last && !done(last.o.r.text), same = !no || last && no.n === last.o.r.num;
         if (v.length < 12 && !(open && same && last.end && !name && nv.filter(Boolean).length < 3 && !Engine.isName(v))) return; if (last && v.length < 12 && last.o.n.endsWith(v)) return;
-        if (last && last.end && same && (open || !name || noteOf(name) || nv.filter(Boolean).length === 1) && !/^(비고|메모|의견|바이트|글자)/.test(name)) { const r = last.o.r; if (open) (r.joints ||= []).push(r.text.length); else r.text += '\n'; r.text += S(x).trim(); last.o.n = N(r.text); last = { ...last, v, end: true }; return; }
+        if (last && last.end && same && (open || !name || noteOf(name) || nv.filter(Boolean).length === 1) && !/^(비고|메모|의견|바이트|글자)/.test(name)) { const r = last.o.r; glue(r, x); last.o.n = N(r.text); last = { ...last, v, end: true }; return; }
         if (v.length >= 25 && !/^(비고|메모|의견|원문|수정본|피드백|이전)/.test(name)) lost.push(`${src.length > 1 ? sh.name + ' ' : ''}${sh.at.r + i + 1}행`); }); }); }
   return [...new Set(lost)];
 }
@@ -1281,10 +1282,11 @@ function sweep(src, files) {
 function all(u, fileName) {
   const src = sheets(u), raw = (() => { try { return src.map(gather); } catch (e) { console.warn(e); return src; } })(), safe = (f, d) => { try { return f(); } catch (e) { console.warn(e); return d; } }, size = fs => fs.reduce((a, f) => a + f.records.reduce((b, r) => b + N(r.text).length, 0), 0), w = safe(() => widen(raw), { sheets: raw }), got = safe(() => Engine.read(w.sheets, fileName), { skipped: raw.map(x => x.name), files: [] });
   const names = new Set(got.skipped), rest = got.files.length ? raw.filter(x => names.has(x.name)) : raw; let files = got.files;
+  const fin = l => (l.forEach(f => f.records.forEach(r => delete r.gap)), l);
   for (const p of records(rest, fileName)) { const o = files.find(y => y.kind === p.kind); if (!o) files.push(p); else { if (o.cls !== p.cls) { o.records.forEach(r => r.cls ||= o.cls); o.cls = null; } o.records.push(...p.records); } }
   const total = raw.reduce((a, s) => a + s.rows.reduce((b, r) => b + r.reduce((c, x) => c + (S(x).trim().length > 40 ? N(x).length : 0), 0), 0), 0);
   if (size(files) < total * .6) { const again = records(raw, fileName); if (size(again) > size(files) * 1.2) files = again; }
-  return { files, lost: safe(() => sweep(src, files), []), hid: safe(() => secret(src), []) };
+  const miss = safe(() => sweep(src, files), []); return { files: fin(files), lost: miss, hid: safe(() => secret(src), []) };
 }
 return { sheets, widen, secret, records, all, clsOf, col, N, S };
 })();
@@ -1481,8 +1483,10 @@ async function takePlan(file) {
   } catch { line(`${esc(file.name)}: 한글 파일을 읽지 못했습니다. 암호나 보안이 걸려 있으면 풀고 다시 넣으세요.`, true); return false; }
 }
 /* 읽은 결과를 목록에 넣음 */
+/* 같은 이름의 파일을 고쳐서 다시 넣은 경우: 같은 학생들이면 새것으로 바꿈 */
+const sameKids = (a, b) => { const k = f => new Set(f.records.map(r => [r.cls, r.area, r.subj || '', r.sem || '', r.num].join('|'))), x = k(a), y = k(b); return [...y].filter(v => x.has(v)).length >= y.size * .8; };
 function take(got, name, old, priv = []) {
-  return got.files.map(p => { p.name = name; p.privacy = [...new Set([...p.privacy, ...priv])]; files = files.filter(x => !(x.kind === p.kind && x.name === p.name && JSON.stringify(x.records) === JSON.stringify(p.records) || p.kind === '행특' && x.kind === '행특' && x.cls && x.cls === p.cls && old.has(x))); files.push(p); return `${esc(name)}: ${KN[p.kind] || p.kind} 문안 ${p.records.length}건`; });
+  return got.files.map(p => { p.name = name; p.privacy = [...new Set([...p.privacy, ...priv])]; files = files.filter(x => !(x.kind === p.kind && x.name === p.name && old.has(x) && (JSON.stringify(x.records) === JSON.stringify(p.records) || sameKids(x, p)) || x.kind === p.kind && x.name === p.name && JSON.stringify(x.records) === JSON.stringify(p.records) || p.kind === '행특' && x.kind === '행특' && x.cls && x.cls === p.cls && old.has(x))); files.push(p); return `${esc(name)}: ${KN[p.kind] || p.kind} 문안 ${p.records.length}건`; });
 }
 const line = (h, bad) => { const li = document.createElement('li'); if (bad) li.className = 'bad'; li.innerHTML = h; $('files').append(li); return li; };
 function ready() { $('goRead')?.remove(); const bad = $('files').querySelector('.bad'); if (bad) bad.scrollIntoView({ block: 'center' }); if (!files.length || planOnly) return;  if (!bad) return open(); const li = line('<button class="btn main">읽은 파일만 검사하기</button>'); li.id = 'goRead'; li.firstChild.onclick = open; }
@@ -1525,8 +1529,9 @@ function put1(fs) {
 /* 넣은 문안을 이 탭에만 보관: 뒤로가기, 새로 고침을 해도 남고 탭을 닫거나 지우면 사라짐 */
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
 const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
-const HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
-  load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
+/* 프로그램이 바뀌면 전에 읽어 둔 글은 쓰지 않음 */
+const BUILD = 'e6c3729fe5', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
+  load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (o.v !== BUILD) { this.clear(); setTimeout(() => toast('프로그램이 새로 바뀌었습니다. 엑셀을 다시 넣어 주세요.'), 400); return []; } if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
 function show(work) {
   document.body.classList.toggle('working', work); $('start').hidden = work; $('work').hidden = !work; $('priv').hidden = !work || !$('priv').textContent; document.querySelectorAll('.res').forEach(b => b.hidden = !work);
