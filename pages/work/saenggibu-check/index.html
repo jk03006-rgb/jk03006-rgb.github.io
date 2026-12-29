@@ -231,7 +231,7 @@ dialog::backdrop{background:#0f2c36a6}
  <section>
   <div class="resume" id="resume" hidden><div><b>넣은 파일이 그대로 있습니다</b><p id="resInfo"></p></div><button class="btn main" id="goOn">검토 계속하기</button></div>
   <div class="drop" id="drop"><div class="in"><svg viewBox="0 0 88 88" aria-hidden="true"><path d="M14 38h60v40H14z" fill="#c22f49"/><path d="M8 26h72v15H8z" fill="#d94a62"/><path d="M38 26h12v52H38z" fill="#ffd36e"/><path d="M44 26C24 26 20 8 31 7c8 0 12 10 13 19 1-9 5-19 13-19 11 1 7 19-13 19z" fill="none" stroke="#e6ab3c" stroke-width="6"/></svg>
-  <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA, 엑셀 통합 문서, 한셀, CSV 모두 됩니다.<br>창체, 과세특, 행발을 한꺼번에 넣어도 알아서 구분합니다.<br>자율에 적힌 교육 이름이 창체 활동표와 똑같은지도 함께 봅니다.</p>
+  <h2>엑셀을 여기에 놓으세요</h2><p>XLS DATA, 엑셀 통합 문서, 한셀, CSV 모두 됩니다.<br>창체, 과세특, 행발을 한꺼번에 넣어도 알아서 구분합니다.</p>
   <button class="btn main" id="pick">엑셀 파일 고르기</button><input type="file" id="file" multiple accept=".xlsx,.xls,.xlsm,.xlsb,.xltx,.xltm,.xlt,.cell,.ods,.fods,.csv,.tsv,.txt,.xml,.html,.htm,.mht,.mhtml,.hwpx,.hwp" hidden></div></div>
   <ul class="files" id="files" aria-live="polite"></ul>
   <p class="safe">파일은 이 컴퓨터 안에서만 검사하고 문안은 어디로도 보내지 않습니다. 선생님이 ‘구글 시트에 바로 넣기’를 누를 때만 과목, 반, 번호, 고칠 말이 연결한 시트로 갑니다. 넣은 문안은 이 탭에만 잠시 보관합니다. 함께 쓰는 컴퓨터라면 끝난 뒤 ‘파일 지우고 처음으로’를 눌러 주세요.</p>
@@ -1129,7 +1129,7 @@ for (let i = 0; i < 34; i++) { const e = document.createElement('i'), z = 3 + Ma
 /* 준비 방법 */
 const HOW = [['창체', '창의적체험활동', '현재학년'], ['과세특', '세부능력 및 특기사항', '현재학년(과목별)'], ['행발', '행동특성및종합의견', '현재학년']];
 const how = i => { const h = HOW[i]; $('tabs').innerHTML = HOW.map((x, j) => `<button role="tab" aria-selected="${i === j}" data-i="${j}">${x[0]}</button>`).join('');
-  $('howto').innerHTML = `<ol><li>나이스에서 <b>학생부 항목별 조회</b>를 엽니다.</li><li><b>${h[1]}</b>을 고르고 <b>${h[2]}</b>으로 조회합니다.</li><li><b>저장</b>을 누르고 <b>XLS DATA</b>로 저장합니다. <b>엑셀 통합 문서</b>로 저장한 파일도 됩니다.</li><li>저장한 엑셀에서 아래 글자가 <b>적힌 곳을 찾아</b> 지웁니다.<span class="cells"><span>성명(이름) 열</span><span>학교명 열</span><span>사용자명 행</span></span></li><li>엑셀을 저장하고 선물 상자 칸에 놓습니다.</li></ol>`; };
+  $('howto').innerHTML = `<ol><li>나이스에서 <b>학생부 항목별 조회</b>를 엽니다.</li><li><b>${h[1]}</b>을 고르고 <b>${h[2]}</b>으로 조회합니다.</li><li><b>저장</b>을 눌러 엑셀로 저장합니다. XLS DATA든 엑셀 통합 문서든 <b>어떤 엑셀 파일이든 상관없습니다.</b></li><li>저장한 엑셀에서 아래 글자가 <b>적힌 곳을 찾아</b> 지웁니다.<span class="cells"><span>성명(이름) 열</span><span>학교명 열</span><span>사용자명 행</span></span></li><li>엑셀을 저장하고 선물 상자 칸에 놓습니다.</li></ol>`; };
 $('tabs').onclick = e => { if (e.target.dataset.i) how(+e.target.dataset.i); }; how(0);
 
 /* 파일 */
