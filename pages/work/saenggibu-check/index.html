@@ -229,6 +229,8 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 .ask{grid-column:auto}.ask ol,.how.ask ol{grid-template-columns:1fr}.start>.ask{align-self:stretch}
 @media(max-width:860px){.hero{height:440px}.hero .say{padding-top:44px}.hero p{font-size:18px}.how{padding:22px 18px}.how li{font-size:17px}}
 #home{font:inherit;color:inherit;background:none;border:0;padding:0}#home:hover{text-decoration:underline;text-underline-offset:6px}
+.noask .help,.noask #bAsk,.noask .bug{display:none!important}
+.now{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.now small{font-size:15.5px;color:var(--sub)}
 .roles{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#fff;border:1.5px solid #cfdedb;border-radius:22px;padding:8px}.roles button{border:0;background:none;border-radius:15px;padding:13px 16px;color:#26362f}.roles b{display:block;font-size:20px}.roles small{font-size:15.5px}.roles button[aria-selected=true]{background:var(--pine);color:#fff}
 .reqs{grid-column:1/-1}.lead{font-size:18px;margin-bottom:18px}.grs{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}.grs .btn{font-size:19px;padding:12px 32px;color:#fff}.ok3 span{background:#fff3cd;color:#5c4200}
 .help{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;background:#eaf4fb;border-color:#bcd6e8}.help h2{margin-bottom:4px!important}.help p{font-size:17px}.hb{display:flex;flex-wrap:wrap;gap:8px}.hb .btn[aria-pressed=true]{background:var(--pine);border-color:var(--pine);color:#fff}
@@ -278,7 +280,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
  <section class="how ask" data-for="check"><h2>담임 선생님이 직접 고칠 때</h2>
   <ol><li><b>담임이 고칠 것</b>을 누릅니다. 자율, 진로, 행발만 모입니다.</li><li>자동으로 고친 곳을 확인합니다.</li><li><b>고친 엑셀 내려받기</b>를 누르거나 문안을 복사해 나이스에 붙여넣습니다.</li></ol></section>
  <section class="how ask" data-for="check"><h2>담당 선생님께 요청할 때</h2>
-  <ol><li><b>영역별로 모아 보기</b>를 누릅니다.</li><li>고칠 필요가 없는 것은 <b>문제없음</b>으로 뺍니다.</li><li><b>메신저로 보내기</b> 또는 <b>구글 시트에 모으기</b>를 고릅니다.</li></ol></section>
+  <ol><li><b>영역별로 모아 보기</b>를 누릅니다.</li><li>고칠 필요가 없는 것은 <b>문제없음</b>으로 뺍니다.</li><li><b>메신저로 보내기</b> 또는 <b>구글 시트에 모으기</b>를 고릅니다.</li></ol><p class="now"><a class="btn" data-gr="현황" target="_blank" rel="noopener noreferrer">우리 반 진행 상황 보기</a><small>학교 구글 계정으로 열립니다</small></p></section>
  <section class="how reqs" data-for="req" hidden><h2>우리 과목 수정 요청 확인하기</h2>
   <p class="lead">담임 선생님들이 보낸 요청이 학년별로 나뉘어 과목, 동아리, 반, 번호 순으로 모여 있습니다.</p>
   <div class="grs"><a class="btn main" data-gr="1학년" target="_blank" rel="noopener noreferrer">1학년 보기</a><a class="btn main" data-gr="2학년" target="_blank" rel="noopener noreferrer">2학년 보기</a><a class="btn main" data-gr="3학년" target="_blank" rel="noopener noreferrer">3학년 보기</a></div>
@@ -330,7 +332,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 <dialog id="dSend"><div class="dlg"><h2 id="seT"></h2><p>넣지 않을 것은 체크를 끄세요. 고칠 말만 들어가고 활동 내용은 들어가지 않습니다. <button class="lnk" id="seAll">모두 고르기·끄기</button></p><div id="seC"></div><div id="seL"></div><p class="err1" id="seE" role="alert"></p>
  <div class="end"><button class="btn" data-close>취소</button><button class="btn main" id="seGo"></button></div></div></dialog>
 <dialog id="dDl"><div class="dlg"><h2>고친 엑셀을 내려받을까요?</h2><p><b id="dlN"></b></p><p>자동 고침은 틀릴 수 있습니다. <b>색으로 표시된 곳을 확인한 뒤</b> 나이스에 붙여넣어 주세요. 금지어와 글자 수는 자동으로 고치지 않습니다.</p><div class="end"><button class="btn" data-close>더 확인하기</button><button class="btn main" id="dlGo">확인했어요, 내려받기</button></div></div></dialog>
-<dialog id="dAsk"><div class="dlg"><h2>고객센터</h2><p>만든 선생님(고영빈T)이 보는 시트에 남습니다. <b>학생 이름이나 생기부 문안은 적지 말아 주세요.</b></p>
+<dialog id="dAsk"><div class="dlg"><h2>고객센터</h2><p>만든 선생님(고영빈T)만 볼 수 있습니다. <b>학생 이름이나 생기부 문안은 적지 말아 주세요.</b></p>
  <div class="hb" id="akK" role="group" aria-label="종류"><button class="btn" data-k="안 돼요">안 돼요</button><button class="btn" data-k="불편해요">불편해요</button><button class="btn" data-k="추가 요청">추가 요청</button><button class="btn" data-k="잘못된 지적">잘못된 지적</button></div>
  <div><h3><label for="akT">내용</label></h3><textarea id="akT" maxlength="1000" style="min-height:130px" placeholder="예: 동아리 엑셀을 넣었는데 ‘글이 들어 있지 않은 파일입니다’라고 나와요."></textarea></div>
  <div><h3><label for="akW">답을 받으실 분 (안 적어도 됩니다)</label></h3><input id="akW" maxlength="40" placeholder="예: 1학년 3반 담임" autocomplete="off"></div>
@@ -383,13 +385,13 @@ var o=[];var l=Array.isArray(e);for(f=n.s.c;f<=n.e.c;++f)s[f]=ya(f);for(var c=n.
  * 이 시트에만 접근합니다. 학생 이름과 문안 전체는 받지 않습니다.
  * @OnlyCurrentDoc
  */
-var MOUM = '모음', ASK = '문의', DO = ['고침', '확인 중', '그대로 둠'], MAX = 5000, GR = ['1학년', '2학년', '3학년'];
+var MOUM = '모음', DO = ['고침', '확인 중', '그대로 둠'], MAX = 5000, GR = ['1학년', '2학년', '3학년'];
 var HEAD = ['보낸 날', '과목·동아리', '학기', '반', '번호', '종류', '고칠 말', '고치는 방법', '처리', '교과 선생님 메모', '묶음'];
 var KINDS = /^(대회·수상|시험·성적|자격증|논문·지식재산|해외 활동|가정 배경|교육과정 밖 활동|학교·기관 이름|상호·서비스 이름|대체 표현|서술 방식|개인정보|문자·기호|맞춤법|띄어쓰기|문장부호|문체|영문|종결어미|날짜|글자 수|빈칸|같은 문안|같은 문장|직접 추가한 말|활동 명칭|교과 시간 활동)$/;
 
 function doGet(e) {
   if (e && e.parameter && e.parameter.f) return page_({ ok: false, error: '보낸 내용이 시트까지 오지 못했습니다. 학교 계정으로만 로그인한 창에서 다시 눌러 주세요.' });
-  try { var b = book_(), t = {}; GR.concat([ASK]).forEach(function (n) { var s = b.getSheetByName(n); if (s) t[n] = s.getSheetId(); }); return out_({ ok: !!moum_(), v: 2, open: !closed_(), url: b.getUrl(), name: b.getName(), tabs: t }); } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
+  try { var b = book_(), t = {}; GR.concat(['현황']).forEach(function (n) { var s = b.getSheetByName(n); if (s) t[n] = s.getSheetId(); }); return out_({ ok: !!moum_(), v: 2, open: !closed_(), url: b.getUrl(), name: b.getName(), tabs: t }); } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
 }
 
 function doPost(e) {
@@ -398,9 +400,8 @@ function doPost(e) {
     var c = CacheService.getScriptCache(), n = Number(c.get('n') || 0) + 1; c.put('n', String(n), 60); if (n > 60) throw new Error('지금 요청이 많습니다. 1분 뒤에 다시 눌러 주세요.');
     lock.waitLock(25000);
     var q = out === page_ ? { rows: JSON.parse(e.parameter.rows) } : JSON.parse(e.postData.contents);
-    if (q.ask) return out(ask_(q.ask));
     if (q.undo) return out(undo_(String(q.undo)));
-    if (closed_()) throw new Error('생기부 마감으로 더 받지 않습니다.');
+    if (closed_()) throw new Error('지금은 더 받지 않습니다.');
     var rows = q.rows, id = /^[a-z0-9]{8,24}$/.test(q.id || '') ? q.id : '';
     if (!Array.isArray(rows) || !rows.length || rows.length > 400) throw new Error('보낸 줄 수가 맞지 않습니다.');
     rows = rows.map(function (r) {
@@ -431,13 +432,6 @@ function undo_(id) {
   return { ok: true, removed: n, kept: kept };
 }
 
-function ask_(a) {
-  var kind = clean_(a.kind, 20), text = clean_(a.text, 1000); if (text.length < 4) throw new Error('문의 내용을 조금 더 적어 주세요.');
-  var sh = book_().getSheetByName(ASK); if (!sh) throw new Error('문의를 받을 준비가 되지 않았습니다.'); if (sh.getLastRow() > 1000) throw new Error('문의가 가득 찼습니다.');
-  sh.appendRow([Utilities.formatDate(new Date(), 'Asia/Seoul', 'M월 d일 HH:mm'), kind, "'" + text, "'" + clean_(a.who, 40), "'" + clean_(a.env, 200), '접수', '']);
-  return { ok: true };
-}
-
 /* 학년 탭에서 처리와 메모를 적으면 '모음'에 저장하고 표를 되돌림 */
 function onEdit(e) {
   var g = e.range, sh = g.getSheet(); if (GR.indexOf(sh.getName()) < 0 || g.getLastRow() < 4) return;
@@ -454,10 +448,17 @@ function onEdit(e) {
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('생기부 관리').addItem('더 받지 않기 (마감)', 'close').addItem('다시 받기', 'reopen').addSeparator().addItem('모은 내용 모두 지우기', 'wipe').addToUi();
 }
-function close() { setClosed_(true); book_().toast('이제 검토실에서 넣을 수 없습니다.', '마감', 6); }
-function reopen() { setClosed_(false); book_().toast('다시 넣을 수 있습니다.', '열림', 6); }
+/* 관리 메뉴는 시트를 만든 계정만. setup이 K1을 그 계정만 고칠 수 있게 보호하고, 여기서 그 권한을 확인 */
+function boss_() {
+  var p = moum_().getProtections(SpreadsheetApp.ProtectionType.RANGE).filter(function (x) { return x.getDescription() === '관리'; })[0];
+  if (p && p.canEdit()) return true;
+  SpreadsheetApp.getUi().alert('이 메뉴는 시트를 만든 선생님만 쓸 수 있습니다.'); return false;
+}
+function close() { if (!boss_()) return; setClosed_(true); book_().toast('이제 검토실에서 넣을 수 없습니다.', '마감', 6); }
+function reopen() { if (!boss_()) return; setClosed_(false); book_().toast('다시 넣을 수 있습니다.', '열림', 6); }
 function wipe() {
-  var ui = SpreadsheetApp.getUi(); if (ui.alert('모은 수정 요청과 처리 내용을 모두 지울까요?', '되돌리기 어렵습니다. 문의 내용은 남습니다.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  if (!boss_()) return;
+  var ui = SpreadsheetApp.getUi(); if (ui.alert('모은 수정 요청과 처리 내용을 모두 지울까요?', '되돌리기 어렵습니다.', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
   var sh = moum_(); if (sh.getMaxRows() > 1) sh.getRange(2, 1, sh.getMaxRows() - 1, 11).clearContent(); book_().toast('모두 지웠습니다.', '완료', 6);
 }
 function closed_() { return book_().getSheetByName(MOUM).getRange('K1').getNote() === '마감'; }
@@ -472,6 +473,8 @@ function view_(g) {
 function setup() {
   var b = book_(), m = moum_(), PINE = '#17493b', F = 'Noto Sans KR';
   m.getRange(1, 1, 1, 11).setValues([HEAD]).setBackground(PINE).setFontColor('#ffffff').setFontWeight('bold').setHorizontalAlignment('center'); m.hideColumns(11);
+  m.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(function (x) { if (x.getDescription() === '관리') x.remove(); });
+  var lk = m.getRange('K1').protect().setDescription('관리'); lk.removeEditors(lk.getEditors()); if (lk.canDomainEdit()) lk.setDomainEdit(false);
   GR.forEach(function (n, i) {
     var s = b.getSheetByName(n) || b.insertSheet(n, i); s.clear(); s.clearConditionalFormatRules(); s.setHiddenGridlines(true);
     if (s.getMaxRows() < 2500) s.insertRowsAfter(s.getMaxRows(), 2500 - s.getMaxRows()); if (s.getMaxColumns() > 10) s.deleteColumns(11, s.getMaxColumns() - 10);
@@ -495,12 +498,10 @@ function setup() {
   t.getRange('I4').setFormula('=ARRAYFORMULA(IF(H4:H200="","",COUNTIFS(LEFT(\'모음\'!D:D,1)&"학년",G4:G200,\'모음\'!B:B,H4:H200)))');
   ['고침', '그대로 둠'].forEach(function (w, k) { t.getRange(4, 10 + k).setFormula('=ARRAYFORMULA(IF(H4:H200="","",COUNTIFS(LEFT(\'모음\'!D:D,1)&"학년",G4:G200,\'모음\'!B:B,H4:H200,\'모음\'!I:I,"' + w + '")))'); });
   t.getRange('L4').setFormula('=ARRAYFORMULA(IF(H4:H200="","",I4:I200-J4:J200-K4:K200))'); [90, 60, 60, 80, 70, 30, 70, 210, 60, 60, 80, 70].forEach(function (w, c) { t.setColumnWidth(c + 1, w); }); t.setFrozenRows(3);
-  var q = b.getSheetByName(ASK) || b.insertSheet(ASK); q.getRange(1, 1, 1, 7).setValues([['접수한 때', '종류', '내용', '보낸 선생님', '화면 정보', '상태', '답변·메모']]).setBackground(PINE).setFontColor('#ffffff').setFontWeight('bold').setHorizontalAlignment('center'); [120, 120, 460, 140, 220, 90, 300].forEach(function (w, c) { q.setColumnWidth(c + 1, w); }); q.setFrozenRows(1); q.getRange('C:C').setWrap(true); q.getRange('G:G').setWrap(true);
-  q.getRange('F2:F').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['접수', '확인 중', '해결'], true).build());
-  var u = b.getSheetByName('사용법') || b.insertSheet('사용법'); u.clear(); u.setHiddenGridlines(true); var L = [['생기부 수정요청 사용법', 'h'], ['', ''], ['담임 선생님', 'b'], ['검토실에서 ‘영역별로 모아 보기 → 구글 시트에 모으기’를 누르고 넣을 내용을 고릅니다. 시트를 열 필요는 없습니다.', ''], ['', ''], ['교과·동아리 선생님', 'b'], ['1. 아래 탭에서 학년을 고르고 우리 과목이나 동아리를 찾습니다.', ''], ['2. 나이스에서 반과 번호를 찾아 고칩니다.', ''], ['3. ‘처리’ 칸에서 고침, 확인 중, 그대로 둠을 고릅니다. 전할 말은 메모에 적습니다.', ''], ['메모에도 학생 이름이나 활동 내용은 적지 말아 주세요.', ''], ['', ''], ['시트를 관리하는 선생님', 'b'], ['생기부 마감 다음 날: 위쪽 ‘생기부 관리’ 메뉴에서 ‘더 받지 않기’를 누르고 ‘모은 내용 모두 지우기’를 누릅니다.', ''], ['그 뒤 파일 → 버전 기록에도 예전 내용이 남으므로, 더 쓰지 않으면 이 시트 파일을 삭제하고 휴지통도 비웁니다.', ''], ['내년에는 기재요령 바뀐 점, 창체 활동표, 교육과정 편제표를 새로 반영해야 합니다.', '']];
+  var u = b.getSheetByName('사용법') || b.insertSheet('사용법'); u.clear(); u.setHiddenGridlines(true); var L = [['생기부 수정요청 사용법', 'h'], ['', ''], ['담임 선생님', 'b'], ['검토실에서 ‘영역별로 모아 보기 → 구글 시트에 모으기’를 누르고 넣을 내용을 고릅니다. 시트를 열 필요는 없습니다.', ''], ['우리 반 요청이 얼마나 처리됐는지는 ‘현황’ 탭에서 봅니다.', ''], ['', ''], ['교과·동아리 선생님', 'b'], ['1. 아래 탭에서 학년을 고르고 우리 과목이나 동아리를 찾습니다.', ''], ['2. 나이스에서 반과 번호를 찾아 고칩니다.', ''], ['3. ‘처리’ 칸에서 고침, 확인 중, 그대로 둠을 고릅니다. 전할 말은 메모에 적습니다.', ''], ['메모에도 학생 이름이나 활동 내용은 적지 말아 주세요.', ''], ['', ''], ['시트를 관리하는 선생님', 'b'], ['더 쓰지 않게 되면: 위쪽 ‘생기부 관리’ 메뉴에서 ‘더 받지 않기’와 ‘모은 내용 모두 지우기’를 누릅니다. 시트를 만든 계정만 됩니다.', ''], ['파일 → 버전 기록에도 예전 내용이 남으므로, 마지막에는 이 시트 파일을 삭제하고 휴지통도 비웁니다.', ''], ['내년에는 기재요령 바뀐 점, 창체 활동표, 교육과정 편제표를 새로 반영해야 합니다.', '']];
   L.forEach(function (x, i) { var c = u.getRange(i + 1, 1).setValue(x[0]); if (x[1]) c.setFontWeight('bold').setFontColor(PINE).setFontSize(x[1] === 'h' ? 17 : 13); else c.setFontSize(11); }); u.setColumnWidth(1, 860); u.getRange('A:A').setWrap(true);
-  ['과목별 보기', '계산'].forEach(function (n) { var s = b.getSheetByName(n); if (s) b.deleteSheet(s); });
-  GR.concat(['현황', '문의', '사용법', MOUM]).forEach(function (n, i) { b.setActiveSheet(b.getSheetByName(n)); b.moveActiveSheet(i + 1); }); b.setActiveSheet(b.getSheetByName('1학년'));
+  var old = b.getSheetByName('문의'); if (old && old.getLastRow() < 2) b.deleteSheet(old);
+  GR.concat(['현황', '사용법', MOUM]).forEach(function (n, i) { b.setActiveSheet(b.getSheetByName(n)); b.moveActiveSheet(i + 1); }); b.setActiveSheet(b.getSheetByName('1학년')); m.hideSheet();
 }
 
 function clean_(v, n) { v = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); return /^[=+\-@]/.test(v) ? '[' + v + ']' : v; }
@@ -1605,7 +1606,7 @@ function fillMsg() { $('msgT').textContent = `${gName(pv)} 수정 요청 글`; $
 let way = store.get('way', 'msg');
 /* ---------- 구글 시트 연결: 주소만 이 브라우저에 저장 ---------- */
 /* 우리 학교 공유 시트. 선생님이 따로 연결하지 않아도 이곳으로 들어감 */
-const SCHOOL = { api: 'https://script.google.com/macros/s/AKfycby4BszjsbyzlhXYX1t6EVt952e11QvHq1vvpUN6UumZOkx1SwuIfqBkaN1xWoyoFyeB/exec', sheet: 'https://docs.google.com/spreadsheets/d/1zduZhxDZ2hHcrMqe2PxGzIWTrFucVB8A51yemoPdToI/edit', name: '생기부 수정요청 모음', tabs: { '1학년': 1499374670, '2학년': 714083435, '3학년': 149825566 } }, VER = '2026-12-29';
+const SCHOOL = { api: 'https://script.google.com/macros/s/AKfycby4BszjsbyzlhXYX1t6EVt952e11QvHq1vvpUN6UumZOkx1SwuIfqBkaN1xWoyoFyeB/exec', sheet: 'https://docs.google.com/spreadsheets/d/1zduZhxDZ2hHcrMqe2PxGzIWTrFucVB8A51yemoPdToI/edit', name: '생기부 수정요청 모음', ask: '', tabs: { '1학년': 1499374670, '2학년': 714083435, '3학년': 149825566 } }, VER = '2026-12-29';
 let conn = store.get('conn', {}), gsMsg = null, busy = false;
 const HOME = 'https://jk03006-rgb.github.io/work/saenggibu/';
 if (!conn.api) conn = { ...SCHOOL };
@@ -1780,8 +1781,9 @@ $('plFile').onchange = async e => { const x = e.target.files[0]; e.target.value 
 $('plOff').onclick = () => { plan = { extra: plan.extra }; store.set('plan', plan); planDlg(); };
 $('plSave').onclick = () => { plan.extra = [...new Set($('plMore').value.split('\n').map(x => x.trim()).filter(x => x.length > 1))]; store.set('plan', plan); $('dPlan').close(); if (files.length && !$('work').hidden) run(); toast('활동 명칭을 저장했습니다.'); };
 /* 첫 화면 역할 탭 */
-function role(k) { document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-selected', b.dataset.role === k)); document.querySelectorAll('[data-for]').forEach(x => x.hidden = x.dataset.for !== k); if (k === 'req') links(); }
+function role(k) { document.querySelectorAll('[data-role]').forEach(b => b.setAttribute('aria-selected', b.dataset.role === k)); document.querySelectorAll('[data-for]').forEach(x => x.hidden = x.dataset.for !== k); links(); }
 function links() { const base = (conn.sheet || SCHOOL.sheet).replace(/\/edit.*$/, '/edit'); document.querySelectorAll('[data-gr]').forEach(a => { const g = SCHOOL.tabs[a.dataset.gr]; a.href = base + (g !== undefined && base === SCHOOL.sheet ? `?gid=${g}#gid=${g}` : ''); }); }
+links();
 document.querySelector('.roles').onclick = e => { const b = e.target.closest('[data-role]'); if (b) role(b.dataset.role); };
 if (location.hash === '#request') { role('req'); history.replaceState(history.state, '', location.pathname + location.search); }
 /* 고객센터 */
@@ -1789,12 +1791,13 @@ let askK = '안 돼요';
 function askDlg(k, t = '') { askK = k; $('akT').value = t; $('akE').textContent = ''; pickK(); if (!$('dAsk').open) $('dAsk').showModal(); $('akT').focus(); $('akT').setSelectionRange(t.length, t.length); }
 const pickK = () => $('akK').querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === askK));
 $('akK').onclick = e => { const b = e.target.closest('[data-k]'); if (b) { askK = b.dataset.k; pickK(); } };
+if (!SCHOOL.ask) document.body.classList.add('noask');
 $('bAsk').onclick = () => askDlg('안 돼요'); document.querySelector('.help').onclick = e => { const b = e.target.closest('[data-ask]'); if (b) askDlg(b.dataset.ask); };
 $('akGo').onclick = async () => {
   const text = $('akT').value.trim(), b = $('akGo'); if (text.length < 4) { $('akE').textContent = '내용을 조금 더 적어 주세요.'; return; }
   const ua = navigator.userAgent, env = [(ua.match(/Whale|Edg|Chrome|Firefox|Safari/) || ['기타'])[0], /Windows/.test(ua) ? '윈도우' : /Mac/.test(ua) ? '맥' : /Android|iPhone|iPad/.test(ua) ? '휴대폰·태블릿' : '', `${innerWidth}×${innerHeight}`, VER].filter(Boolean).join(', ');
   b.disabled = true; b.textContent = '보내고 있습니다…';
-  try { await call(SCHOOL.api, { ask: { kind: askK, text, who: $('akW').value.trim(), env } }); $('dAsk').close(); $('akT').value = ''; toast('문의를 보냈습니다. 고맙습니다.'); }
+  try { await call(SCHOOL.ask, { ask: { kind: askK, text, who: $('akW').value.trim(), env } }); $('dAsk').close(); $('akT').value = ''; toast('문의를 보냈습니다. 고맙습니다.'); }
   catch (e) { $('akE').textContent = e.said && e.message ? e.message : '보내지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.'; }
   b.disabled = false; b.textContent = '보내기';
 };
