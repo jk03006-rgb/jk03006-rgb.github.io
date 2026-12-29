@@ -895,7 +895,7 @@ function check(r, opt = {}) {
     const e = a + body.length, last = body.slice(-1), w = (body.match(/\S+$/) || [''])[0], j = jong(last);
     if (/[다요까]$/.test(last) && end) push({ id: 'ending', lv: 'r', cat: '종결어미', s: e - w.length, e, term: w, why: '서술형 문장은 명사형 어미로 끝내야 합니다.', fix: '~함, ~임, ~됨', src: G + '30쪽' });
     else if (j !== 16 && j !== 10 && end === '.') push({ id: 'ending2', lv: 'y', cat: '종결어미', s: e - w.length, e, term: w, why: '명사형 어미(~함, ~임)로 끝나지 않은 문장으로 보입니다.', fix: '~함, ~임, ~됨', src: G + '30쪽' });
-    else if (end === '' || end === '\n') push({ id: 'period', lv: 'b', cat: '문장부호', s: e - w.length, e, term: w, why: '문장 끝에 마침표가 없습니다.', fix: w + '.', src: '한글 맞춤법' });
+    else if (end === '' || end === '\n') /^\s*$/.test(t.slice(e)) && !/(?:[함임됨봄줌킴짐냄침옴남룸림]|[았었였했겠있없많높깊같좋]음)$/.test(w) ? push({ id: 'cutoff', lv: 'r', cat: '글이 끊김', s: e - w.length, e, term: w, why: '글이 문장 중간에서 끝났습니다. 엑셀에서 글이 잘렸을 수 있습니다.', fix: '나이스의 원래 글과 견주기', src: '나이스 엑셀' }) : push({ id: 'period', lv: 'b', cat: '문장부호', s: e - w.length, e, term: w, why: '문장 끝에 마침표가 없습니다.', fix: w + '.', src: '한글 맞춤법' });
   }
   /* 문장부호 */
   const pun = (re, why, fix) => { for (const m of t.matchAll(re)) if (!nearJoint(m.index, m.index + m[0].length)) push({ id: 'pun' + why, lv: 'b', cat: '문장부호', s: m.index, e: m.index + m[0].length, term: m[0].trim() ? m[0].replace(/ /g, '␣') : `빈칸 ${m[0].length}칸`, why, fix, src: '한글 맞춤법' }); };
@@ -1204,10 +1204,34 @@ const HD = { num: NUM, name: NAME, gr: /^학년$/, bn: /^(반|학급)$/, sem: /^
 const noteOf = v => HD.text.test(v) && v.length < 40;
 function headOf(R) { let best = null; R.slice(0, 60).forEach((r, i) => { const h = {}; let n = 0; r.forEach((x, c) => { const v = N(x).replace(/\(.*?\)/g, ''); if (!v || v.length > 30) return; for (const k of Object.keys(HD)) if (h[k] === undefined && HD[k].test(v)) { h[k] = c; n++; break; } }); if (n >= 2 && (!best || n > best.n)) best = { ...h, n, i }; }); return best || { n: 0, i: -1 }; }
 function person(v) { let m; if ((m = v.match(/^([1-3])(\d{2})(\d{2})$/)) || (m = v.match(/^([1-3])([1-9])(\d{2})$/))) return { g: +m[1], b: +m[2], n: +m[3] }; if ((m = v.match(/^(?:([1-3])학년)?(\d{1,2})반?[\/-](\d{1,3})번?$/))) return { g: m[1] ? +m[1] : null, b: +m[2], n: +m[3] }; if ((m = v.match(/^([1-3])[-\/](\d{1,2})[-\/](\d{1,3})$/)) || (m = v.match(/^([1-3])학년(\d{1,2})반(\d{1,3})번$/))) return { g: +m[1], b: +m[2], n: +m[3] }; if ((m = v.match(/^(\d{1,3})번?$/))) return { n: +m[1] }; return null; }
+/* 한 학생의 글이 옆 칸이나 다른 열의 아랫줄로 나뉜 표를 한 칸으로 모음 */
+const done = t => /[.!?。)"'”’]\s*$/.test(t), NOISE = /^(희망분야|동아리명|과목명?|교과|학교|학년|담당|지도교사|사용자명|출력|인쇄|발행|페이지|쪽|비고|합계)|^\d{4}[.\-\/년]|^[\d.,%\/\s:-]+$|고등학교$|[1-3]학년\d{1,2}반/;
+function gather(sh) {
+  const R = sh.rows, h = headOf(R); if (h.i < 0 || h.num === undefined) return sh; const line = [h.i, h.i - 1, h.i + 1].find(i => R[i] && R[i].some(x => noteOf(N(x)) && !/^(자율|진로|동아리)/.test(N(x)))); if (line === undefined) return sh;
+  const tcs = R[line].map((x, c) => noteOf(N(x)) && !/^(자율|진로|동아리)/.test(N(x)) ? c : -1).filter(c => c >= 0); if (tcs.length !== 1) return sh;
+  const tc = tcs[0], W = Math.max(...R.map(r => r.length)), named = c => [h.i - 1, h.i, h.i + 1].some(i => R[i] && N(R[i][c]) && N(R[i][c]).length < 20 && (i <= h.i || i === line)), isH = r => N(r[h.num]) && NUM.test(N(r[h.num])), out = R.map(r => Array.from(r)), s0 = Math.max(h.i, line) + 1;
+  /* 제목이 없는 오른쪽 칸: 앞 칸의 글이 끝맺지 않은 채 이어지는 표일 때만 */
+  const side = []; for (let c = tc + 1; c < W && !named(c); c++) side.push(c);
+  const has = side.filter(c => { const rs = out.slice(s0).filter(r => S(r[tc]).trim() && S(r[c]).trim() && !NOISE.test(N(r[c]))); return rs.length && rs.filter(r => { const prev = side.filter(x => x < c).map(x => S(r[x])).filter(x => x.trim()).pop() || S(r[tc]); return !done(prev); }).length >= rs.length * .3; });
+  let cur = null;
+  for (let i = s0; i < out.length; i++) { const r = out[i]; if (isH(r)) continue; const no = N(r[h.num]);
+    if (S(r[tc]).trim()) for (const c of has) if (S(r[c]).trim() && !NOISE.test(N(r[c]))) { r[tc] = S(r[tc]) + S(r[c]); r[c] = null; }
+    if (NO.test(no) || S(r[tc]).trim()) { if (S(r[tc]).trim()) cur = r[tc]; else if (NO.test(no)) cur = null; continue; }
+    const fill = r.map((x, c) => N(x) ? c : -1).filter(c => c >= 0); if (cur != null && fill.length === 1 && !done(cur) && /[가-힣]/.test(S(r[fill[0]])) && !NOISE.test(N(r[fill[0]])) && !noteOf(N(r[fill[0]]))) { const c = fill[0]; r[tc] = r[c]; r[c] = null; cur = r[tc]; } }
+  return { ...sh, rows: out };
+}
+/* 쪽 번호 줄을 빼고, 앞 쪽의 글이 이어지는 시트는 앞 시트에 붙임 */
+function stitch(list) {
+  const out = []; for (const sh of list) { const rows = sh.rows.filter(r => { const v = N(r.map(S).join('')); return !(v && /^-?\d{1,3}\/\d{1,3}-?$|^-\d{1,3}-$/.test(v)); }), p = out[out.length - 1], h = headOf(rows);
+    if (p && /^(sheet|page|시트|쪽|페이지)?[\s_-]*\(?\d+\)?(쪽|페이지)?$/i.test(sh.name.trim())) { const ph = headOf(p.rows), same = h.i >= 0 && ph.num === h.num && ph.i >= 0 && rows[h.i].every((x, c) => N(x) === N(p.rows[ph.i][c])), first = rows.slice(h.i + 1).find(r => r.some(x => N(x))), nc = ph.num ?? 0;
+      if (first && (same || h.i < 0) && !N(first[nc]) && first.some(x => /[가-힣]/.test(S(x)))) { p.rows = [...p.rows, ...rows.slice(h.i + 1)]; continue; } }
+    out.push({ ...sh, rows }); }
+  return out;
+}
 /* 모양을 모르는 표를 한 줄씩 읽어 문안으로 만듦. 어떤 표든 글이 있으면 읽음 */
 function records(list, fileName) {
   const base = fileName.replace(/\.[^.]+$/, ''), recs = [], keys = new Set();
-  for (let sh of list) { try {
+  for (let sh of stitch(list).map(gather)) { try {
     sh = turn(sh); let R = sh.rows.map(r => Array.from(r || [])), W = Math.max(0, ...R.map(r => r.length)); if (!W) continue;
     let h = headOf(R); const known = new Set(Object.entries(h).filter(([k]) => !['n', 'i', 'text'].includes(k)).map(x => x[1])), len = (c, n) => R.filter((r, i) => i !== h.i && S(r[c]).trim().length > n).length;
     let min = 25, cols = []; for (min of [25, 12, 5]) { const cnt = [...Array(W).keys()].map(c => known.has(c) ? 0 : len(c, min)), most = Math.max(...cnt); if (most) { cols = cnt.map((n, c) => n >= Math.max(1, most * .3) ? c : -1).filter(c => c >= 0); break; } }
@@ -1220,6 +1244,8 @@ function records(list, fileName) {
       const raw = h.i >= 0 ? N(R[h.i][c]) : pre.map(r => N(r[c])).filter(x => x && x.length < 30).pop() || '', ar = areaOf(raw.replace(/\(.*?\)/g, '')) || (/^동아리/.test(raw) ? '동아리활동' : ''); if (cols.length > 1 && /^(원문|수정본|비고|메모|의견|피드백|이전)/.test(raw)) return;
       const kind = ar || (HB.test(raw) ? '행특' : h.area !== undefined ? '영역' : h.club !== undefined ? '동아리활동' : h.subj !== undefined || /세특|세부능력/.test(raw) ? '세특' : /행동특성|종합의견|행발|행특/.test(I) ? '행특' : /세특|세부능력/.test(I) ? '세특' : /동아리/.test(I) ? '동아리활동' : /자율/.test(I) ? '자율·자치활동' : /진로/.test(I) ? '진로활동' : '세특');
       const label = tidy(raw), subj0 = said || (label && label.length < 20 && !GENERAL.test(label) && !noteOf(N(label)) ? label : '') || tidy(sh.name) || tidy(base) || '과세특', club0 = tidy(said || '') || tidy([sh.name, base].map(x => x.replace(/동아리\s*(활동)?|활동|명렬표?|업로드|나이스|NEIS/gi, ' ')).map(tidy).find(Boolean) || '') || '동아리'; let cur = null, seq = 0, keep = {};
+      /* 같은 번호가 잇달아 나오고 앞 글이 끝맺지 않은 표면 이어진 글로 봄 */
+      let pn = '', pt = '', pc = 0, pu = 0; if (h.num !== undefined) R.forEach((r, i) => { if (i <= h.i) return; const a = N(r[h.num]), t = S(r[c]).trim(); if (!a || !t) return; if (a === pn) { pc++; if (!done(pt)) pu++; } pn = a; pt = t; }); const rep = pc > 0 && pu >= pc * .3;
       R.forEach((r, i) => {
         if (i <= h.i && h.i >= 0) return; const v = key => h[key] === undefined ? '' : N(r[h[key]]), t = S(r[c]).trim(); if (v('num') && NUM.test(v('num')) || noteOf(N(t)) && t.length < 20) return;
         const part = ['subj', 'club', 'area'].some(k => v(k) && keep[k] !== undefined && N(keep[k]) !== v(k)); for (const key of ['subj', 'club', 'area', 'sem', 'gr', 'bn', 'hour']) if (v(key)) keep[key] = key === 'subj' || key === 'club' ? S(r[h[key]]).trim() : v(key);
@@ -1229,6 +1255,7 @@ function records(list, fileName) {
         const gm = (keep.gr || '').match(/^([1-3])/), bm = (keep.bn || '').match(/^(?:([1-3])(?:학년|[-\/]))?(\d{1,2})반?$/), g1 = p?.g || (bm && +bm[1]) || (gm ? +gm[1] : gr0), b1 = p?.b || (bm ? +bm[2] : null), cls = b1 ? (g1 ? `${g1}학년 ` : '') + `${b1}반` : cls0;
         const a = kind === '영역' ? areaOf(keep.area || '') || (/자율/.test(keep.area) ? '자율·자치활동' : /진로/.test(keep.area) ? '진로활동' : '동아리활동') : kind, rec = { cls, grade: g1 || null, num: p ? p.n : seq, text: t, joints: [], file: fileName, turn: 0 };
         if (a === '행특') rec.area = '행동특성 및 종합의견'; else if (a === '세특') { rec.area = '세특'; rec.subj = keep.subj || subj0; const sm = (keep.sem || '').match(/^([12])/); if (sm || sem0) rec.sem = +(sm ? sm[1] : sem0); } else { rec.area = a; if (a === '동아리활동') rec.club = keep.club || club0; }
+        if (cur && p && h.num !== undefined && t && [cur.cls, cur.area, cur.subj, cur.sem, cur.club, cur.num].join('|') === [rec.cls, rec.area, rec.subj, rec.sem, rec.club, rec.num].join('|') && (cls && b1 || rep || !done(cur.text))) { if (done(cur.text)) cur.text += '\n'; else cur.joints.push(cur.text.length); cur.text += t; return; }
         const id = () => [rec.cls, rec.area, rec.subj, rec.sem, rec.num, rec.uid].join('|'); while (keys.has(id())) rec.uid = (rec.uid || 1) + 1; keys.add(id()); recs.push(rec); cur = rec;
       });
     });
@@ -1236,14 +1263,28 @@ function records(list, fileName) {
   const by = new Map(); for (const r of recs) { const k = r.area === '세특' ? '세특' : /^행동/.test(r.area) ? '행특' : '창체'; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
   return [...by].map(([kind, records]) => { const cs = new Set(records.map(r => r.cls)); return { kind, cls: cs.size === 1 ? [...cs][0] || null : null, records, hope: null, privacy: [] }; });
 }
+/* 안전장치: 엑셀에 있는 글이 문안에 빠짐없이 들어갔는지 대조. 남은 조각은 앞 글에 잇고, 이을 곳이 없으면 몇 행인지 알림 */
+function sweep(src, files) {
+  const recs = files.flatMap(f => f.records).map(r => ({ r, n: N(r.text) })), lost = []; if (!recs.length) return lost; let last = null;
+  for (const sh of src) { const h = headOf(sh.rows), nc = h.num;
+    sh.rows.forEach((row, i) => { const cells = Array.from(row || []), nv = cells.map(N); if (nv.some(v => /^희망분야/.test(v) || /^봉사활동/.test(v)) || nv.filter(Boolean).length > 3 && nv.filter(v => v && (NUM.test(v) || NAME.test(v) || noteOf(v) || KEY.test(v))).length > 1) return;
+      const no = nc === undefined ? null : person(nv[nc] || '');
+      cells.forEach((x, c) => { const v = nv[c]; if (c === nc || v.length < 2 || !/[가-힣]/.test(v) || NOISE.test(v) || noteOf(v) || areaOf(v) || /조회된데이터|^개인별세부능력|^<.*>$/.test(v)) return;
+        const at = v.length >= 12 ? recs.findIndex((o, k) => o.n.includes(v)) : -1; if (at >= 0) { const near = last && last.o.n.includes(v) ? last.o : recs[at]; last = { o: near, v, i, sh, end: near.n.endsWith(v) }; return; }
+        const name = h.i >= 0 ? N(sh.rows[h.i][c]) : '', open = last && !done(last.o.r.text), same = !no || last && no.n === last.o.r.num;
+        if (v.length < 12 && !(open && same && last.end && !name && nv.filter(Boolean).length < 3 && !Engine.isName(v))) return; if (last && v.length < 12 && last.o.n.endsWith(v)) return;
+        if (last && last.end && same && (open || !name || noteOf(name) || nv.filter(Boolean).length === 1) && !/^(비고|메모|의견|바이트|글자)/.test(name)) { const r = last.o.r; if (open) (r.joints ||= []).push(r.text.length); else r.text += '\n'; r.text += S(x).trim(); last.o.n = N(r.text); last = { ...last, v, end: true }; return; }
+        if (v.length >= 25 && !/^(비고|메모|의견|원문|수정본|피드백|이전)/.test(name)) lost.push(`${src.length > 1 ? sh.name + ' ' : ''}${sh.at.r + i + 1}행`); }); }); }
+  return [...new Set(lost)];
+}
 /* 어떤 파일이든: 나이스 표로 먼저 읽고, 빠진 글이 많으면 한 줄씩 읽음 */
 function all(u, fileName) {
-  const raw = sheets(u), safe = (f, d) => { try { return f(); } catch (e) { console.warn(e); return d; } }, size = fs => fs.reduce((a, f) => a + f.records.reduce((b, r) => b + N(r.text).length, 0), 0), w = safe(() => widen(raw), { sheets: raw }), got = safe(() => Engine.read(w.sheets, fileName), { skipped: raw.map(x => x.name), files: [] });
+  const src = sheets(u), raw = (() => { try { return src.map(gather); } catch (e) { console.warn(e); return src; } })(), safe = (f, d) => { try { return f(); } catch (e) { console.warn(e); return d; } }, size = fs => fs.reduce((a, f) => a + f.records.reduce((b, r) => b + N(r.text).length, 0), 0), w = safe(() => widen(raw), { sheets: raw }), got = safe(() => Engine.read(w.sheets, fileName), { skipped: raw.map(x => x.name), files: [] });
   const names = new Set(got.skipped), rest = got.files.length ? raw.filter(x => names.has(x.name)) : raw; let files = got.files;
   for (const p of records(rest, fileName)) { const o = files.find(y => y.kind === p.kind); if (!o) files.push(p); else { if (o.cls !== p.cls) { o.records.forEach(r => r.cls ||= o.cls); o.cls = null; } o.records.push(...p.records); } }
   const total = raw.reduce((a, s) => a + s.rows.reduce((b, r) => b + r.reduce((c, x) => c + (S(x).trim().length > 40 ? N(x).length : 0), 0), 0), 0);
   if (size(files) < total * .6) { const again = records(raw, fileName); if (size(again) > size(files) * 1.2) files = again; }
-  return { files, hid: safe(() => secret(raw), []) };
+  return { files, lost: safe(() => sweep(src, files), []), hid: safe(() => secret(src), []) };
 }
 return { sheets, widen, secret, records, all, clsOf, col, N, S };
 })();
@@ -1453,10 +1494,10 @@ async function load(fs, mode) {
     if (/\.hwp$/i.test(file.name)) { line(`${esc(file.name)}: 옛 한글 형식(hwp)은 읽지 못합니다. 한글에서 ‘다른 이름으로 저장’ → <b>hwpx</b>로 저장한 뒤 넣어 주세요.`, true); continue; }
     if (/\.hwpx$/i.test(file.name)) { await takePlan(file); continue; }
     try {
-      const { files: fsx, hid } = Intake.all(new Uint8Array(await file.arrayBuffer()), file.name), got = { files: fsx };
+      const { files: fsx, hid, lost } = Intake.all(new Uint8Array(await file.arrayBuffer()), file.name), got = { files: fsx };
       /* 개인정보가 있어도 읽되, 어디에 남았는지 알려 줌 */
       const pv = hid.flatMap(h => h.at.map(a => `${h.sheet ? `‘${h.sheet}’ 시트 ` : ''}${a.t}${a.cells.length && a.cells.length < 4 ? ` ${a.cells.map(x => x[0]).join(', ')}칸` : ''}`)); got.files.forEach(p => { p.privacy = pv.length > 6 ? [...pv.slice(0, 6), `그 밖에 ${pv.length - 6}곳`] : pv; });
-      take(got, file.name, old).forEach(t => line(t));
+      if (lost.length && fsx[0]) fsx[0].lost = lost; take(got, file.name, old).forEach(t => line(t));
       if (!got.files.length) line(`${esc(file.name)}: 글이 들어 있지 않은 파일입니다. 특기사항이 적힌 파일인지 확인해 주세요.`, true);
     } catch (e) { line(`${esc(file.name)}: ${WHY[e.code] || WHY.kind}`, true); }
   }
@@ -1512,6 +1553,7 @@ function run() {
   data = Engine.checkAll(files, { ...opt, names: Plan.make(plan.items || PLAN0, plan.extra || []) });
   { const G = new Map(); for (const r of data.list) for (const x of r.finds) { x.gk = byDup(x) ? x.id + x.why + x.term : x.id === 'en' ? 'en|' + r.cls + '|' + r.place + '|' + x.term : x.hash; if (!G.has(x.gk)) G.set(x.gk, { xs: [], who: new Set() }); const g = G.get(x.gk); g.xs.push(x); g.who.add(r.cls + r.num); x.g = g; } }
   { const solo = data.list.length && !data.list.some(HOMEA); if (solo) scope = 'all'; document.querySelector('[data-w=home]').textContent = solo ? '내가 고칠 것' : '담임이 고칠 것'; }
+  for (const x of files) if (x.lost) data.notices.unshift({ lv: 'r', cls: null, title: '엑셀에서 넣지 못한 글이 있습니다.', body: `${x.name}의 ${x.lost.slice(0, 8).join(', ')}${x.lost.length > 8 ? ` 등 ${x.lost.length}곳` : ''}입니다. 어느 학생의 글인지 알 수 없었습니다. 엑셀에서 확인해 주세요.`, src: x.name });
   const pv = files.filter(x => x.privacy.length);
   $('priv').hidden = !pv.length; $('priv').innerHTML = pv.length ? `<b>이름, 학교명 같은 개인정보가 들어 있습니다.</b> 학생 개인정보 보안을 위해 지워 주세요.<br>${[...new Map(pv.map(x => [x.name, x])).values()].map(x => `${esc(x.name)}: <b>${x.privacy.map(esc).join(', ')}</b>`).join('<br>')}` : '';
   const cs = [...new Set(data.list.map(r => r.cls))]; $('cls').hidden = cs.length < 2; { const gs = new Map(); cs.forEach(c => { const k = (c.match(/^[1-3]학년/) || ['반'])[0]; gs.set(k, [...(gs.get(k) || []), c]); }); $('cls').innerHTML = '<option value="">모든 반</option>' + [...gs].map(([k, v]) => gs.size > 1 ? `<optgroup label="${k}">${v.map(c => `<option>${esc(c)}</option>`).join('')}</optgroup>` : v.map(c => `<option>${esc(c)}</option>`).join('')).join(''); }
@@ -1541,7 +1583,7 @@ function side() {
   $('levels').innerHTML = Object.keys(LV).map(k => `<button class="lv ${k}" data-l="${k}" aria-pressed="${f.lv.has(k)}"><span>${LV[k]}<small>${LS[k]}</small></span><b>${lv[k].size}</b></button>`).join('');
   const allF = data.list.filter(r => !f.cls || r.cls === f.cls).flatMap(r => r.finds), left = new Set(allF.filter(x => !st(x)).map(x => x.gk)), tot = new Set(allF.map(x => x.gk)).size, dn = tot - left.size, on = tot ? Math.floor(dn / tot * 24) || (dn ? 1 : 0) : 24;
   $('prog').innerHTML = `<b>${dn < tot ? `${tot.toLocaleString()}개 중 ${dn.toLocaleString()}개 확인` : XM ? '모두 확인했습니다. 메리 크리스마스!' : '모두 확인했습니다. 수고하셨습니다!'}</b><span class="bulbs" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span>`;
-  $('notices').innerHTML = f.num || f.place || f.cat || f.q || f.term || f.state === 'clean' ? '' : data.notices.filter(n => (!f.cls || n.cls === f.cls) && f.lv.has(n.lv)).map(n => `<div class="notice ${n.lv}"><b>${esc(n.title)}</b>${esc(n.body)} (${esc(n.src)})</div>`).join('');
+  $('notices').innerHTML = f.num || f.place || f.cat || f.q || f.term || f.state === 'clean' ? '' : data.notices.filter(n => (!f.cls || !n.cls || n.cls === f.cls) && f.lv.has(n.lv)).map(n => `<div class="notice ${n.lv}"><b>${esc(n.title)}</b>${esc(n.body)} (${esc(n.src)})</div>`).join('');
 }
 function rows() { return data.list.filter(r => okR(r)).map(r => ({ r, xs: f.state === 'clean' ? [] : pick(r) })).filter(o => f.state === 'clean' ? !o.r.finds.some(x => !st(x)) : o.xs.length); }
 function paint(r, xs) {
@@ -1552,7 +1594,7 @@ function paint(r, xs) {
 }
 const byDup = x => ['dup', 'same', 'cross', 'act'].includes(x.id);
 function note(x) {
-  const s = st(x), t = x.term.length > 46 ? x.term.slice(0, 44) + '…' : x.term;
+  const s = st(x), t = x.term;
   return `<li class="note ${x.lv} ${s ? 'done' : ''}" data-h="${x.hash}"><span class="chip">${esc(x.cat)}</span><button class="t">${esc(t)}</button><span class="fx">${esc(x.fix)}</span><span class="why">${esc(x.why)}</span><span class="src">${esc(x.src)}</span>${tag(x)}
   <div class="act"><button data-a="fix" aria-pressed="${s === 'fix'}">고침</button><button data-a="ok" aria-pressed="${s === 'ok'}">문제없음${x.g.who.size > 1 ? ` (${x.g.who.size}명 모두)` : ''}</button>${x.e > x.s && !byDup(x) ? `<button data-a="skip" aria-pressed="${s === 'skip'}">이 말 모두 문제없음</button>` : ''}<button data-bug class="bug">잘못된 지적 알리기</button></div></li>`;
 }
@@ -1567,7 +1609,7 @@ function groups(rs) {
   return [...m.values()].map((g, i) => ({ ...g, i, gr: g.o > 3 ? gradeOf(g.recs[0].r) : 0 })).sort((a, b) => a.o - b.o || a.gr - b.gr || (a.o === 3 ? a.k.localeCompare(b.k, 'ko') : a.i - b.i));
 }
 const many = () => !f.cls && !$('cls').hidden, who1 = r => (many() ? r.cls + ' ' : '') + r.num + '번';
-const cut = (r, x) => { const a = Math.max(0, x.s - 16), b = Math.min(r.text.length, x.e + 16); return [(a ? '…' : '') + r.text.slice(a, x.s), r.text.slice(x.s, x.e), r.text.slice(x.e, b) + (b < r.text.length ? '…' : '')]; };
+const cut = (r, x) => { const [a, b] = bound(r, x.s, x.e); return [r.text.slice(a, x.s).trimStart(), r.text.slice(x.s, x.e), r.text.slice(x.e, b).trimEnd()]; };
 let gs = [], full = store.get('full', true);
 /* 같은 지적(본문이 똑같은 학생들 등)은 한 줄로 묶음 */
 function lines(xs) {
@@ -1577,8 +1619,8 @@ function lines(xs) {
 const whoL = l => { const c = new Map(); for (const { r } of l.all) { const k = many() ? r.cls + ' ' : ''; if (!c.has(k)) c.set(k, new Set()); c.get(k).add(r.num); } return [...c].map(([k, v]) => k + [...v].join(', ') + '번').join(' / '); };
 const clsName = () => f.cls || (many() ? '모든 반' : data.list[0]?.cls || '');
 function lineHtml(l) {
-  const { r, x } = l, c = x.e > x.s && x.e - x.s < 70 ? cut(r, x) : null, all = k => l.all.every(o => st(o.x) === k);
-  return `<div class="ln" data-hs="${l.all.map(o => o.x.hash).join(' ')}"><span class="n">${esc(whoL(l))}</span><div class="cx">${c ? `${esc(c[0])}<mark class="${x.lv}">${esc(c[1]).replace(/ /g, '&nbsp;')}</mark>${esc(c[2])}` : `<mark class="${x.lv}">${esc(x.term.length > 70 ? x.term.slice(0, 68) + '…' : x.term)}</mark>`}</div><div class="fxs"><span class="fx">${esc(x.fix)}</span><small>${esc(x.why)}</small>${tag(x)}</div><div class="act"><button data-a="fix" aria-pressed="${all('fix')}">고침</button><button data-a="ok" aria-pressed="${all('ok')}">문제없음</button></div></div>`;
+  const { r, x } = l, c = x.e > x.s && !byDup(x) ? cut(r, x) : null, all = k => l.all.every(o => st(o.x) === k);
+  return `<div class="ln" data-hs="${l.all.map(o => o.x.hash).join(' ')}"><span class="n">${esc(whoL(l))}</span><div class="cx">${c ? `${esc(c[0])}<mark class="${x.lv}">${esc(c[1]).replace(/ /g, '&nbsp;')}</mark>${esc(c[2])}` : `<mark class="${x.lv}">${esc(x.term)}</mark>`}</div><div class="fxs"><span class="fx">${esc(x.fix)}</span><small>${esc(x.why)}</small>${tag(x)}</div><div class="act"><button data-a="fix" aria-pressed="${all('fix')}">고침</button><button data-a="ok" aria-pressed="${all('ok')}">문제없음</button></div></div>`;
 }
 const cn = xs => new Set(xs.map(o => o.x.gk)).size;
 const cntBy = xs => Object.keys(LV).filter(k => xs.some(o => o.x.lv === k)).map(k => `<span class="chip ${k}">${LV[k]} ${cn(xs.filter(o => o.x.lv === k))}</span>`).join(' ');
@@ -1591,7 +1633,7 @@ const swap0 = o => `${o.x.term || '빈칸'} → ${o.to.trim() || '빈칸 정리'
 const swap = o => `${esc(o.x.id === 'lead' ? '맨 앞 빈칸' : !o.x.term || /^빈칸/.test(o.x.term) ? o.x.term : o.x.e - o.x.s > 40 ? '…' : o.x.term)} → ${esc(o.to.trim() ? o.to : o.to ? '빈칸 1칸' : '삭제')}`;
 function homeCard({ r, m, man, sug }) {
   const over = m.bytes > r.limit, body1 = m.own ? `<textarea class="own" data-own="${esc(r.key)}" aria-label="${r.num}번 ${esc(r.place)} 직접 고치기">${esc(m.text)}</textarea>` : `<div class="txt">${m.seg.map(s => s.was != null ? `<del>${esc(s.was)}</del><ins>${esc(s.t)}</ins>` : s.t === '\n' ? '<span class="pbr"></span>' : s.hint && f.lv.has(s.hint.lv) ? `<mark class="${s.hint.lv}">${esc(s.t).replace(/ /g, '&nbsp;')}</mark>` : esc(s.t)).join('')}</div>`;
-  return `<article class="rec home" data-key="${esc(r.key)}"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by ${over ? 'over' : ''}">${m.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트</span><span class="mm"><button class="btn" data-own1>${m.own ? '제안 고르기로 되돌리기' : '직접 고치기'}</button><button class="btn main" data-cpy>고친 문안 복사</button></span></div>${body1}<div class="notes">${m.own ? '<p class="nt">직접 고친 글입니다. 고친 내용은 바로 저장되고, 엑셀에도 이 글이 들어갑니다.</p>' : sug.length ? `<h4>고칠 말 제안 <button class="lnk" data-pick1>${sug.every(o => o.on || o.clash) ? '모두 풀기' : '이 문안 모두 고르기'}</button></h4>${sug.map(o => `<label class="sw${o.on ? '' : ' no'}"><input type="checkbox" data-on="${o.x.hash}"${o.on ? ' checked' : ''}><span><b>${swap(o)}</b><small>${o.clash ? '바로 옆의 다른 고침과 겹쳐 함께 고칠 수 없습니다.' : esc(o.x.why)}</small></span></label>`).join('')}` : ''}${man.length ? `<h4>직접 보실 곳</h4><ul>${man.map(x => `<li class="note ${x.lv}"><span class="chip">${esc(x.cat)}</span><b class="t">${esc(x.term.length > 46 ? x.term.slice(0, 44) + '…' : x.term)}</b><span class="fx">${esc(x.fix)}</span><span class="why">${esc(x.why)}</span></li>`).join('')}</ul>` : ''}</div></article>`;
+  return `<article class="rec home" data-key="${esc(r.key)}"><div class="hd"><span class="no">${r.num}번</span><b>${esc(r.place)}</b>${f.cls || $('cls').hidden ? '' : `<span>${esc(r.cls)}</span>`}<span class="by ${over ? 'over' : ''}">${m.bytes.toLocaleString()} / ${r.limit.toLocaleString()}바이트</span><span class="mm"><button class="btn" data-own1>${m.own ? '제안 고르기로 되돌리기' : '직접 고치기'}</button><button class="btn main" data-cpy>고친 문안 복사</button></span></div>${body1}<div class="notes">${m.own ? '<p class="nt">직접 고친 글입니다. 고친 내용은 바로 저장되고, 엑셀에도 이 글이 들어갑니다.</p>' : sug.length ? `<h4>고칠 말 제안 <button class="lnk" data-pick1>${sug.every(o => o.on || o.clash) ? '모두 풀기' : '이 문안 모두 고르기'}</button></h4>${sug.map(o => `<label class="sw${o.on ? '' : ' no'}"><input type="checkbox" data-on="${o.x.hash}"${o.on ? ' checked' : ''}><span><b>${swap(o)}</b><small>${o.clash ? '바로 옆의 다른 고침과 겹쳐 함께 고칠 수 없습니다.' : esc(o.x.why)}</small></span></label>`).join('')}` : ''}${man.length ? `<h4>직접 보실 곳</h4><ul>${man.map(x => `<li class="note ${x.lv}"><span class="chip">${esc(x.cat)}</span><b class="t">${esc(x.term)}</b><span class="fx">${esc(x.fix)}</span><span class="why">${esc(x.why)}</span></li>`).join('')}</ul>` : ''}</div></article>`;
 }
 function homeHtml() {
   const rs = homeRows(), sg = rs.flatMap(o => o.m.own ? [] : o.sug), a = cn(sg), on = sg.filter(o => o.on).length, b = cn(rs.flatMap(o => o.man.map(x => ({ x })))), has = data.list.some(HOMEA), cnt = h => cn(data.list.filter(r => HOMEA(r) === h && (!f.cls || r.cls === f.cls)).flatMap(r => r.finds.filter(x => f.lv.has(x.lv) && !st(x)).map(x => ({ x })))), nh = cnt(true), ne = cnt(false), etc = scope === 'all' ? 0 : ne, own = rs.filter(o => o.m.own).length;
@@ -1745,7 +1787,7 @@ function sheetRows(list) {
       else if (!byDup(x) && x.e > x.s) w = `[${w.length > 24 ? w.slice(0, 22) + '…' : w}]`;
       if (/^(middot|quote1|quote2|symbol)$/.test(x.id)) { const a = (t.slice(0, x.s).match(/[^\s.,()]{0,8}$/) || [''])[0], b = (t.slice(x.e).match(/^[^\s.,()]{0,8}/) || [''])[0], to = Mend.auto(x, t); w = `[${a}${t.slice(x.s, x.e)}${b}]`; if (to != null) fix = `${a}${to}${b}`; }
       if (byDup(x)) fix = x.id === 'same' ? '다른 학생과 본문이 똑같음. ' + x.fix : x.fix;
-      out.push([day, r.area === '동아리활동' ? gName(g) : r.subj, r.sem ? r.sem + '학기' : '', r.cls, [...n].join(', '), x.cat, w, fix].map(safe)); out[out.length - 1].hs = h;
+      out.push([day, r.area === '동아리활동' ? gName(g) : r.subj, r.sem ? r.sem + '학기' : '', r.cls, [...n].join(', '), x.id === 'cutoff' ? '글자 수' : x.cat, w, x.id === 'cutoff' ? '글이 중간에 끊김. 나이스의 원래 글 확인' : fix].map(safe)); out[out.length - 1].hs = h;
     }
   }
   return out;
@@ -1776,7 +1818,7 @@ function body() {
   if (f.view === 'term' && f.state !== 'clean') {
     const m = new Map(); for (const { r, xs } of rs) for (const x of xs) { if (!m.has(x.tkey)) m.set(x.tkey, { x, who: new Set(), c: 0, rs: new Map() }); const o = m.get(x.tkey); o.c++; o.who.add(r.num); if (!o.rs.has(r)) o.rs.set(r, []); o.rs.get(r).push(x); }
     const a = [...m.values()].sort((p, q) => RK[p.x.lv] - RK[q.x.lv] || q.c - p.c);
-    $('out').innerHTML = panel(groups(rs)) + `<div class="scroll"><table class="terms"><thead><tr><th>표현</th><th>횟수</th><th>번호</th><th>제안</th><th></th></tr></thead><tbody>${a.map(o => `<tr><td><span class="dot ${o.x.lv}"></span><b>${esc(o.x.term.length > 60 ? o.x.term.slice(0, 58) + '…' : o.x.term)}</b><br>${esc(o.x.cat)}</td><td>${o.c}</td><td>${[...o.who].sort((p, q) => p - q).join(', ')}</td><td>${esc(o.x.fix)}</td><td><div class="act">${btn(groups([...o.rs].map(([r, xs]) => ({ r, xs }))))}<button data-t="${esc(o.x.tkey)}">문안 보기</button>${o.x.e > o.x.s && !byDup(o.x) ? `<button data-s="${esc(o.x.tkey)}">모두 문제없음</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`; return;
+    $('out').innerHTML = panel(groups(rs)) + `<div class="scroll"><table class="terms"><thead><tr><th>표현</th><th>횟수</th><th>번호</th><th>제안</th><th></th></tr></thead><tbody>${a.map(o => `<tr><td><span class="dot ${o.x.lv}"></span><b>${esc(o.x.term)}</b><br>${esc(o.x.cat)}</td><td>${o.c}</td><td>${[...o.who].sort((p, q) => p - q).join(', ')}</td><td>${esc(o.x.fix)}</td><td><div class="act">${btn(groups([...o.rs].map(([r, xs]) => ({ r, xs }))))}<button data-t="${esc(o.x.tkey)}">문안 보기</button>${o.x.e > o.x.s && !byDup(o.x) ? `<button data-s="${esc(o.x.tkey)}">모두 문제없음</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`; return;
   }
   $('out').innerHTML = (f.state === 'clean' ? '' : panel(groups(rs))) + rs.slice(0, shown).map(card).join('') + (rs.length > shown ? `<button class="btn more" id="more">다음 25건 더 보기 (${rs.length - shown}건 남음)</button>` : '');
 }
