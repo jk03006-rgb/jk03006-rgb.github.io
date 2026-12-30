@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1f3d63">
 <title>나고야·다카야마 여행</title>
@@ -12,8 +12,10 @@
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="나고야·다카야마 여행">
 <meta property="og:description" content="우리 가족 여행 일정이에요.">
-<meta property="og:url" content="https://jk03006-rgb.github.io/trip/nagoya/">
 <meta property="og:image" content="https://jk03006-rgb.github.io/trip/nagoya/thumb.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:site_name" content="가족 여행">
+<meta name="twitter:image" content="https://jk03006-rgb.github.io/trip/nagoya/thumb.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -35,10 +37,10 @@ h1{font-size:1.5rem;margin:0 0 8px}p{margin:0}
 <main id="no" hidden><img src="thumb.jpg" alt="" width="1200" height="630" style="height:auto"><h1>공유받은 링크로 열어 주세요</h1><p>이 일정은 가족이 보낸 링크로만 볼 수 있어요. 받은 메시지의 링크를 다시 눌러 주세요.</p></main>
 <script>
 (async()=>{
-const IV='AmJXOILIbtX76F1B',CT='01BjIkY6RsTnv0cvnjcqzfMdYA39sgWiVu+EgCYMHDc9q9rMfEDgjtFDEjgfGXrgTKuLQYxxWcNEj+RuRD5AvUhG4sD31XZ1w20nZwPeUuSUD4Znu4oSoMnMJlq2PCHCqvEvDHi5uNKWP0o4y88M4PtLtSq37Y9laCuI9GOI+PhT1w==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const IV='5lioKSraSNqawdfw',CT='4xiED8iDSQHi+AKaspSDbo9jOeajkeo07NyRBC1z0N48yYJTumWhI3H39ll1XHgH8YDyELuv/XIirjQfTysiZHK3C5fL/+2f6L3lDOo/91nKWMkRoEQj6CfhNRM5hM+vG6qbXBd/cSXUs3++hqkM6uOnXkLgBwYnPz4gzxPEA5mFKQ==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const mem={get(){try{return localStorage.getItem('trip-key')}catch(e){return null}},set(v){try{localStorage.setItem('trip-key',v)}catch(e){}}};
 const open=async k=>{if(!k)return null;try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)),y=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(IV)},y,b(CT)))}catch(e){return null}};
-const k=decodeURIComponent(location.hash.slice(1)).trim();
+const k=(new URLSearchParams(location.search).get('k')||decodeURIComponent(location.hash.slice(1))).trim();
 let u=await open(k);if(u)mem.set(k);else u=await open(mem.get());
 if(!u){document.getElementById('wait').hidden=true;document.getElementById('no').hidden=false;return}
 const f=document.createElement('iframe');f.src=u;f.title='나고야·다카야마 여행 일정';f.allow='clipboard-write';f.onload=()=>document.getElementById('wait').hidden=true;document.body.append(f);
