@@ -187,7 +187,7 @@ header.top #bAdd{background:var(--red);color:#fff}header.top #bXls{background:va
 .r>.chip,.chip.r{background:var(--redbg);color:#a3223b}.y>.chip,.chip.y{background:var(--goldbg);color:var(--goldink)}.b>.chip,.chip.b{background:var(--bluebg);color:#1d4d78}
 .note .fx{color:var(--ok);font-weight:700;display:block}
 .note .why{color:#3f524c;display:block}
-.note .src{color:var(--sub);font-size:13.5px}.note .src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#bxHint{margin-top:8px;font-weight:700;color:#7a4a00}.note .src{color:var(--sub);font-size:13.5px}.note .src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .act button{border:1.5px solid #b9ccc8;background:#fff;border-radius:99px;font-size:14px;font-weight:700;padding:2px 13px}
 .act button:hover{border-color:var(--pine);background:var(--okbg)}
@@ -373,7 +373,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 <dialog id="dJoin"><div class="dlg"><h2 id="jnT"></h2><p id="jnP"></p><div class="end"><button class="btn" data-close>취소</button><button class="btn main" id="jnGo">이 학교로 설정</button></div></div></dialog>
 <dialog id="dBox"><div class="dlg"><h2 id="bxH">문의함</h2><form id="bxF"><p id="bxP"></p>
  <div id="bxC"><h3><label for="bxCode">등록 번호</label></h3><input id="bxCode" maxlength="20" autocomplete="off"></div>
- <div><h3><label for="bxPw">비밀번호</label></h3><input id="bxPw" type="password" maxlength="64" autocomplete="current-password"></div>
+ <div><h3><label for="bxPw">비밀번호</label></h3><input id="bxPw" type="password" maxlength="64" autocomplete="current-password" aria-describedby="bxHint"><p id="bxHint" hidden>힌트: 길다</p></div>
  <div id="bxA"><h3><label for="bxPw2">비밀번호 한 번 더</label></h3><input id="bxPw2" type="password" maxlength="64" autocomplete="new-password"></div>
  <p class="err1" id="bxE" role="alert"></p><div class="end"><button type="button" class="btn" data-close>닫기</button><button class="btn main" id="bxGo">열기</button></div></form>
  <div id="bxL" hidden></div></div></dialog>
@@ -1834,7 +1834,7 @@ function put1(fs) {
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
 const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
 /* 프로그램이 바뀌면 전에 읽어 둔 글은 쓰지 않음 */
-const BUILD = 'ecdaf84630', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
+const BUILD = '44237acd98', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
   load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (o.v !== BUILD) { this.clear(); setTimeout(() => toast('프로그램이 새로 바뀌었습니다. 엑셀을 다시 넣어 주세요.'), 400); return []; } if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
 function show(work) { $('toast').hidden = true;
@@ -2324,9 +2324,9 @@ let boxKey = '', boxSet = true, boxDel = '';
 const keyOf = async pw => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('icheon-saenggibu-inbox'), iterations: 300000 }, k, 256))].map(b => b.toString(16).padStart(2, '0')).join(''); };
 const box = o => call(SCHOOL.ask, { ...o, key: boxKey });
 async function openBox() {
-  boxKey = ''; $('bxF').reset(); $('bxF').hidden = false; $('bxL').hidden = true; $('bxL').innerHTML = ''; $('bxE').textContent = ''; $('bxP').textContent = '확인하고 있습니다…'; $('bxC').hidden = $('bxA').hidden = true; $('bxGo').disabled = true; $('dBox').showModal();
+  boxKey = ''; $('bxF').reset(); $('bxF').hidden = false; $('bxL').hidden = true; $('bxL').innerHTML = ''; $('bxE').textContent = ''; $('bxP').textContent = '확인하고 있습니다…'; $('bxC').hidden = $('bxA').hidden = $('bxHint').hidden = true; $('bxGo').disabled = true; $('dBox').showModal();
   try { boxSet = (await call(SCHOOL.ask, { box: 'state' })).set; } catch { $('bxP').textContent = ''; $('bxE').textContent = '문의함에 닿지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; return; }
-  $('bxC').hidden = $('bxA').hidden = boxSet; $('bxP').textContent = boxSet ? '만든 선생님만 볼 수 있습니다.' : '처음 한 번, 비밀번호를 정합니다. 10자 이상으로 적어 주세요.'; $('bxGo').textContent = boxSet ? '열기' : '비밀번호 정하기'; $('bxGo').disabled = false; $(boxSet ? 'bxPw' : 'bxCode').focus();
+  $('bxC').hidden = $('bxA').hidden = boxSet; $('bxHint').hidden = !boxSet; $('bxP').textContent = boxSet ? '만든 선생님만 볼 수 있습니다.' : '처음 한 번, 비밀번호를 정합니다. 10자 이상으로 적어 주세요.'; $('bxGo').textContent = boxSet ? '열기' : '비밀번호 정하기'; $('bxGo').disabled = false; $(boxSet ? 'bxPw' : 'bxCode').focus();
 }
 $('bBox').onclick = openBox; if (SCHOOL.ask && location.hash === '#inbox') { history.replaceState(history.state, '', location.pathname + location.search); openBox(); }
 $('dBox').addEventListener('close', () => { boxKey = ''; $('bxF').reset(); $('bxL').innerHTML = ''; });
