@@ -187,7 +187,7 @@ header.top #bAdd{background:var(--red);color:#fff}header.top #bXls{background:va
 .r>.chip,.chip.r{background:var(--redbg);color:#a3223b}.y>.chip,.chip.y{background:var(--goldbg);color:var(--goldink)}.b>.chip,.chip.b{background:var(--bluebg);color:#1d4d78}
 .note .fx{color:var(--ok);font-weight:700;display:block}
 .note .why{color:#3f524c;display:block}
-#bxHint{margin-top:8px;font-weight:700;color:#7a4a00}.note .src{color:var(--sub);font-size:13.5px}.note .src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+#siteN,#bxS{white-space:normal}.siteN{white-space:pre-wrap!important;background:#fff3cf;border:2px solid #e6ab3c;border-radius:18px;padding:16px 24px;font-size:18px;font-weight:700;color:#4b3500;margin:0 0 18px;grid-column:1/-1}#bxS{display:grid;gap:18px}#bxS[hidden]{display:none}#bxM{margin:0 0 16px}#bxS textarea{min-height:92px}#bxS ol{padding-left:22px;display:grid;gap:10px;margin:0}.edbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:30;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:2px solid #17493b;border-radius:24px;padding:12px 18px;width:max-content;max-width:calc(100vw - 24px)}.edbar[hidden]{display:none}#start.ed{padding-bottom:110px}#bxS input{width:100%;border:1.5px solid #b9ccc8;border-radius:14px;padding:11px 16px;font:inherit}#start.ed :is(h2,p,li,b,small,.btn,span):not(.roles *,.tabs *,#siteN,#resume *,#schCard *){cursor:text;outline:1.5px dashed #c22f49;outline-offset:2px}#bxHint{margin-top:8px;font-weight:700;color:#7a4a00}.note .src{color:var(--sub);font-size:13.5px}.note .src a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .act button{border:1.5px solid #b9ccc8;background:#fff;border-radius:99px;font-size:14px;font-weight:700;padding:2px 13px}
 .act button:hover{border-color:var(--pine);background:var(--okbg)}
@@ -289,6 +289,7 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
 <g transform="translate(604 284)"><circle cx="0" cy="58" r="29" fill="#fff" stroke="#d5e4e7" stroke-width="2"/><circle cx="0" cy="18" r="20" fill="#fff" stroke="#d5e4e7" stroke-width="2"/><circle cx="-7" cy="14" r="2.6" fill="#1f2d2a"/><circle cx="7" cy="14" r="2.6" fill="#1f2d2a"/><path d="M0 19l16 4-16 3z" fill="#ee8a3c"/><path d="M-19 32q19 10 38 0l1 8q-20 10-40 0zM8 38l11 3-3 22-10-3z" fill="#c22f49"/><path d="M-17 4q3-26 26-22 14 3 18 18-9-8-15-4l5 8z" fill="#c22f49"/><circle cx="27" cy="2" r="5" fill="#fff"/></g>
 </svg><div class="say"><h2>생기부, 보내기 전에 한 번 더</h2><p id="greet">엑셀만 넣으면 고칠 곳을 찾아 드립니다.</p></div></div>
 <div class="start">
+ <p class="siteN" id="siteN" role="status" hidden></p>
  <div class="roles" role="tablist" aria-label="무엇을 하시나요"><button role="tab" data-role="check" aria-selected="true"><b>생기부 검토하기</b><small>담임 선생님</small></button><button role="tab" data-role="req" aria-selected="false"><b>수정 요청 확인하기</b><small>교과·동아리 담당 선생님</small></button></div>
  <section class="how reqs pre" id="schCard" hidden><div><h2>우리 학교용으로 바꾸기</h2><p>학교 이름과 구글 시트를 넣으면 선생님들께 보낼 우리 학교 주소가 만들어집니다. 바꾸지 않아도 검사는 바로 할 수 있습니다.</p></div><button class="btn main" id="schOpen">시작하기</button></section>
  <section data-for="check">
@@ -376,7 +377,11 @@ ul.safe{list-style:none;margin:16px 0 0;padding:18px 22px;display:grid;gap:8px;f
  <div><h3><label for="bxPw">비밀번호</label></h3><input id="bxPw" type="password" maxlength="64" autocomplete="current-password" aria-describedby="bxHint"><p id="bxHint" hidden>힌트: 길다</p></div>
  <div id="bxA"><h3><label for="bxPw2">비밀번호 한 번 더</label></h3><input id="bxPw2" type="password" maxlength="64" autocomplete="new-password"></div>
  <p class="err1" id="bxE" role="alert"></p><div class="end"><button type="button" class="btn" data-close>닫기</button><button class="btn main" id="bxGo">열기</button></div></form>
- <div id="bxL" hidden></div></div></dialog>
+ <div id="bxM" class="two" role="group" aria-label="문의함 메뉴" hidden><button data-bm="ask" aria-pressed="true">받은 문의</button><button data-bm="site" aria-pressed="false">홈페이지 고치기</button></div>
+ <div id="bxL" hidden></div>
+ <div id="bxS" hidden></div></div></dialog>
+<dialog id="dTx"><div class="dlg"><h2><label for="txV">문구 고치기</label></h2><textarea id="txV" maxlength="300" style="min-height:110px"></textarea><p id="txO"></p><div class="end"><button class="btn" id="txR">처음 문구로</button><button class="btn" data-close>취소</button><button class="btn main" id="txG">바꾸기</button></div></div></dialog>
+<div class="edbar" id="edbar" role="region" aria-label="문구 고치기" hidden><b id="edN"></b><button class="btn" id="edX">그만두기</button><button class="btn main" id="edS">저장해서 모두에게 보이기</button></div>
 <dialog id="dAsk"><div class="dlg"><h2>고객센터</h2><p>만든 선생님(고영빈T)만 볼 수 있습니다. <b>학생 이름이나 생기부 문안은 적지 말아 주세요.</b></p>
  <div class="hb" id="akK" role="group" aria-label="종류"><button class="btn" data-k="안 돼요">안 돼요</button><button class="btn" data-k="불편해요">불편해요</button><button class="btn" data-k="추가 요청">추가 요청</button><button class="btn" data-k="잘못된 지적">잘못된 지적</button></div>
  <div><h3><label for="akT">내용</label></h3><textarea id="akT" maxlength="1000" style="min-height:130px" placeholder="예: 동아리 엑셀을 넣었는데 ‘글이 들어 있지 않은 파일입니다’라고 나와요."></textarea></div>
@@ -590,6 +595,77 @@ function page_(o) {
   var t = o.ok ? o.added + '줄을 시트에 넣었습니다.' + (o.same ? ' 이미 있던 ' + o.same + '줄은 건너뛰었습니다.' : '') : '넣지 못했습니다. ' + o.error, d = HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width"><body style="font:20px/1.6 sans-serif;padding:40px;text-align:center"></body>');
   d.append('<p>').appendUntrusted(t).append('</p>'); if (o.url) d.append('<p><a target="_blank" href="').appendUntrusted(o.url).append('">시트 열기</a></p>'); return d.setTitle('생기부 수정요청');
 }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+</script>
+<script type="text/plain" id="gsAsk">/**
+ * 생기부 검토실 문의함
+ * 구글 시트나 드라이브에 접근하지 않습니다. 문의는 이 프로젝트의 저장소에만 남고, 비밀번호가 맞을 때만 보여 줍니다.
+ */
+var KIND = ['안 돼요', '불편해요', '추가 요청', '잘못된 지적'], MAX = 200;
+
+/* 누구나 읽는 것: 만든 선생님이 정한 알림, 규칙, 문구. 문의 내용은 나가지 않음 */
+function doGet() { return out_({ ok: true, box: true, v: 2, site: site_('s') }); }
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    var q = JSON.parse(e.postData.contents);
+    return out_(q.ask ? ask_(q.ask) : box_(q));
+  } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
+  finally { lock.releaseLock(); }
+}
+
+function ask_(a) {
+  var c = CacheService.getScriptCache(), n = Number(c.get('n') || 0) + 1; c.put('n', String(n), 60); if (n > 20) throw new Error('지금 문의가 많습니다. 1분 뒤에 다시 보내 주세요.');
+  var text = String(a.text == null ? '' : a.text).replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1000), kind = clean_(a.kind, 20);
+  if (KIND.indexOf(kind) < 0 || text.length < 4) throw new Error('문의 내용을 조금 더 적어 주세요.');
+  var p = store_(), all = list_();
+  if (all.length >= MAX) { var old = all.filter(function (x) { return x.done; }).pop(); if (!old) throw new Error('문의함이 가득 찼습니다.'); p.deleteProperty(old.id); }
+  try { p.setProperty('m' + Date.now() + Math.floor(Math.random() * 900 + 100), JSON.stringify({ at: Utilities.formatDate(new Date(), 'Asia/Seoul', 'M월 d일 HH:mm'), kind: kind, text: text, who: clean_(a.who, 40), env: clean_(a.env, 200) })); }
+  catch (err) { throw new Error('문의함이 가득 찼습니다.'); }
+  return { ok: true };
+}
+
+/* 문의함: 비밀번호 자체는 받지 않고, 브라우저에서 바꾼 값만 받아 한 번 더 바꿔 견줌 */
+function box_(q) {
+  var p = store_(); if (q.box === 'state') return { ok: true, set: !!p.getProperty('pw') };
+  var c = CacheService.getScriptCache(), f = Number(c.get('f') || 0); if (f >= 8) throw new Error('여러 번 틀려 잠겼습니다. 10분 뒤에 다시 해 주세요.');
+  if (!/^[0-9a-f]{64}$/.test(q.key || '')) throw new Error('비밀번호를 다시 적어 주세요.');
+  if (q.box === 'set') {
+    var code = p.getProperty('code'); if (!code || code !== hash_(clean_(q.code, 40))) { c.put('f', String(f + 1), 600); throw new Error('등록 번호가 맞지 않습니다.'); }
+    p.setProperty('pw', hash_(q.key)); p.deleteProperty('code');
+  } else if (!p.getProperty('pw') || p.getProperty('pw') !== hash_(q.key)) { c.put('f', String(f + 1), 600); throw new Error('비밀번호가 맞지 않습니다.'); }
+  c.remove('f');
+  if (q.box === 'done' || q.box === 'del') {
+    if (!/^m\d{10,20}$/.test(q.id || '')) throw new Error('문의를 찾지 못했습니다.'); var v = p.getProperty(q.id);
+    if (v && q.box === 'del') p.deleteProperty(q.id);
+    if (v && q.box === 'done') { v = JSON.parse(v); v.done = !!q.on; p.setProperty(q.id, JSON.stringify(v)); }
+  }
+  if (q.box === 'site') { var now = JSON.stringify(site_('s') || {}), v2 = JSON.stringify(tidy_(q.site || {})); if (v2 !== now) { put_('b', now); put_('s', v2); } }
+  if (q.box === 'back') { var a = JSON.stringify(site_('s') || {}), b = JSON.stringify(site_('b') || {}); put_('s', b); put_('b', a); }
+  return { ok: true, list: list_(), v: 2, site: site_('s') };
+}
+
+/* 홈페이지 설정: 글자만 받고 길이와 개수를 제한. 저장 한 칸이 9KB라서 나누어 담음 */
+function tidy_(o) {
+  var pair = function (l, n, need) { return (Array.isArray(l) ? l : []).slice(0, n).map(function (x) { return [clean_(x && x[0], 40), clean_(x && x[1], 60)]; }).filter(function (x) { return x[0].length > 1 && (!need || x[1]); }); };
+  var text = {}; Object.keys(o.text || {}).slice(0, 80).forEach(function (k) { var v = clean_(o.text[k], 300); if (/^[0-9a-z]{6,20}$/.test(k) && v) text[k] = v; });
+  return { note: String(o.note == null ? '' : o.note).replace(/\n{3,}/g, '\n\n').trim().slice(0, 500), hint: clean_(o.hint, 40), fix: pair(o.fix, 200, true), ban: pair(o.ban, 100), skip: (Array.isArray(o.skip) ? o.skip : []).slice(0, 200).map(function (x) { return clean_(x, 60); }).filter(Boolean), text: text };
+}
+function put_(k, s) { var p = store_(), n = Math.ceil(s.length / 2500); if (n > 24) throw new Error('내용이 너무 많습니다. 조금 줄여 주세요.'); for (var i = 0; i < n; i++) p.setProperty(k + i, s.slice(i * 2500, (i + 1) * 2500)); p.setProperty(k + 'n', String(n)); }
+function site_(k) { var all = store_().getProperties(), n = Number(all[k + 'n'] || 0), s = ''; for (var i = 0; i < n; i++) s += all[k + i] || ''; try { return n ? JSON.parse(s) : null; } catch (e) { return null; } }
+
+/* 비밀번호를 처음 정하거나 잊었을 때 편집기에서 실행. 실행 로그에 한 번만 쓰는 등록 번호가 나옴. 문의는 지워지지 않음 */
+function newCode() {
+  var s = Utilities.getUuid().replace(/-/g, '').slice(0, 10).toUpperCase(), p = store_(); p.setProperty('code', hash_(s)); p.deleteProperty('pw'); CacheService.getScriptCache().remove('f');
+  console.log('등록 번호: ' + s);
+}
+
+function list_() { var all = store_().getProperties(); return Object.keys(all).filter(function (k) { return /^m\d+$/.test(k); }).sort().reverse().map(function (k) { var x = JSON.parse(all[k]); x.id = k; return x; }); }
+function store_() { return PropertiesService.getScriptProperties(); }
+function clean_(v, n) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n); }
+function hash_(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'sgbu:' + s).map(function (b) { return ('0' + (b & 255).toString(16)).slice(-2); }).join(''); }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 </script>
 <script>/* 생기부 검토실 검사 엔진 - 2026 학교생활기록부 기재요령(고등학교) 기준 */
@@ -972,6 +1048,10 @@ function check(r, opt = {}) {
       push({ id: R0.id, lv, cat: R0.cat, s: m.index, e: m.index + m[0].length, term: m[0].trim(), why, fix, src: R0.src });
     }
   }
+  /* 만든 선생님이 홈페이지에서 더한 규칙: [틀린 말, 고칠 말], [금지어, 대신 쓸 말] */
+  const SITE = opt.site || {}, each = (w, b, f) => { let i = -1; while ((i = t.indexOf(w, i + 1)) >= 0) { const d = b ? b.indexOf(w) : -1; if (d < 0 || t.slice(i - d, i - d + b.length) !== b) f(i); } };
+  for (const [w, b] of SITE.fix || []) each(w, b, i => push({ id: 'sp더함', lv: 'b', cat: '맞춤법', s: i, e: i + w.length, term: w, why: '검토실에 직접 더한 규칙입니다.', fix: b, src: '검토실 규칙' }));
+  for (const [w, b] of SITE.ban || []) each(w, b, i => push({ id: 'ban', lv: 'r', cat: '쓸 수 없는 말', s: i, e: i + w.length, term: w, why: '검토실에 직접 더한 금지어입니다.', fix: b || '삭제하거나 다른 말로 바꾸기', src: '검토실 규칙' }));
   /* 직접 추가한 금지어 */
   for (const w of opt.words || []) { let i = -1; while ((i = t.indexOf(w, i + 1)) >= 0) push({ id: 'mine', lv: 'r', cat: '직접 추가한 말', s: i, e: i + w.length, term: w, why: '검사 설정에 직접 넣은 금지어입니다. 학교를 알 수 있는 말은 쓸 수 없습니다.', fix: '삭제하거나 일반 명칭으로', src: G + '19쪽' }); }
   /* 영문 */
@@ -1084,6 +1164,7 @@ function check(r, opt = {}) {
   else if (b < 240 && !/없음\.?\s*$/.test(t)) push({ id: 'short', lv: 'y', cat: '글자 수', term: `${b}바이트`, why: '분량이 유난히 짧습니다. 덜 쓴 문안인지 확인하세요.', fix: '누락 여부 확인', src: '분량 점검' });
   if (opt.style && cnt('돋보임') > 1) push({ id: 'st돋', lv: 'b', cat: '문체', term: '돋보임', why: `‘돋보임’이 ${cnt('돋보임')}번 나옵니다.`, fix: '다른 서술어와 섞어 쓰기', src: '선택 기준' });
   /* 같은 자리의 중복 정리: 더 심각하고 더 긴 것을 남김 */
+  if (SITE.skip && SITE.skip.length) for (let i = F.length; i--;) if (F[i].e > F[i].s && SITE.skip.includes((F[i].cx ? F[i].cx[0] + F[i].term + F[i].cx[1] : F[i].term).trim())) F.splice(i, 1);
   const rk = { r: 0, y: 1, b: 2 };
   F.sort((x, y) => rk[x.lv] - rk[y.lv] || (y.e - y.s) - (x.e - x.s));
   const keep = []; for (const f of F) if (f.e === f.s || !keep.some(k => k.e > k.s && k.s <= f.s && f.e <= k.e && (k.cat === f.cat || k.lv !== 'b' && f.lv !== 'b'))) keep.push(f);
@@ -1752,6 +1833,7 @@ const COURSE = {};
 const courseOf = s => COURSE[String(s || '').replace(/\s/g, '').replace(/I{1,2}$/, x => x.length > 1 ? 'Ⅱ' : 'Ⅰ')], gradeOf = r => r.grade || +((r.cls || '').match(/^([1-3])학년/) || [])[1] || (courseOf(r.subj) || [])[0] || 0;
 const F0 = () => ({ lv: new Set(['r', 'y', 'b']), num: null, place: null, cat: null, cls: null, q: '', state: 'open', view: 'rec', term: null });
 let f = F0(), shown = 25;
+var paintLater;
 const hs = s => { let a = 5381, b = 7; for (let i = 0; i < s.length; i++) { a = a * 33 ^ s.charCodeAt(i); b = b * 31 ^ s.charCodeAt(i); } return (a >>> 0).toString(36) + (b >>> 0).toString(36); };
 /* 시트에 넣은 지적: 지적 → 시트 줄의 열쇠(내용은 저장하지 않음), 시트에서 처리한 값 */
 let sentK = store.get('sheetK', {}), stK = {}; const doneIn = x => stK[sentK[x.hash]] || '';
@@ -1773,7 +1855,7 @@ for (let i = 0; i < 16; i++) { const e = document.createElement('i'), z = 3 + Ma
 /* 준비 방법 */
 const HOW = [['창체', '창의적체험활동', '현재학년'], ['과세특', '세부능력 및 특기사항', '현재학년(과목별)'], ['행발', '행동특성및종합의견', '현재학년']];
 const how = i => { const h = HOW[i]; $('tabs').innerHTML = HOW.map((x, j) => `<button role="tab" aria-selected="${i === j}" data-i="${j}">${x[0]}</button>`).join('');
-  $('howto').innerHTML = `<ol><li>나이스에서 <b>학생부 항목별 조회</b>를 엽니다.</li><li><b>${h[1]} → ${h[2]}</b>으로 조회합니다.</li><li><b>저장</b>을 눌러 엑셀로 저장합니다. <b>어떤 엑셀 파일이든 상관없습니다.</b></li><li>엑셀에서 아래 세 가지를 지웁니다.<span class="cells"><span>성명(이름) 열</span><span>학교명 열</span><span>사용자명 행</span></span></li><li>저장한 엑셀을 선물 상자 칸에 놓습니다.</li></ol>`; };
+  $('howto').innerHTML = `<ol><li>나이스에서 <b>학생부 항목별 조회</b>를 엽니다.</li><li><b>${h[1]} → ${h[2]}</b>으로 조회합니다.</li><li><b>저장</b>을 눌러 엑셀로 저장합니다. <b>어떤 엑셀 파일이든 상관없습니다.</b></li><li>엑셀에서 아래 세 가지를 지웁니다.<span class="cells"><span>성명(이름) 열</span><span>학교명 열</span><span>사용자명 행</span></span></li><li>저장한 엑셀을 선물 상자 칸에 놓습니다.</li></ol>`; if (paintLater) paintLater(); };
 $('tabs').onclick = e => { if (e.target.dataset.i) how(+e.target.dataset.i); }; how(0);
 
 /* 파일 */
@@ -1834,7 +1916,7 @@ function put1(fs) {
 /* 자동 고침에서 끈 것과 직접 고친 글: 이 탭에만 잠시 */
 const hold = { save() { try { sessionStorage.setItem(PRE + 'mend', JSON.stringify(mend)); } catch {} }, load() { try { mend = { on: {}, txt: {}, ...JSON.parse(sessionStorage.getItem(PRE + 'mend') || '{}') }; } catch {} }, clear() { mend = { on: {}, txt: {} }; try { sessionStorage.removeItem(PRE + 'mend'); } catch {} } };
 /* 프로그램이 바뀌면 전에 읽어 둔 글은 쓰지 않음 */
-const BUILD = '44237acd98', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
+const BUILD = '1f35e4c2ef', HOURS = 6, keep = { save() { try { sessionStorage.setItem(PRE + 'files2', JSON.stringify({ t: Date.now(), v: BUILD, files: files.map(x => ({ ...x, hope: x.hope ? [...x.hope] : null })) })); } catch { try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } },
   load() { try { const o = JSON.parse(sessionStorage.getItem(PRE + 'files2')); if (!o) return []; if (o.v !== BUILD) { this.clear(); setTimeout(() => toast('프로그램이 새로 바뀌었습니다. 엑셀을 다시 넣어 주세요.'), 400); return []; } if (Date.now() - o.t > HOURS * 36e5) { this.clear(); return []; } return o.files.map(x => ({ ...x, hope: x.hope ? new Map(x.hope) : null })); } catch { return []; } },
   clear() { hold.clear(); try { sessionStorage.removeItem(PRE + 'files2'); } catch {} } };
 function show(work) { $('toast').hidden = true;
@@ -1862,7 +1944,7 @@ $('rmAll').onclick = () => $('bNew').onclick();
 function wipeAll() { files = []; keep.clear(); data = { list: [], notices: [] }; f = F0(); $('files').innerHTML = ''; $('out').innerHTML = ''; $('print').innerHTML = ''; $('aiText').value = ''; $('aiMap').innerHTML = ''; parts = []; $('priv').textContent = ''; history.replaceState(null, ''); show(false); toast('넣은 파일을 지웠습니다.'); }
 
 function run() {
-  data = Engine.checkAll(files, { ...opt, names: Plan.make(plan.items || PLAN0, plan.extra || []) });
+  data = Engine.checkAll(files, { ...opt, site, names: Plan.make(plan.items || PLAN0, plan.extra || []) });
   { const G = new Map(); for (const r of data.list) for (const x of r.finds) { x.gk = byDup(x) ? x.id + x.why + x.term : x.id === 'en' ? 'en|' + r.cls + '|' + r.place + '|' + x.term : x.hash; if (!G.has(x.gk)) G.set(x.gk, { xs: [], who: new Set() }); const g = G.get(x.gk); g.xs.push(x); g.who.add(r.cls + r.num); x.g = g; } }
   { const solo = data.list.length && !data.list.some(HOMEA); if (solo) scope = 'all'; document.querySelector('[data-w=home]').innerHTML = solo ? '<b>내가 고칠 것</b><small>내 문안 바로 고치기</small>' : '<b>담임이 고칠 것</b><small>자율, 진로, 행발 고치기</small>'; }
   for (const x of files) if (x.lost) data.notices.unshift({ lv: 'r', cls: null, title: '엑셀에서 넣지 못한 글이 있습니다.', body: `${x.name}의 ${x.lost.slice(0, 8).join(', ')}${x.lost.length > 8 ? ` 등 ${x.lost.length}곳` : ''}입니다. 어느 학생의 글인지 알 수 없었습니다. 엑셀에서 확인해 주세요.`, src: x.name });
@@ -2324,17 +2406,70 @@ let boxKey = '', boxSet = true, boxDel = '';
 const keyOf = async pw => { const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw.normalize('NFC')), 'PBKDF2', false, ['deriveBits']); return [...new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode('inbox'), iterations: 300000 }, k, 256))].map(b => b.toString(16).padStart(2, '0')).join(''); };
 const box = o => call(SCHOOL.ask, { ...o, key: boxKey });
 async function openBox() {
-  boxKey = ''; $('bxF').reset(); $('bxF').hidden = false; $('bxL').hidden = true; $('bxL').innerHTML = ''; $('bxE').textContent = ''; $('bxP').textContent = '확인하고 있습니다…'; $('bxC').hidden = $('bxA').hidden = $('bxHint').hidden = true; $('bxGo').disabled = true; $('dBox').showModal();
+  boxKey = ''; $('bxF').reset(); $('bxF').hidden = false; $('bxL').hidden = $('bxS').hidden = $('bxM').hidden = true; $('bxH').textContent = '문의함'; $('bxL').innerHTML = $('bxS').innerHTML = ''; $('bxE').textContent = ''; $('bxP').textContent = '확인하고 있습니다…'; $('bxC').hidden = $('bxA').hidden = $('bxHint').hidden = true; $('bxGo').disabled = true; $('dBox').showModal();
   try { boxSet = (await call(SCHOOL.ask, { box: 'state' })).set; } catch { $('bxP').textContent = ''; $('bxE').textContent = '문의함에 닿지 못했습니다. 인터넷 연결을 확인하고 다시 열어 주세요.'; return; }
   $('bxC').hidden = $('bxA').hidden = boxSet; $('bxHint').hidden = !boxSet; $('bxP').textContent = boxSet ? '만든 선생님만 볼 수 있습니다.' : '처음 한 번, 비밀번호를 정합니다. 10자 이상으로 적어 주세요.'; $('bxGo').textContent = boxSet ? '열기' : '비밀번호 정하기'; $('bxGo').disabled = false; $(boxSet ? 'bxPw' : 'bxCode').focus();
 }
+/* 홈페이지 설정: 만든 선생님이 저장한 알림, 규칙, 문구를 받아 모두의 화면에 반영. 글자로만 넣음 */
+const siteOf = o => { const S0 = v => typeof v === 'string' ? v : '', P2 = l => (Array.isArray(l) ? l : []).filter(x => Array.isArray(x) && S0(x[0]).length > 1).map(x => [x[0], S0(x[1])]); o = o && typeof o === 'object' ? o : {}; return { note: S0(o.note), hint: S0(o.hint), fix: P2(o.fix).filter(x => x[1]), ban: P2(o.ban), skip: (Array.isArray(o.skip) ? o.skip : []).filter(x => typeof x === 'string' && x), text: Object.fromEntries(Object.entries(o.text || {}).filter(x => typeof x[1] === 'string' && x[1])) }; };
+let site = siteOf(SCHOOL.ask ? store.get('site', null) : null), siteV = 0, siteAt = 0, siteKey = '', draft1 = null;
+/* 첫 화면의 글 한 토막마다 처음 문구로 이름을 붙여 두고 바꾼 문구가 있으면 그것을 보임 */
+const texts = () => { const w = document.createTreeWalker($('start'), NodeFilter.SHOW_TEXT), a = []; for (let n; n = w.nextNode();) if ((n.o ?? n.data).trim() && !n.parentElement.closest('svg,.roles,.tabs,#files,#resume,#schCard,#siteN,script,style')) { n.o ??= n.data; n.k ??= hs(n.o.trim()); a.push(n); } return a; };
+function paintText() { const m = (draft1 || site).text; for (const n of texts()) { const v = Object.hasOwn(m, n.k) ? m[n.k] : null, to = v == null ? n.o : n.o.match(/^\s*/)[0] + v + n.o.match(/\s*$/)[0]; if (n.data !== to) n.data = to; } }
+function setSite(o) { const was = JSON.stringify(site), old = JSON.stringify([site.fix, site.ban, site.skip]); site = siteOf(o); siteAt = Date.now(); if (JSON.stringify(site) !== was) store.set('site', site); $('siteN').hidden = !site.note; $('siteN').textContent = site.note; $('bxHint').textContent = '힌트: ' + (site.hint || '길다'); paintText(); if (files.length && JSON.stringify([site.fix, site.ban, site.skip]) !== old && !document.activeElement?.matches('textarea')) run(); }
+async function getSite() { if (!SCHOOL.ask || draft1) return; siteAt = Date.now(); try { const o = await call(SCHOOL.ask); siteV = o.v || 1; if (siteV > 1) setSite(o.site); } catch {} }
+paintLater = paintText; setSite(site); getSite(); addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - siteAt > 6e5) getSite(); });
+const LN = v => v.split('\n').map(x => x.trim()).filter(Boolean), PR = l => { const i = l.search(/>|→/); return i < 0 ? [l, ''] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }, UN = l => l.map(x => x[1] ? x[0] + ' > ' + x[1] : x[0]).join('\n');
+function siteForm() {
+  if (siteV < 2) { $('bxS').innerHTML = `<h3>처음 한 번만 준비해 주세요</h3><p>문의함 프로그램을 새것으로 바꾸면 여기서 홈페이지를 고칠 수 있습니다. 받은 문의와 비밀번호는 그대로 남습니다.</p><ol><li><button class="btn main" data-st="code">새 코드 복사</button></li><li><a href="https://script.google.com/home" target="_blank" rel="noopener noreferrer">구글 앱스 스크립트</a>에서 <b>문의함</b> 프로젝트를 엽니다.</li><li>코드를 모두 지우고(Ctrl+A) 붙여넣은 뒤(Ctrl+V) 저장합니다(Ctrl+S).</li><li><b>배포 → 배포 관리 → 연필 모양</b>을 누르고, 버전을 <b>새 버전</b>으로 바꿔 <b>배포</b>를 누릅니다. ‘새 배포’를 누르면 주소가 달라지니 꼭 ‘배포 관리’에서 하세요.</li></ol><p><button class="btn" data-st="again">다 했어요, 다시 확인</button></p><p class="err1" id="stE" role="alert"></p>`; return; }
+  const n = Object.keys(site.text).length;
+  $('bxS').innerHTML = `<p class="warn"><b>저장하면 모든 선생님 화면에 바로 반영됩니다.</b> 여기에 적은 말은 누구나 볼 수 있으니 학생 이름이나 비밀번호는 적지 마세요.</p>
+  <div><h3>첫 화면 문구</h3><p>첫 화면에서 글을 눌러 바로 고칩니다.${n ? ` 지금 바꾼 문구가 ${n}개 있습니다.` : ''}</p><p class="hb"><button class="btn main" data-st="text">첫 화면에서 고치기</button>${n ? '<button class="btn" data-st="text0">문구 모두 처음으로</button>' : ''}</p></div>
+  <div><h3><label for="stN">알림</label></h3><p>첫 화면 맨 위에 보입니다. 비우면 사라집니다.</p><textarea id="stN" maxlength="500" placeholder="예: 1월 5일까지 수정 요청을 확인해 주세요."></textarea></div>
+  <div><h3><label for="stF">틀린 말과 고칠 말</label></h3><p>한 줄에 하나씩, <b>틀린 말 > 고칠 말</b>로 적습니다.</p><textarea id="stF" placeholder="예:&#10;건전기 > 건전지&#10;해야한다 > 해야 한다"></textarea></div>
+  <div><h3><label for="stB">쓰면 안 되는 말</label></h3><p>한 줄에 하나씩 적습니다. 대신 쓸 말이 있으면 <b>></b> 뒤에 적습니다.</p><textarea id="stB" placeholder="예:&#10;○○앱 > 학습 앱"></textarea></div>
+  <div><h3><label for="stK">잡지 않을 말</label></h3><p>잘못 잡는 말을 화면에 나온 그대로 한 줄에 하나씩 적습니다.</p><textarea id="stK"></textarea></div>
+  <div><h3><label for="stH">문의함 비밀번호 힌트</label></h3><input id="stH" maxlength="40" placeholder="길다"></div>
+  <p class="err1" id="stE" role="alert"></p><div class="end"><button class="btn" data-st="back">바로 전 저장으로 되돌리기</button><button class="btn" data-close>닫기</button><button class="btn main" data-st="save">저장해서 모두에게 반영</button></div>`;
+  $('stN').value = site.note; $('stF').value = UN(site.fix); $('stB').value = UN(site.ban); $('stK').value = site.skip.join('\n'); $('stH').value = site.hint;
+}
+const boxTab = v => { $('bxM').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bm === v)); $('bxL').hidden = v !== 'ask'; $('bxS').hidden = v !== 'site'; $('bxH').textContent = v === 'site' ? '홈페이지 고치기' : '문의함'; if (v === 'site') siteForm(); };
+$('bxM').onclick = e => { const b = e.target.closest('[data-bm]'); if (b) boxTab(b.dataset.bm); };
+async function saveSite(o, key) { const r = await call(SCHOOL.ask, { ...(o ? { box: 'site', site: o } : { box: 'back' }), key }); if (!r.v) throw new Error(''); setSite(r.site); }
+$('bxS').onclick = async e => {
+  if (e.target.closest('[data-close]')) { $('dBox').close(); return; } const b = e.target.closest('[data-st]'); if (!b) return; const a = b.dataset.st, E1 = v => { $('stE').textContent = v; $('stE').scrollIntoView({ block: 'nearest' }); };
+  if (a === 'code') { copy($('gsAsk').textContent.trim() + '\n', '새 코드를 복사했습니다.'); return; }
+  if (a === 'again') { b.disabled = true; await getSite(); b.disabled = false; if (siteV < 2) E1('아직 예전 프로그램입니다. ‘배포 관리’에서 새 버전으로 배포했는지 확인해 주세요.'); else { siteForm(); toast('준비가 끝났습니다. 이제 고칠 수 있습니다.'); } return; }
+  if (a === 'text') { siteKey = boxKey; draft1 = { text: { ...site.text } }; $('dBox').close(); if (!$('work').hidden) goHome(); $('start').classList.add('ed'); $('edbar').hidden = false; edCount(); scrollTo(0, 0); return; }
+  let o = null;
+  if (a === 'save') {
+    const fx = LN($('stF').value).map(PR), bad = fx.find(x => x[0].length < 2 || !x[1] || x[0] === x[1]); if (bad) { E1(`‘${bad[0] || bad[1]}’ 줄을 확인해 주세요. ‘틀린 말 > 고칠 말’로 적고, 틀린 말은 두 글자 이상이어야 합니다.`); return; }
+    const bn = LN($('stB').value).map(PR), b1 = bn.find(x => x[0].length < 2); if (b1) { E1(`쓰면 안 되는 말 ‘${b1[0]}’은 두 글자 이상으로 적어 주세요.`); return; }
+    if (fx.length > 200 || bn.length > 100) { E1('틀린 말은 200개, 쓰면 안 되는 말은 100개까지 넣을 수 있습니다.'); return; }
+    o = { ...site, note: $('stN').value, hint: $('stH').value, fix: fx, ban: bn, skip: LN($('stK').value) };
+  } else if (a === 'text0') o = { ...site, text: {} }; else if (a !== 'back') return;
+  $('bxS').querySelectorAll('button').forEach(x => x.disabled = true);
+  try { await saveSite(o, boxKey); siteForm(); toast(a === 'back' ? '바로 전 저장으로 되돌렸습니다.' : '저장했습니다. 모든 선생님 화면에 반영됩니다.'); }
+  catch (x) { $('bxS').querySelectorAll('button').forEach(q => q.disabled = false); E1(x.said && x.message ? x.message : '저장하지 못했습니다. 다시 눌러 주세요.'); }
+};
+/* 첫 화면에서 글을 눌러 고치기 */
+let txN = null; const edCount = () => { const n = new Set([...Object.keys(draft1.text), ...Object.keys(site.text)].filter(k => draft1.text[k] !== site.text[k])).size; $('edN').textContent = n ? `고친 문구 ${n}개, 아직 저장하지 않음` : '고칠 글을 누르세요'; $('edS').disabled = !n; };
+const edEnd = () => { draft1 = null; siteKey = ''; $('start').classList.remove('ed'); $('edbar').hidden = true; paintText(); };
+$('start').addEventListener('click', e => {
+  if (!draft1 || e.target.closest('.roles,.tabs')) return; e.preventDefault(); e.stopPropagation(); const at = texts().filter(n => { const r = document.createRange(); r.selectNodeContents(n); return [...r.getClientRects()].some(q => e.clientX >= q.left - 4 && e.clientX <= q.right + 4 && e.clientY >= q.top - 4 && e.clientY <= q.bottom + 4); }); if (!at.length) return;
+  txN = at.find(n => n.parentElement === e.target) || at[0]; $('txV').value = txN.data.trim(); $('txO').textContent = '처음 문구: ' + txN.o.trim(); $('dTx').showModal();
+}, true);
+$('txG').onclick = () => { const v = $('txV').value.replace(/\s+/g, ' ').trim(); if (!v) { $('txO').textContent = '글을 비울 수는 없습니다. 처음 문구: ' + txN.o.trim(); return; } if (v === txN.o.trim()) delete draft1.text[txN.k]; else draft1.text[txN.k] = v; paintText(); edCount(); $('dTx').close(); };
+$('txR').onclick = () => { delete draft1.text[txN.k]; paintText(); edCount(); $('dTx').close(); };
+$('edX').onclick = edEnd;
+$('edS').onclick = async () => { $('edS').disabled = true; try { await saveSite({ ...site, text: draft1.text }, siteKey); edEnd(); toast('저장했습니다. 모든 선생님 화면에 반영됩니다.'); } catch (x) { edCount(); toast(x.said && x.message ? x.message : '저장하지 못했습니다. 다시 눌러 주세요.'); } };
 $('bBox').onclick = openBox; if (SCHOOL.ask && location.hash === '#inbox') { history.replaceState(history.state, '', location.pathname + location.search); openBox(); }
-$('dBox').addEventListener('close', () => { boxKey = ''; $('bxF').reset(); $('bxL').innerHTML = ''; });
+$('dBox').addEventListener('close', () => { boxKey = ''; $('bxF').reset(); $('bxL').innerHTML = $('bxS').innerHTML = ''; });
 $('bxF').onsubmit = async e => {
   e.preventDefault(); const pw = $('bxPw').value; $('bxE').textContent = '';
   if (!boxSet && pw.length < 10) { $('bxE').textContent = '비밀번호를 10자 이상으로 적어 주세요.'; return; } if (!boxSet && pw !== $('bxPw2').value) { $('bxE').textContent = '두 비밀번호가 서로 다릅니다.'; return; } if (!pw) { $('bxE').textContent = '비밀번호를 적어 주세요.'; return; }
   $('bxGo').disabled = true;
-  try { boxKey = await keyOf(pw); const o = await box(boxSet ? { box: 'list' } : { box: 'set', code: $('bxCode').value.trim().toUpperCase() }); if ($('dBox').open) { $('bxF').reset(); $('bxF').hidden = true; $('bxL').hidden = false; boxList(o.list); } }
+  try { boxKey = await keyOf(pw); const o = await box(boxSet ? { box: 'list' } : { box: 'set', code: $('bxCode').value.trim().toUpperCase() }); if ($('dBox').open) { $('bxF').reset(); $('bxF').hidden = true; $('bxM').hidden = false; if (o.v) { siteV = o.v; setSite(o.site); } boxTab('ask'); boxList(o.list); } }
   catch (x) { boxKey = ''; $('bxE').textContent = x.said && x.message ? x.message : '문의함에 닿지 못했습니다. 다시 눌러 주세요.'; }
   $('bxGo').disabled = false;
 };
