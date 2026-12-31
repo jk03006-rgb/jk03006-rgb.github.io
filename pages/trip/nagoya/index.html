@@ -61,7 +61,7 @@ h1{font-size:1.5rem;margin:0 0 8px}p{margin:0}
 <main id="no" hidden><img src="thumb.jpg" alt="" width="1200" height="630" style="height:auto"><h1>공유받은 링크로 열어 주세요</h1><p>이 일정은 가족이 보낸 링크로만 볼 수 있어요. 받은 메시지의 링크를 다시 눌러 주세요.</p></main>
 <script>
 (async()=>{
-const CT='5WmDTEohiWeyAm3hWAo6FoUu/jICdDWL3Th/WDYyLaPi+QNhQPafx2BFmlyjJPWUXCh+LwHZ9P8MXxoV0FcaCCUe+ZpsKuhvzaziBSQcjXarGZLd2jgn1uRO243gfYXZYtskuNZn2Sctw5/O4vDRXPBU2MUOsIOOdsiwezfARmr4O17gGRiO2cguAmTsHA==',LV='3EkcNSCkoCFqebz5AS2a24TUBPxOpKZq3dwI7+aoXYnAXjrkTtLyYAY5tkspa1sF7QiovHgwm8XWs049soERyd3+dzRkTj/tDyTH5SgS1r92obSK9z8IRvu7GpZC8OkqUsPfcGTe29Ym4yMW90JG14AQrTE0ARyCZ7/UMHKI0aQsrSs/nA3Yvjh+UORWZmQkX2Li5zZ3Ok74tRspxhCVamG9TLadq1KLgJ71dcbdCA==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const CT='FE1ZfcYRit6lF0rLD1xTiGIdyZuMzLr/HtTuzqVy7rvyJkH9qmL7mus1TzcbImBqY1TcdUy8PO4rTgAGe0t35v0eypyPIaE4febM310gOjZE/orx0PVK2jpf/+HMZGvLD5m7miEHXlivAGvL1oWRBqXH4+LU49eM6B1vyBEC5xvTDyDwmk4qZa7a/oaODw==',LV='cI5xHW/ocL/IqpGvmOgX6NsGR2ukMjE2US2yjXiZJp87ze189rqoAoX5hWj7hbFYaVSKo2dNF2cWnhrUaKjR2wQwseJzNe4/1UGvM4nRMDT89cE+gJI4pGAdxFjmEI2pIAPnw3dMebaLXk39pQOHi6Q+zUZzBc9UzY1a9bHkmukMC5rTHNVTbRnEwcxrlRF7/CKmvH7Z6PzxjDptgte1SEV2o5LmqhGjHCUBliAwmQ==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const mem={get(){try{return localStorage.getItem('trip-key')}catch(e){return null}},set(v){try{localStorage.setItem('trip-key',v)}catch(e){}}};
 const raw=async(k,s)=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)),y=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']),d=b(s);return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},y,d.slice(12))};
 const open=async k=>{if(!k)return null;try{return new TextDecoder().decode(await raw(k,CT))}catch(e){return null}};
@@ -70,12 +70,12 @@ const k=(new URLSearchParams(location.search).get('k')||decodeURIComponent(locat
 let kk=k,u=await open(k);if(u)mem.set(k);else{kk=mem.get();u=await open(kk)}
 if(!u){$w.hidden=true;document.getElementById('no').hidden=false;return}
 const L=JSON.parse(new TextDecoder().decode(await raw(kk,LV))),[ta,tb]=document.getElementById('tt').children;ta.textContent=L[0];tb.textContent=L[1];document.getElementById('mk').textContent=L[3];document.getElementById('lv').textContent=L[2];for(const x of [tb,document.getElementById('lv')])x.insertAdjacentHTML('beforeend','<svg viewBox="0 0 100 90" role="img" aria-label="하트"><path d="M50 87C18 62 4 46 4 27 4 13 15 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c13 0 24 10 24 24 0 19-14 35-46 60Z" fill="#e23d68"/></svg>');
-let done=false,off=false;const $s=document.getElementById('slow'),bye=()=>{if(done)return;done=true;$s.hidden=true;setTimeout(()=>{$w.classList.add('bye');setTimeout(()=>$w.hidden=true,520)},Math.max(0,3000-(Date.now()-t0)))};
+let done=false,off=false;const $s=document.getElementById('slow'),bye=()=>{if(done)return;done=true;$s.hidden=true;const go=()=>{$w.classList.add('bye');setTimeout(()=>$w.hidden=true,520)};document.getElementById('ws').textContent='화면을 누르면 바로 열려요';$w.onclick=go;setTimeout(go,Math.max(0,1e4-(Date.now()-t0)))};
 const f=document.createElement('iframe');f.title='나고야·다카야마 여행 일정';f.allow='clipboard-write; autoplay';
 const saved=async()=>{off=true;try{const t=await fetch('off.txt').then(r=>r.text()),z=await raw(kk,t),h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();f.removeAttribute('src');f.srcdoc=h;f.onload=bye;if(!f.isConnected)document.body.append(f)}catch(e){document.getElementById('ws').textContent='인터넷이 연결되면 다시 열어 주세요.'}};
 addEventListener('message',e=>{const m=e.data;if(!m||m.nagoya!==1||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;bye();try{for(const n of ['map','picks','texts','checks'])if(m[n])localStorage.setItem(n,JSON.stringify(m[n]))}catch(x){}});
 $s.onclick=saved;
-if(!navigator.onLine)await saved();else{f.src=u;f.onload=()=>{if(!off)setTimeout(bye,2500)};document.body.append(f);setTimeout(()=>{if(!done&&!off)$s.hidden=false},9000)}
+if(!navigator.onLine)await saved();else{f.src=u;f.onload=()=>{if(!off)setTimeout(bye,2500)};document.body.append(f);setTimeout(()=>{if(!done&&!off)$s.hidden=false},13000)}
 addEventListener('online',()=>{if(off){location.reload()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 icon(kk);
