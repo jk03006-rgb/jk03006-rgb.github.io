@@ -19,12 +19,21 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="나고야 여행">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <style>
-html,body{margin:0;height:100%;background:#fff;color:#1a2a3c;font:400 1.1rem/1.6 'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
-@supports(height:100dvh){iframe{height:100dvh}}
+html{height:100%}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fff;color:#1a2a3c;font:400 1.1rem/1.6 'Apple SD Gothic Neo','Noto Sans KR',sans-serif;word-break:keep-all}
+iframe{flex:1;width:100%;border:0;min-height:0}
+#in{display:flex;align-items:center;gap:11px;padding:9px 12px;background:#1f3d63;color:#fff;font-size:1rem;line-height:1.35}
+#in img{width:42px;height:42px;border-radius:11px}#in span{flex:1}
+button{font:inherit;font-weight:600;border:0;border-radius:99px;cursor:pointer;min-height:44px;padding:0 17px;background:#ffe56b;color:#1a2a3c}
+#in .no{background:none;color:#fff;padding:0 6px;font-weight:400}
+dialog{border:0;border-radius:18px;padding:22px;max-width:360px;width:88%;color:inherit}dialog::backdrop{background:rgba(10,22,38,.6)}
+dialog h2{font-size:1.3rem;margin:0 0 10px}dialog ol{padding-left:1.3em;margin:0 0 18px}dialog li{margin:0 0 9px}
+body.wide #in{padding-left:24px;padding-right:24px}
 main{max-width:460px;margin:0 auto;padding:0 20px 40px}
 main img{display:block;width:calc(100% + 40px);margin:0 -20px 24px}
 h1{font-size:1.5rem;margin:0 0 8px}p{margin:0}
@@ -33,18 +42,36 @@ h1{font-size:1.5rem;margin:0 0 8px}p{margin:0}
 </style>
 </head>
 <body>
+<div id="in" hidden><img src="icon.png" alt=""><span id="it">홈 화면에 아이콘을 만들면 앱처럼 바로 열려요</span><button id="ib">만들기</button><button class="no" id="ix">나중에</button></div>
+<dialog id="how"><h2 id="hh">홈 화면에 아이콘 만들기</h2><ol id="ho"></ol><button id="hx">알겠어요</button></dialog>
 <p id="wait">여행 일정을 여는 중이에요</p>
 <main id="no" hidden><img src="thumb.jpg" alt="" width="1200" height="630" style="height:auto"><h1>공유받은 링크로 열어 주세요</h1><p>이 일정은 가족이 보낸 링크로만 볼 수 있어요. 받은 메시지의 링크를 다시 눌러 주세요.</p></main>
 <script>
 (async()=>{
-const IV='5lioKSraSNqawdfw',CT='4xiED8iDSQHi+AKaspSDbo9jOeajkeo07NyRBC1z0N48yYJTumWhI3H39ll1XHgH8YDyELuv/XIirjQfTysiZHK3C5fL/+2f6L3lDOo/91nKWMkRoEQj6CfhNRM5hM+vG6qbXBd/cSXUs3++hqkM6uOnXkLgBwYnPz4gzxPEA5mFKQ==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const IV='6w454a9JiJhxWVLt',CT='06fhY9689NRkpqaRgYZyxrwo0xCi0uRcXwjOa3hdNX/RL2bmGEHDsiWDt0+sDS9ztc3kxy3OhfGJlYUgrnNgzBzjXlWa14tb1p6gVopuCz602StnT5HHORWo1+/oQwGRMvIcpTr6XWS4INiFchECk+IR3Wmk2U51ZnE9Z+AADyzPYg==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const mem={get(){try{return localStorage.getItem('trip-key')}catch(e){return null}},set(v){try{localStorage.setItem('trip-key',v)}catch(e){}}};
 const open=async k=>{if(!k)return null;try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)),y=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']);return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(IV)},y,b(CT)))}catch(e){return null}};
 const k=(new URLSearchParams(location.search).get('k')||decodeURIComponent(location.hash.slice(1))).trim();
-let u=await open(k);if(u)mem.set(k);else u=await open(mem.get());
+let kk=k,u=await open(k);if(u)mem.set(k);else{kk=mem.get();u=await open(kk)}
 if(!u){document.getElementById('wait').hidden=true;document.getElementById('no').hidden=false;return}
-const f=document.createElement('iframe');f.src=u;f.title='나고야·다카야마 여행 일정';f.allow='clipboard-write';f.onload=()=>document.getElementById('wait').hidden=true;document.body.append(f);
+const f=document.createElement('iframe');f.src=u;f.title='나고야·다카야마 여행 일정';f.allow='clipboard-write';f.onload=()=>document.getElementById('wait').hidden=true;document.body.append(f);icon(kk);
 })();
+let ev=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e});
+if(!/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform))){const l=document.createElement('link');l.rel='manifest';l.href='app.webmanifest';document.head.append(l)}
+function icon(key){
+const $=i=>document.getElementById(i),UA=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(UA)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)),talk=/KAKAOTALK/i.test(UA),phone=ios||/Android/.test(UA);
+if(matchMedia('(display-mode:standalone)').matches||navigator.standalone)return;
+let off=0;try{off=+localStorage.getItem('trip-icon')||0}catch(e){}
+if(Date.now()-off<3*864e5)return;
+const full=location.origin+location.pathname+'?k='+encodeURIComponent(key);if(ios)history.replaceState(null,'',full);
+$('in').hidden=false;const hide=()=>{$('in').hidden=true;try{localStorage.setItem('trip-icon',Date.now())}catch(e){}};
+if(talk){$('it').textContent=(ios?'사파리':'크롬')+'에서 열면 홈 화면 아이콘을 만들 수 있어요';$('ib').textContent='열기'}
+$('ix').onclick=hide;$('hx').onclick=()=>$('how').close();addEventListener('appinstalled',hide);
+$('ib').onclick=async()=>{
+if(talk){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(full);return}
+if(ev){ev.prompt();const r=await ev.userChoice;ev=null;if(r.outcome==='accepted')hide();return}
+const S=ios?['화면 아래나 위의 <b>공유 버튼</b>(네모에서 화살표가 나온 그림)을 누르세요.','목록을 내려 <b>홈 화면에 추가</b>를 누르세요.','오른쪽 위 <b>추가</b>를 누르면 끝이에요.']:phone?['브라우저 오른쪽 위 <b>점 세 개</b>(삼성 인터넷은 아래쪽 줄 세 개)를 누르세요.','<b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르세요.','<b>추가</b>를 누르면 홈 화면에 아이콘이 생겨요.']:['크롬 주소창 오른쪽의 <b>설치 아이콘</b>을 누르세요.','없으면 점 세 개 메뉴에서 <b>전송, 저장, 공유</b>의 <b>페이지를 앱으로 설치</b>를 누르세요.'];
+$('ho').innerHTML=S.map(x=>'<li>'+x+'</li>').join('');$('how').showModal()}}
 addEventListener('hashchange',()=>location.reload());
 </script>
 </body>
