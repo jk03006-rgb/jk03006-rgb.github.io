@@ -61,7 +61,7 @@ h1{font-size:1.5rem;margin:0 0 8px}p{margin:0}
 <main id="no" hidden><img src="thumb.jpg" alt="" width="1200" height="630" style="height:auto"><h1>공유받은 링크로 열어 주세요</h1><p>이 일정은 가족이 보낸 링크로만 볼 수 있어요. 받은 메시지의 링크를 다시 눌러 주세요.</p></main>
 <script>
 (async()=>{
-const CT='ttNKoBhlB5uIPjrhBk9adpRwz32Nh9LYx2db6Dbgq+2yRjQ5Jd3A+KS19Z5zUubFKD472DbRakYF6y1QDKDum82jlUvjrw/p2QaD1GqIe0wDH+eJgOY4QdSw/SMrcJIyMgihpmww4wIzKsW3jTK4eBzDtBZAb2OTxeoE1xj5zmCh4y5sppnSs5giUadh+g==',LV='DVpx6ETVpcZ2ZrZ8WPOOgp7f8+nZwKxNgZ3vPI7avWcBuuulQCGo2bMcRWFUmRWk4ynFnQMdd0TXgKpmFVlG2p3y5Q6ruNeLKCHULiWGnqAiI2SdeO2+nv566vDSMhf8gr/WoNIimfOZ5soPeln4D7cbzHMKOJfsDjDXw25J4bCcivtfCeVmthftgrhljIzNNuamM/W6u5fH0swo4pqr8zkAQJ4UGSso58ciG3go7w==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const CT='5dAKWqp4RWHjzBoE4J2h9Nh7+BJAGDH+6HBdr0+couRXB/DHYRJnFcikzyayHz0Xo/vmU3Un/KsRIwtpiWEQQa43V9dC86LP7lw0N9G0nHdUlLtl0D0EN4f3N0EkxlAXgafbQW6x3whjTmyDVRxbCIu9G7kKqGKxKINkHj0lm7BN6YDTe5FXs2DTK4UaOQ==',LV='OgJWksu/Tuv74fqVw1ywGo9cCqM9z0yQcQreAxmwbzwrmFlWE6666zzuGeQculZ3ZUCEzETAucdwg03oMigfgKp30DftfgmvFIwctP5U0e14T2zI1TK6kooC/IMR5j4lJbwCn4e1yTcyfLCe649bJJ/rEK2L9PzyIbNxISRX9+TfL21kxqeTfWXrBrDsMkmeBswVGeDe8vy0MnFWmK/GJU2snE34w0A55yDC4qndBQ==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const mem={get(){try{return localStorage.getItem('trip-key')}catch(e){return null}},set(v){try{localStorage.setItem('trip-key',v)}catch(e){}}};
 const raw=async(k,s)=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)),y=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']),d=b(s);return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},y,d.slice(12))};
 const open=async k=>{if(!k)return null;try{return new TextDecoder().decode(await raw(k,CT))}catch(e){return null}};
