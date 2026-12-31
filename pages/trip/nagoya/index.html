@@ -61,7 +61,7 @@ h1{font-size:1.5rem;margin:0 0 8px}p{margin:0}
 <main id="no" hidden><img src="thumb.jpg" alt="" width="1200" height="630" style="height:auto"><h1>공유받은 링크로 열어 주세요</h1><p>이 일정은 가족이 보낸 링크로만 볼 수 있어요. 받은 메시지의 링크를 다시 눌러 주세요.</p></main>
 <script>
 (async()=>{
-const CT='FE1ZfcYRit6lF0rLD1xTiGIdyZuMzLr/HtTuzqVy7rvyJkH9qmL7mus1TzcbImBqY1TcdUy8PO4rTgAGe0t35v0eypyPIaE4febM310gOjZE/orx0PVK2jpf/+HMZGvLD5m7miEHXlivAGvL1oWRBqXH4+LU49eM6B1vyBEC5xvTDyDwmk4qZa7a/oaODw==',LV='cI5xHW/ocL/IqpGvmOgX6NsGR2ukMjE2US2yjXiZJp87ze189rqoAoX5hWj7hbFYaVSKo2dNF2cWnhrUaKjR2wQwseJzNe4/1UGvM4nRMDT89cE+gJI4pGAdxFjmEI2pIAPnw3dMebaLXk39pQOHi6Q+zUZzBc9UzY1a9bHkmukMC5rTHNVTbRnEwcxrlRF7/CKmvH7Z6PzxjDptgte1SEV2o5LmqhGjHCUBliAwmQ==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const CT='O/ynIvWhKBthFhKBOMW+1i5g8kzGc+s3zJuhXzjlnzSkfmZHItBzWIZcDu9t+W32+BDB4tZdEqdaEu+7Yo5xJVeFg0T5H8abOQnhyV1GxVQ8hOSv+KzIu3AxepqHXbY9qf4Nkf6gsRAC2HTGu492b5LznfJblfLnT/Td9eQH5MwbwTW1v0Fg8eex/Rnfvg==',LV='IzvuKl7fuc62T/8j74n6qHPEJO4kcHWrEG8zPWI4D6lothb3ICZiObyTMTCBdB6mnVDEzN33mo8QSLurwI5PwVjb/dI6p+MFmv/pXnqoJzoKHu/2NtjtZ8IyOhZo/DZNWtchJAVwQhNGGcAYAZWLIXLQuCUhAb8sBGJ9WPib/gz+VoVDpu28Rlpk3KUdS5/fCWdfPEaEGpimIkLBitdIE+VwXyrgScpO8p3WbZir2A==',b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const mem={get(){try{return localStorage.getItem('trip-key')}catch(e){return null}},set(v){try{localStorage.setItem('trip-key',v)}catch(e){}}};
 const raw=async(k,s)=>{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(k)),y=await crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt']),d=b(s);return crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},y,d.slice(12))};
 const open=async k=>{if(!k)return null;try{return new TextDecoder().decode(await raw(k,CT))}catch(e){return null}};
@@ -73,6 +73,10 @@ const L=JSON.parse(new TextDecoder().decode(await raw(kk,LV))),[ta,tb]=document.
 let done=false,off=false;const $s=document.getElementById('slow'),bye=()=>{if(done)return;done=true;$s.hidden=true;const go=()=>{$w.classList.add('bye');setTimeout(()=>$w.hidden=true,520)};document.getElementById('ws').textContent='화면을 누르면 바로 열려요';$w.onclick=go;setTimeout(go,Math.max(0,1e4-(Date.now()-t0)))};
 const f=document.createElement('iframe');f.title='나고야·다카야마 여행 일정';f.allow='clipboard-write; autoplay';
 const saved=async()=>{off=true;try{const t=await fetch('off.txt').then(r=>r.text()),z=await raw(kk,t),h=await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text();f.removeAttribute('src');f.srcdoc=h;f.onload=bye;if(!f.isConnected)document.body.append(f)}catch(e){document.getElementById('ws').textContent='인터넷이 연결되면 다시 열어 주세요.'}};
+// 뒤로 가기: 앱 안에서 열린 창 수만큼 방문 기록을 쌓아 두고, 뒤로 가면 창부터 닫음
+let dep=0,own=0;
+addEventListener('message',e=>{const m=e.data;if(!m||m.nagoya!==2||e.source!==f.contentWindow)return;const n=Math.max(0,Math.min(4,m.depth|0));if(n>dep){for(let i=dep+1;i<=n;i++)history.pushState({nd:i},'');dep=n}else if(n<dep){own++;history.go(n-dep);dep=n}});
+addEventListener('popstate',e=>{if(own){own--;return}const n=(e.state&&e.state.nd)||0;if(n<dep){dep=n;f.contentWindow.postMessage({nagoya:'back',depth:n},'*')}});
 addEventListener('message',e=>{const m=e.data;if(!m||m.nagoya!==1||!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;bye();try{for(const n of ['map','picks','texts','checks'])if(m[n])localStorage.setItem(n,JSON.stringify(m[n]))}catch(x){}});
 $s.onclick=saved;
 if(!navigator.onLine)await saved();else{f.src=u;f.onload=()=>{if(!off)setTimeout(bye,2500)};document.body.append(f);setTimeout(()=>{if(!done&&!off)$s.hidden=false},13000)}
